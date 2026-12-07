@@ -9,6 +9,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { es } from '@/i18n/es';
+import { COLORS } from '@/lib/theme';
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
@@ -20,7 +21,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
       </Text>
       <Pressable
         accessibilityRole="button"
-        className="mt-6 rounded-xl bg-royal px-6 py-3"
+        className="mt-6 rounded-2xl bg-royal px-6 py-3"
         onPress={retry}
       >
         <Text className="text-base font-semibold text-white">{es.errors.retryAction}</Text>
@@ -63,7 +64,16 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       <View className="flex-1 bg-ink">
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: COLORS.ink },
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="pocket/new" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="pocket/[id]" />
+        </Stack>
       </View>
     </SafeAreaProvider>
   );

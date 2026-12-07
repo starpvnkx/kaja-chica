@@ -1,3 +1,9 @@
+import type { DomainErrorCode } from '@/domain/errors';
+
+const domainErrors: Record<DomainErrorCode, string> = {
+  INVALID_AMOUNT: 'Escribe un monto válido.',
+};
+
 export const es = {
   app: {
     brandName: 'kaja chica',
@@ -16,4 +22,5 @@ export const es = {
       'Ocurrió un error inesperado. Puedes intentar cargar la pantalla de nuevo.',
     retryAction: 'Reintentar',
   },
+  domainErrors,
 } as const;

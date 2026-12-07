@@ -109,9 +109,9 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 
 ### DoD de M0
 
-- [ ] Todos los Acceptance Criteria se cumplen.
-- [ ] El `README.md` explica cómo instalar y ejecutar el proyecto.
-- [ ] La estructura de carpetas coincide con [architecture.md](architecture.md).
+- [x] Todos los Acceptance Criteria se cumplen.
+- [x] El `README.md` explica cómo instalar y ejecutar el proyecto.
+- [x] La estructura de carpetas coincide con [architecture.md](architecture.md).
 
 ---
 
@@ -367,8 +367,8 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 
 | Milestone | Estado | Fin estimado | Fin real |
 |---|---|---|---|
-| M0 | ⏳ En curso | 13 dic 2026 | — |
-| M1 | Pendiente | 10 ene 2027 | — |
+| M0 | ✅ Completado | 13 dic 2026 | 7 dic 2026 |
+| M1 | ⏳ En curso | 10 ene 2027 | — |
 | M2 | Pendiente | 7 feb 2027 | — |
 | M3 | Pendiente | 28 feb 2027 | — |
 | M4 | Pendiente | 28 mar 2027 | — |

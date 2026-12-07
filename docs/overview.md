@@ -122,12 +122,12 @@ El proceso detallado de cada milestone, con sus Acceptance Criteria, su Definiti
 
 ### Milestone 0: Base del proyecto
 
-- [ ] Crear el proyecto con `create-expo-app` (TypeScript y Expo Router).
-- [ ] Configurar NativeWind con la paleta Kaja Chica.
-- [ ] Instalar `expo-sqlite` y Drizzle, y configurar las migraciones.
-- [ ] Configurar ESLint, Prettier y Jest.
-- [ ] Crear la estructura de carpetas de [architecture.md](architecture.md).
-- [ ] Probar en un teléfono físico con Expo Go.
+- [x] Crear el proyecto con `create-expo-app` (TypeScript y Expo Router).
+- [x] Configurar NativeWind con la paleta Kaja Chica.
+- [x] Instalar `expo-sqlite` y Drizzle, y configurar las migraciones.
+- [x] Configurar ESLint, Prettier y Jest.
+- [x] Crear la estructura de carpetas de [architecture.md](architecture.md).
+- [x] Probar en un teléfono físico con Expo Go.
 
 **Listo cuando:** la app abre en el teléfono con una pantalla vacía que ya usa los colores de Kaja Chica.
 

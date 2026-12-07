@@ -1,4 +1,5 @@
-export type DomainErrorCode = 'INVALID_AMOUNT';
+export type DomainErrorCode =
+  'INVALID_AMOUNT' | 'INVALID_POCKET_NAME' | 'INVALID_BUDGET' | 'POCKET_NOT_FOUND';
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;

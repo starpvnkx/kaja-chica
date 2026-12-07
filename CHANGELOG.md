@@ -9,6 +9,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M1 — MVP (en curso)**
+  - Primitivos de UI en `components/ui/` siguiendo `docs/design.md`: `Text` (con `tabular-nums`), `Card` (`default`, `glass` y `hero` con gradiente `expo-linear-gradient`), `Button` (`primary`, `secondary`, `danger`, `ghost`), `ProgressBar` (`lime`/`coral` accesible) y `NumPad` (3×4 táctil con `applyNumPadKey`), más tokens centralizados en `lib/theme.ts` y pruebas con React Native Testing Library.
   - Sistema de diseño y dirección visual en `docs/design.md` (glassmorfismo sutil, gradientes semifuturistas y acentos neón) enlazado al deck de Google Slides con moodboard y wireframes conceptuales.
   - Tipos del dominio para bolsillos y movimientos (`domain/types.ts`) y utilidades de fechas UTC (`lib/date.ts`).
   - Esquema SQLite (`db/schema.ts`) y migración `0001` para `pockets` y `transactions` con claves foráneas e índices, más `PRAGMA foreign_keys = ON` en `db/client.ts`.

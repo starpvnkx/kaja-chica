@@ -40,5 +40,6 @@ Escanea el código QR con **Expo Go** (Android) o la cámara (iOS) asegurándote
 ## Documentación
 
 - [Visión general del producto](docs/overview.md)
+- [Diseño y dirección visual](docs/design.md)
 - [Arquitectura y convenciones](docs/architecture.md)
 - [Roadmap y milestones](docs/roadmap.md)

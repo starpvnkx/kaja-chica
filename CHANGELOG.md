@@ -8,6 +8,10 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### Added
 
+- **M1 — MVP (en curso)**
+  - Errores tipados del dominio (`domain/errors.ts`) con mensajes en español en `i18n/es.ts`.
+  - Módulo puro de dinero (`domain/money.ts`) con tipo branded `Cents`, `cents`, `toCents`, `add`, `subtract`, `sum`, `percentOf` y `formatMoney` usando Córdobas nicaragüenses (`NIO` / `es-NI`) por defecto.
+  - Tests unitarios con 100% de cobertura sobre `domain/money.ts` y `domain/errors.ts` (incluyendo casos borde de redondeo decimal y desbordamiento).
 - **M0 — Base del proyecto**
   - Proyecto base con Expo (SDK 58), React Native, TypeScript en modo `strict` y Expo Router (`app.json`, `tsconfig.json`, `package.json`).
   - Estructura oficial de carpetas por capas (`app/`, `components/`, `hooks/`, `services/`, `domain/`, `db/`, `stores/`, `lib/`, `i18n/`, `__tests__/`).

@@ -9,6 +9,8 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M1 — MVP (en curso)**
+  - Registro rápido de gastos en menos de 5 segundos (`app/expense/new.tsx`, `ExpenseEditor` con `NumPad`, selector de bolsillo, fecha retrocedible y nota), servicios `createExpense`, `updateTransaction` y `deleteTransaction`, e historial reactivo editable en el detalle de cada bolsillo (`TransactionRow`, `TransactionList`).
+  - Pruebas de integración de gastos y movimientos (incluyendo `C$0.10 + C$0.20 = C$0.30`) y pruebas RNTL de `ExpenseEditor`.
   - CRUD completo de bolsillos (crear, editar, archivar y borrar) con esquemas Zod compartidos (`domain/schemas.ts`), lógica de progreso (`domain/balance.ts`), servicios transaccionales (`services/`) y hooks reactivos con `useLiveQuery` (`hooks/`).
   - Navegación por tabs (`Inicio`, `Estadísticas`, `Ajustes`), pantalla principal con tarjeta Hero en gradiente semifuturista y lista de bolsillos _glass_ con barras de progreso, modal de crear/editar bolsillo (`app/pocket/new.tsx`) y vista de detalle (`app/pocket/[id].tsx`).
   - Pruebas unitarias y de integración para `domain/balance.ts`, servicios CRUD de bolsillos y `PocketForm`.

@@ -1,0 +1,289 @@
+import { type TestDbContext, createTestDb } from '@/__tests__/helpers/testDb';
+import { pocketRepository } from '@/db/repositories/pocketRepository';
+import { transactionRepository } from '@/db/repositories/transactionRepository';
+import { toCents } from '@/domain/money';
+
+describe('db/repositories/transactionRepository', () => {
+  let ctx: TestDbContext;
+
+  beforeEach(() => {
+    ctx = createTestDb();
+    pocketRepository.insert(ctx.db, {
+      id: 'p-food',
+      name: 'Comida',
+      icon: 'utensils',
+      color: 'lime',
+      budgetCents: toCents('5000'),
+      sortOrder: 0,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    });
+    pocketRepository.insert(ctx.db, {
+      id: 'p-fun',
+      name: 'Ocio',
+      icon: 'sparkles',
+      color: 'royal',
+      budgetCents: toCents('2000'),
+      sortOrder: 1,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    });
+  });
+
+  afterEach(() => {
+    ctx.close();
+  });
+
+  it('inserts, reads, updates, and soft-deletes a transaction', () => {
+    const created = transactionRepository.insert(ctx.db, {
+      id: 'tx-1',
+      type: 'expense',
+      amountCents: toCents('125.50'),
+      pocketId: 'p-food',
+      occurredAt: '2026-12-07T12:00:00.000Z',
+      note: 'Almuerzo',
+      createdAt: '2026-12-07T12:05:00.000Z',
+    });
+
+    expect(created).toMatchObject({
+      id: 'tx-1',
+      type: 'expense',
+      amountCents: 12550,
+      pocketId: 'p-food',
+      toPocketId: null,
+      groupId: null,
+      note: 'Almuerzo',
+      deletedAt: null,
+    });
+    expect(transactionRepository.findById(ctx.db, 'tx-1')).toEqual(created);
+
+    const updated = transactionRepository.update(ctx.db, 'tx-1', {
+      amountCents: toCents('150.00'),
+      note: 'Almuerzo y café',
+      updatedAt: '2026-12-07T13:00:00.000Z',
+    });
+    expect(updated?.amountCents).toBe(15000);
+    expect(updated?.note).toBe('Almuerzo y café');
+
+    const deleted = transactionRepository.softDelete(ctx.db, 'tx-1', '2026-12-07T14:00:00.000Z');
+    expect(deleted?.deletedAt).toBe('2026-12-07T14:00:00.000Z');
+    expect(transactionRepository.findById(ctx.db, 'tx-1')).toBeUndefined();
+  });
+
+  it('enforces foreign keys for pocketId', () => {
+    expect(() =>
+      transactionRepository.insert(ctx.db, {
+        id: 'tx-bad',
+        type: 'expense',
+        amountCents: toCents('10'),
+        pocketId: 'non-existent-pocket',
+        occurredAt: '2026-12-07T12:00:00.000Z',
+      }),
+    ).toThrow();
+  });
+
+  it('lists pocket history newest-first including incoming transfers and supports pagination', () => {
+    transactionRepository.insert(ctx.db, {
+      id: 'tx-old',
+      type: 'income',
+      amountCents: toCents('3000'),
+      pocketId: 'p-food',
+      occurredAt: '2026-12-01T09:00:00.000Z',
+    });
+    transactionRepository.insert(ctx.db, {
+      id: 'tx-transfer-in',
+      type: 'transfer',
+      amountCents: toCents('500'),
+      pocketId: 'p-fun',
+      toPocketId: 'p-food',
+      occurredAt: '2026-12-05T15:00:00.000Z',
+    });
+    transactionRepository.insert(ctx.db, {
+      id: 'tx-new',
+      type: 'expense',
+      amountCents: toCents('250'),
+      pocketId: 'p-food',
+      occurredAt: '2026-12-07T18:00:00.000Z',
+    });
+
+    const allFood = transactionRepository.findByPocket(ctx.db, 'p-food');
+    expect(allFood.map((t) => t.id)).toEqual(['tx-new', 'tx-transfer-in', 'tx-old']);
+
+    const page = transactionRepository.findByPocket(ctx.db, 'p-food', { limit: 1, offset: 1 });
+    expect(page.map((t) => t.id)).toEqual(['tx-transfer-in']);
+  });
+
+  it('inserts grouped distributions with insertMany and soft-deletes the whole group', () => {
+    expect(transactionRepository.insertMany(ctx.db, [])).toEqual([]);
+
+    const created = transactionRepository.insertMany(ctx.db, [
+      {
+        id: 'dist-1',
+        type: 'income',
+        amountCents: toCents('4000'),
+        pocketId: 'p-food',
+        groupId: 'grp-salary',
+        occurredAt: '2026-12-01T08:00:00.000Z',
+      },
+      {
+        id: 'dist-2',
+        type: 'income',
+        amountCents: toCents('1000'),
+        pocketId: 'p-fun',
+        groupId: 'grp-salary',
+        occurredAt: '2026-12-01T08:00:00.000Z',
+      },
+    ]);
+
+    expect(created).toHaveLength(2);
+    expect(transactionRepository.findByGroupId(ctx.db, 'grp-salary')).toHaveLength(2);
+
+    const removed = transactionRepository.softDeleteByGroupId(
+      ctx.db,
+      'grp-salary',
+      '2026-12-02T08:00:00.000Z',
+    );
+    expect(removed).toHaveLength(2);
+    expect(transactionRepository.findByGroupId(ctx.db, 'grp-salary')).toHaveLength(0);
+  });
+
+  it('calculates pocket balances via SQL SUM(CASE) across incomes, expenses, and transfers', () => {
+    // Food: +5000 income, -1200 expense, +300 transfer in = +4100 (410000 cents)
+    // Fun:  +2000 income, -300 transfer out, -2500 expense = -800 (-80000 cents)
+    // Plus one soft-deleted expense of 999 that must be ignored.
+    transactionRepository.insertMany(ctx.db, [
+      {
+        id: 'tx-1',
+        type: 'income',
+        amountCents: toCents('5000'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-01T08:00:00.000Z',
+      },
+      {
+        id: 'tx-2',
+        type: 'income',
+        amountCents: toCents('2000'),
+        pocketId: 'p-fun',
+        occurredAt: '2026-12-01T08:00:00.000Z',
+      },
+      {
+        id: 'tx-3',
+        type: 'expense',
+        amountCents: toCents('1200'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-02T12:00:00.000Z',
+      },
+      {
+        id: 'tx-4',
+        type: 'transfer',
+        amountCents: toCents('300'),
+        pocketId: 'p-fun',
+        toPocketId: 'p-food',
+        occurredAt: '2026-12-03T12:00:00.000Z',
+      },
+      {
+        id: 'tx-5',
+        type: 'expense',
+        amountCents: toCents('2500'),
+        pocketId: 'p-fun',
+        occurredAt: '2026-12-04T12:00:00.000Z',
+      },
+      {
+        id: 'tx-deleted',
+        type: 'expense',
+        amountCents: toCents('999'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-05T12:00:00.000Z',
+      },
+    ]);
+    transactionRepository.softDelete(ctx.db, 'tx-deleted');
+
+    // Add a third pocket with zero transactions to verify LEFT JOIN returns 0.
+    pocketRepository.insert(ctx.db, {
+      id: 'p-empty',
+      name: 'Ahorro',
+      icon: 'piggy-bank',
+      color: 'lime',
+      budgetCents: toCents('3000'),
+    });
+
+    expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-food')).toBe(410000);
+    expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-fun')).toBe(-80000);
+    expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-empty')).toBe(0);
+
+    const allBalances = new Map(
+      transactionRepository
+        .getAllPocketBalances(ctx.db)
+        .map((row) => [row.pocketId, row.balanceCents]),
+    );
+    expect(allBalances.get('p-food')).toBe(410000);
+    expect(allBalances.get('p-fun')).toBe(-80000);
+    expect(allBalances.get('p-empty')).toBe(0);
+
+    // Archived pocket is excluded by default from getAllPocketBalances
+    pocketRepository.archive(ctx.db, 'p-fun');
+    const activeOnly = transactionRepository.getAllPocketBalances(ctx.db);
+    expect(activeOnly.map((r) => r.pocketId).sort()).toEqual(['p-empty', 'p-food']);
+    const withArchived = transactionRepository.getAllPocketBalances(ctx.db, {
+      includeArchived: true,
+    });
+    expect(withArchived).toHaveLength(3);
+  });
+
+  it('calculates spent expenses within a date range excluding incomes, transfers, and out-of-range rows', () => {
+    transactionRepository.insertMany(ctx.db, [
+      {
+        id: 'tx-prev-month',
+        type: 'expense',
+        amountCents: toCents('500'),
+        pocketId: 'p-food',
+        occurredAt: '2026-11-30T23:59:59.000Z',
+      },
+      {
+        id: 'tx-in-1',
+        type: 'expense',
+        amountCents: toCents('120.50'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-01T00:00:00.000Z',
+      },
+      {
+        id: 'tx-in-2',
+        type: 'expense',
+        amountCents: toCents('79.50'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-15T12:00:00.000Z',
+      },
+      {
+        id: 'tx-income',
+        type: 'income',
+        amountCents: toCents('3000'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-10T12:00:00.000Z',
+      },
+      {
+        id: 'tx-transfer',
+        type: 'transfer',
+        amountCents: toCents('400'),
+        pocketId: 'p-food',
+        toPocketId: 'p-fun',
+        occurredAt: '2026-12-12T12:00:00.000Z',
+      },
+      {
+        id: 'tx-next-month',
+        type: 'expense',
+        amountCents: toCents('100'),
+        pocketId: 'p-food',
+        occurredAt: '2027-01-01T00:00:00.000Z',
+      },
+    ]);
+
+    const start = '2026-12-01T00:00:00.000Z';
+    const end = '2027-01-01T00:00:00.000Z';
+
+    expect(transactionRepository.getPocketSpentInRangeCents(ctx.db, 'p-food', start, end)).toBe(
+      20000,
+    );
+    expect(transactionRepository.getPocketSpentInRangeCents(ctx.db, 'p-fun', start, end)).toBe(0);
+    expect(transactionRepository.getAllPocketSpentInRange(ctx.db, start, end)).toEqual([
+      { pocketId: 'p-food', spentCents: 20000 },
+    ]);
+  });
+});

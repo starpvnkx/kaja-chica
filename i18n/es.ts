@@ -22,5 +22,16 @@ export const es = {
       'Ocurrió un error inesperado. Puedes intentar cargar la pantalla de nuevo.',
     retryAction: 'Reintentar',
   },
+  ui: {
+    loadingLabel: 'Cargando',
+    progress: {
+      defaultLabel: 'Progreso del presupuesto',
+    },
+    numPad: {
+      decimalLabel: 'Punto decimal',
+      backspaceLabel: 'Borrar último dígito',
+      backspaceHint: 'Mantén presionado para borrar todo el monto',
+    },
+  },
   domainErrors,
 } as const;

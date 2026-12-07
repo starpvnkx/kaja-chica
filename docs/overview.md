@@ -43,53 +43,20 @@ Kaja Chica es una **app móvil** para iOS y Android, porque los gastos se anotan
 | Formularios | **React Hook Form + Zod** | Validación de montos, fechas y categorías. |
 | Gráficas | **Victory Native** | Gasto por bolsillo y evolución mensual. |
 | Calidad | **ESLint + Prettier** | Estilo de código consistente. |
-| Build y publicación | **EAS Build** | Compilación y publicación en Play Store y App Store. |
+| Build | **EAS Build** | Builds de desarrollo e instalables para probar en el teléfono. |
 | Sincronización (futuro) | **Supabase** | Opcional, para respaldo en la nube y uso en varios dispositivos. |
 
-### Decisiones técnicas
+### Decisiones técnicas principales
 
-- **El dinero se guarda en centavos, como números enteros.** `$12.50` se guarda como `1250`. Así se evitan los errores de redondeo de los decimales en JavaScript (`0.1 + 0.2 !== 0.3`). El formato con decimales solo se aplica al mostrarlo.
+- **Arquitectura por capas, local-first:** UI → Hooks → Servicios → Dominio → Repositorios → SQLite. No hay servidor propio.
+- **El dinero se guarda en centavos, como números enteros.** `$12.50` se guarda como `1250`. Así se evitan los errores de redondeo de los decimales en JavaScript (`0.1 + 0.2 !== 0.3`).
 - **El saldo no se guarda: se calcula** a partir de los movimientos. Así nunca se desincroniza.
-- **Las transferencias son un solo movimiento** con bolsillo de origen y de destino, no dos movimientos sueltos.
-- **Una sola moneda al principio**, configurable en los ajustes. Varias monedas queda para más adelante.
-- **Las fechas se guardan en formato ISO 8601.**
-- **Las migraciones de la base de datos se versionan** con Drizzle, para que las actualizaciones de la app nunca borren datos.
+- **La base de datos es la única fuente de verdad** y la UI se actualiza sola al guardar.
+- **IDs UUID y borrado lógico**, para poder sincronizar en el futuro.
+- **Una sola moneda al principio**, configurable en los ajustes.
+- **Código en inglés; interfaz y documentación en español.**
 
-### Modelo de datos inicial
-
-```
-Bolsillo
-  id, nombre, icono, color, presupuesto (centavos),
-  periodo (semanal | mensual), arrastrarSobrante (bool),
-  orden, archivado, creadoEn
-
-Movimiento
-  id, tipo (gasto | ingreso | transferencia),
-  monto (centavos), bolsilloId, bolsilloDestinoId (solo transferencias),
-  fecha, nota, creadoEn
-
-ReglaReparto
-  id, nombre
-
-ReglaRepartoItem
-  reglaId, bolsilloId, porcentaje
-```
-
-### Estructura del proyecto
-
-```
-kaja-chica/
-├── app/                  # pantallas (Expo Router)
-│   ├── (tabs)/           # inicio, estadísticas, ajustes
-│   ├── bolsillo/[id].tsx # detalle de un bolsillo
-│   └── nuevo-gasto.tsx   # registro rápido
-├── components/           # tarjetas, barras de progreso, teclado numérico
-├── db/                   # esquema Drizzle, migraciones, consultas
-├── stores/               # estado global (Zustand)
-├── lib/                  # formato de dinero, fechas, utilidades
-├── docs/                 # documentación del proyecto
-└── tailwind.config.js    # paleta Kaja Chica
-```
+El detalle de todas las decisiones técnicas, los patrones de diseño, el modelo de datos y la estructura de carpetas está en [architecture.md](architecture.md).
 
 ---
 
@@ -142,13 +109,24 @@ colors: {
 
 ## Milestones
 
+El proceso detallado de cada milestone, con sus Acceptance Criteria, su Definition of Done y el calendario, está en [roadmap.md](roadmap.md).
+
+| Milestone | Nombre | Fechas estimadas |
+|---|---|---|
+| M0 | Base del proyecto | 7 dic → 13 dic 2026 |
+| M1 | MVP | 14 dic 2026 → 10 ene 2027 |
+| M2 | Bolsillos inteligentes | 11 ene → 7 feb 2027 |
+| M3 | Estadísticas | 8 feb → 28 feb 2027 |
+| M4 | Pulido | 1 mar → 28 mar 2027 |
+| M5 | Respaldo y sincronización | 29 mar → 11 abr 2027 |
+
 ### Milestone 0: Base del proyecto
 
 - [ ] Crear el proyecto con `create-expo-app` (TypeScript y Expo Router).
 - [ ] Configurar NativeWind con la paleta Kaja Chica.
 - [ ] Instalar `expo-sqlite` y Drizzle, y configurar las migraciones.
-- [ ] Configurar ESLint y Prettier.
-- [ ] Crear la estructura de carpetas.
+- [ ] Configurar ESLint, Prettier y Jest.
+- [ ] Crear la estructura de carpetas de [architecture.md](architecture.md).
 - [ ] Probar en un teléfono físico con Expo Go.
 
 **Listo cuando:** la app abre en el teléfono con una pantalla vacía que ya usa los colores de Kaja Chica.
@@ -172,6 +150,7 @@ colors: {
 - [ ] Periodos semanales o mensuales con reinicio automático del presupuesto.
 - [ ] Opción de pasar el sobrante al siguiente periodo.
 - [ ] Alerta visual en `coral` cuando un bolsillo excede su presupuesto.
+- [ ] Deshacer un reparto completo.
 
 **Listo cuando:** el flujo completo de "llega dinero, se reparte, se gasta" funciona sin hacer cuentas a mano.
 
@@ -192,16 +171,15 @@ colors: {
 - [ ] Animaciones en barras y transiciones.
 - [ ] Bloqueo con huella o Face ID (`expo-local-authentication`).
 - [ ] Recordatorio diario opcional para anotar gastos.
-- [ ] Logo e ícono de la app.
+- [ ] Logo, ícono de la app y pantalla de carga (splash).
+- [ ] Revisión de accesibilidad: tamaños de texto, contraste y lectores de pantalla.
 
 **Listo cuando:** la app se siente terminada y agradable de usar.
 
-### Milestone 5: Respaldo y publicación
+### Milestone 5: Respaldo y sincronización
 
 - [ ] Exportar e importar un respaldo completo en JSON.
-- [ ] Opcional: sincronización en la nube con Supabase.
-- [ ] Configurar EAS Build.
-- [ ] Publicar en Google Play Store.
-- [ ] Publicar en Apple App Store.
+- [ ] Recordatorio para hacer respaldo si pasaron más de 30 días.
+- [ ] Opcional: prueba de concepto de sincronización en la nube con Supabase.
 
-**Listo cuando:** Kaja Chica está disponible en las tiendas y tus datos tienen respaldo.
+**Listo cuando:** tus datos tienen respaldo y se pueden restaurar en otro teléfono.

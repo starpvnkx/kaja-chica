@@ -9,6 +9,10 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M1 — MVP (en curso)**
+  - Tipos del dominio para bolsillos y movimientos (`domain/types.ts`) y utilidades de fechas UTC (`lib/date.ts`).
+  - Esquema SQLite (`db/schema.ts`) y migración `0001` para `pockets` y `transactions` con claves foráneas e índices, más `PRAGMA foreign_keys = ON` en `db/client.ts`.
+  - Repositorios `pocketRepository` y `transactionRepository` con soporte para transacciones, `useLiveQuery`, borrado lógico, archivado y agregaciones SQL (`SUM(CASE ...)`).
+  - Pruebas de integración de repositorios sobre SQLite real en memoria (`node:sqlite`) aplicando las migraciones de Drizzle.
   - Errores tipados del dominio (`domain/errors.ts`) con mensajes en español en `i18n/es.ts`.
   - Módulo puro de dinero (`domain/money.ts`) con tipo branded `Cents`, `cents`, `toCents`, `add`, `subtract`, `sum`, `percentOf` y `formatMoney` usando Córdobas nicaragüenses (`NIO` / `es-NI`) por defecto.
   - Tests unitarios con 100% de cobertura sobre `domain/money.ts` y `domain/errors.ts` (incluyendo casos borde de redondeo decimal y desbordamiento).

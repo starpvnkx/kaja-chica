@@ -26,6 +26,10 @@ export default function HomeScreen() {
     router.push('/pocket/new');
   };
 
+  const handleOpenNewExpense = () => {
+    router.push('/expense/new');
+  };
+
   const handleOpenPocket = (id: string) => {
     router.push({ pathname: '/pocket/[id]', params: { id } });
   };
@@ -113,11 +117,11 @@ export default function HomeScreen() {
         {summaries.length > 0 ? (
           <Button
             fullWidth
-            label={es.home.addPocketButton}
+            label={es.home.recordExpenseButton}
             leftIcon={<Plus color={COLORS.white} size={18} strokeWidth={2.2} />}
-            onPress={handleOpenNewPocket}
+            onPress={handleOpenNewExpense}
             size="lg"
-            testID="home-primary-create-button"
+            testID="home-record-expense-button"
             variant="primary"
           />
         ) : null}

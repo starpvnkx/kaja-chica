@@ -1,13 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Pencil } from 'lucide-react-native';
+import { ArrowLeft, Pencil, Plus } from 'lucide-react-native';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PocketIcon } from '@/components/pockets';
+import { TransactionList } from '@/components/transactions';
 import { Button, Card, ProgressBar, Text } from '@/components/ui';
 import { cents, formatMoney } from '@/domain/money';
 import { useArchivePocket, useDeletePocket } from '@/hooks/usePocketActions';
 import { usePocketSummary } from '@/hooks/usePockets';
+import { usePocketTransactions } from '@/hooks/useTransactions';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
@@ -17,6 +19,7 @@ export default function PocketDetailScreen() {
   const pocketId = typeof params.id === 'string' ? params.id : undefined;
 
   const summary = usePocketSummary(pocketId);
+  const transactions = usePocketTransactions(pocketId);
   const archiveAction = useArchivePocket();
   const deleteAction = useDeletePocket();
 
@@ -155,15 +158,27 @@ export default function PocketDetailScreen() {
           </View>
         </View>
 
+        <Button
+          fullWidth
+          label={es.home.recordExpenseButton}
+          leftIcon={<Plus color={COLORS.white} size={18} strokeWidth={2.2} />}
+          onPress={() => router.push({ pathname: '/expense/new', params: { pocketId: pocket.id } })}
+          size="lg"
+          testID="pocket-detail-record-expense-button"
+          variant="primary"
+        />
+
         <View className="gap-3">
           <Text tone="muted" variant="label">
             {es.pockets.detailHistoryTitle}
           </Text>
-          <Card className="items-center py-8" variant="glass">
-            <Text className="text-center" tone="muted" variant="body">
-              {es.pockets.detailHistoryEmpty}
-            </Text>
-          </Card>
+          <TransactionList
+            currentPocketId={pocket.id}
+            onPressTransaction={(transactionId) =>
+              router.push({ pathname: '/expense/new', params: { id: transactionId } })
+            }
+            transactions={transactions}
+          />
         </View>
 
         <View className="gap-3 pt-2">

@@ -73,6 +73,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="pocket/new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="pocket/[id]" />
+          <Stack.Screen name="expense/new" options={{ presentation: 'modal' }} />
         </Stack>
       </View>
     </SafeAreaProvider>

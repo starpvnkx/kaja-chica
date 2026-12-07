@@ -1,0 +1,280 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Pressable, TextInput, View } from 'react-native';
+
+import { Button, Text } from '@/components/ui';
+import type { DomainErrorCode } from '@/domain/errors';
+import {
+  POCKET_COLOR_TOKENS,
+  POCKET_ICON_IDS,
+  type PocketColorToken,
+  type PocketFormValues,
+  type PocketIconId,
+  pocketFormSchema,
+} from '@/domain/schemas';
+import type { PeriodType } from '@/domain/types';
+import { es } from '@/i18n/es';
+import { getPocketColorHex } from '@/lib/pocketIcons';
+import { COLORS } from '@/lib/theme';
+
+import { PocketIconGlyph } from './PocketIcon';
+
+export interface PocketFormProps {
+  readonly mode: 'create' | 'edit';
+  readonly defaultValues?: Partial<PocketFormValues>;
+  readonly isSubmitting?: boolean;
+  readonly submitError?: string | null;
+  readonly onSubmit: (values: PocketFormValues) => void | Promise<void>;
+  readonly onArchive?: () => void;
+  readonly onDelete?: () => void;
+}
+
+const COLOR_SWATCH_CLASSES: Record<PocketColorToken, string> = {
+  lime: 'bg-lime',
+  royal: 'bg-royal',
+  coral: 'bg-coral',
+  white: 'bg-white',
+};
+
+function translateValidationError(code: string | undefined): string | undefined {
+  if (!code) {
+    return undefined;
+  }
+  if (code in es.domainErrors) {
+    return es.domainErrors[code as DomainErrorCode];
+  }
+  return code;
+}
+
+export function PocketForm({
+  mode,
+  defaultValues,
+  isSubmitting = false,
+  submitError,
+  onSubmit,
+  onArchive,
+  onDelete,
+}: PocketFormProps) {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<PocketFormValues>({
+    resolver: zodResolver(pocketFormSchema),
+    defaultValues: {
+      name: defaultValues?.name ?? '',
+      budgetInput: defaultValues?.budgetInput ?? '',
+      icon: defaultValues?.icon ?? 'utensils',
+      color: defaultValues?.color ?? 'lime',
+      period: defaultValues?.period ?? 'monthly',
+    },
+  });
+
+  const selectedColor = useWatch({ control, name: 'color' });
+  const nameError = translateValidationError(errors.name?.message);
+  const budgetError = translateValidationError(errors.budgetInput?.message);
+
+  return (
+    <View className="gap-5">
+      <View className="gap-2">
+        <Text tone="muted" variant="label">
+          {es.pockets.nameLabel}
+        </Text>
+        <Controller
+          control={control}
+          name="name"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <TextInput
+              accessibilityLabel={es.pockets.nameLabel}
+              className={`rounded-2xl border bg-navy/70 px-4 py-3.5 text-base text-white ${nameError ? 'border-coral' : 'border-white/10'}`}
+              maxLength={40}
+              onBlur={onBlur}
+              onChangeText={onChange}
+              placeholder={es.pockets.namePlaceholder}
+              placeholderTextColor={`${COLORS.white}66`}
+              returnKeyType="next"
+              testID="pocket-name-input"
+              value={value}
+            />
+          )}
+        />
+        {nameError ? (
+          <Text testID="pocket-name-error" tone="danger" variant="caption">
+            {nameError}
+          </Text>
+        ) : null}
+      </View>
+
+      <View className="gap-2">
+        <Text tone="muted" variant="label">
+          {es.pockets.budgetLabel}
+        </Text>
+        <Controller
+          control={control}
+          name="budgetInput"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <TextInput
+              accessibilityLabel={es.pockets.budgetLabel}
+              className={`rounded-2xl border bg-navy/70 px-4 py-3.5 text-base text-white ${budgetError ? 'border-coral' : 'border-white/10'}`}
+              keyboardType="decimal-pad"
+              onBlur={onBlur}
+              onChangeText={onChange}
+              placeholder={es.pockets.budgetPlaceholder}
+              placeholderTextColor={`${COLORS.white}66`}
+              returnKeyType="done"
+              testID="pocket-budget-input"
+              value={value}
+            />
+          )}
+        />
+        {budgetError ? (
+          <Text testID="pocket-budget-error" tone="danger" variant="caption">
+            {budgetError}
+          </Text>
+        ) : null}
+      </View>
+
+      <View className="gap-2">
+        <Text tone="muted" variant="label">
+          {es.pockets.periodLabel}
+        </Text>
+        <Controller
+          control={control}
+          name="period"
+          render={({ field: { onChange, value } }) => {
+            const periods: readonly { id: PeriodType; label: string }[] = [
+              { id: 'monthly', label: es.pockets.periodMonthly },
+              { id: 'weekly', label: es.pockets.periodWeekly },
+            ];
+
+            return (
+              <View className="flex-row gap-2.5">
+                {periods.map((item) => {
+                  const isActive = value === item.id;
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      className={`min-h-[44px] flex-1 items-center justify-center rounded-2xl border ${isActive ? 'border-lime bg-lime' : 'border-white/10 bg-navy/70'}`}
+                      key={item.id}
+                      onPress={() => onChange(item.id)}
+                      testID={`pocket-period-${item.id}`}
+                    >
+                      <Text tone={isActive ? 'onAccent' : 'default'} variant="subtitle">
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            );
+          }}
+        />
+      </View>
+
+      <View className="gap-2">
+        <Text tone="muted" variant="label">
+          {es.pockets.colorLabel}
+        </Text>
+        <Controller
+          control={control}
+          name="color"
+          render={({ field: { onChange, value } }) => (
+            <View className="flex-row gap-3">
+              {POCKET_COLOR_TOKENS.map((token) => {
+                const isSelected = value === token;
+                return (
+                  <Pressable
+                    accessibilityLabel={es.pockets.colors[token]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    className={`h-11 w-11 items-center justify-center rounded-2xl border ${isSelected ? 'border-white bg-navy' : 'border-white/10 bg-navy/60'}`}
+                    key={token}
+                    onPress={() => onChange(token)}
+                    testID={`pocket-color-${token}`}
+                  >
+                    <View className={`h-5 w-5 rounded-full ${COLOR_SWATCH_CLASSES[token]}`} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+        />
+      </View>
+
+      <View className="gap-2">
+        <Text tone="muted" variant="label">
+          {es.pockets.iconLabel}
+        </Text>
+        <Controller
+          control={control}
+          name="icon"
+          render={({ field: { onChange, value } }) => (
+            <View className="flex-row flex-wrap gap-2.5">
+              {POCKET_ICON_IDS.map((iconId: PocketIconId) => {
+                const isSelected = value === iconId;
+                const strokeColor = isSelected ? getPocketColorHex(selectedColor) : COLORS.white;
+
+                return (
+                  <Pressable
+                    accessibilityLabel={es.pockets.icons[iconId]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    className={`h-12 w-12 items-center justify-center rounded-2xl border ${isSelected ? 'border-lime bg-navy' : 'border-white/10 bg-navy/60'}`}
+                    key={iconId}
+                    onPress={() => onChange(iconId)}
+                    testID={`pocket-icon-${iconId}`}
+                  >
+                    <PocketIconGlyph color={strokeColor} icon={iconId} size={20} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+        />
+      </View>
+
+      {submitError ? (
+        <View className="rounded-2xl border border-coral/30 bg-coral/15 px-4 py-3">
+          <Text tone="danger" variant="caption">
+            {submitError}
+          </Text>
+        </View>
+      ) : null}
+
+      <View className="mt-2 gap-3">
+        <Button
+          fullWidth
+          label={mode === 'create' ? es.pockets.createSubmit : es.pockets.saveSubmit}
+          loading={isSubmitting}
+          onPress={handleSubmit(onSubmit)}
+          size="lg"
+          testID="pocket-submit-button"
+          variant="primary"
+        />
+
+        {mode === 'edit' && onArchive ? (
+          <Button
+            disabled={isSubmitting}
+            fullWidth
+            label={es.pockets.archiveAction}
+            onPress={onArchive}
+            testID="pocket-archive-button"
+            variant="secondary"
+          />
+        ) : null}
+
+        {mode === 'edit' && onDelete ? (
+          <Button
+            disabled={isSubmitting}
+            fullWidth
+            label={es.pockets.deleteAction}
+            onPress={onDelete}
+            testID="pocket-delete-button"
+            variant="danger"
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+}

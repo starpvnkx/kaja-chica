@@ -3,9 +3,12 @@ import type { PocketColorToken, PocketIconId } from '@/domain/schemas';
 
 const domainErrors: Record<DomainErrorCode, string> = {
   INVALID_AMOUNT: 'Escribe un monto válido.',
+  AMOUNT_MUST_BE_POSITIVE: 'Escribe un monto mayor a 0.',
   INVALID_POCKET_NAME: 'Escribe un nombre para el bolsillo (máx. 40 caracteres).',
   INVALID_BUDGET: 'Escribe un presupuesto válido mayor o igual a 0.',
+  INVALID_DATE: 'Selecciona una fecha válida.',
   POCKET_NOT_FOUND: 'No encontramos ese bolsillo.',
+  TRANSACTION_NOT_FOUND: 'No encontramos ese movimiento.',
 };
 
 const pocketIcons: Record<PocketIconId, string> = {
@@ -41,12 +44,19 @@ export const es = {
     stats: 'Estadísticas',
     settings: 'Ajustes',
   },
+  dates: {
+    today: 'Hoy',
+    yesterday: 'Ayer',
+    previousDayA11y: 'Día anterior',
+    nextDayA11y: 'Día siguiente',
+  },
   home: {
     heroLabel: 'Presupuesto disponible',
     heroSpentOf: (spent: string, budget: string) => `Gastado ${spent} de ${budget}`,
     pocketsSectionTitle: 'Tus bolsillos',
     addPocketButton: 'Nuevo bolsillo',
     addPocketA11y: 'Crear un nuevo bolsillo',
+    recordExpenseButton: 'Registrar gasto',
     exceededBannerSingular: '1 bolsillo superó su presupuesto este mes.',
     exceededBannerPlural: (count: number) =>
       `${count} bolsillos superaron su presupuesto este mes.`,
@@ -97,6 +107,25 @@ export const es = {
     backHomeAction: 'Volver a Inicio',
     icons: pocketIcons,
     colors: pocketColors,
+  },
+  expenses: {
+    newTitle: 'Registrar gasto',
+    editTitle: 'Editar movimiento',
+    pocketLabel: 'Bolsillo',
+    notePlaceholder: 'Nota opcional (ej. Almuerzo, Uber...)',
+    noteA11y: 'Nota del movimiento',
+    dateLabel: 'Fecha',
+    saveCreate: 'Guardar gasto',
+    saveEdit: 'Guardar cambios',
+    deleteAction: 'Eliminar movimiento',
+    deleteConfirmTitle: '¿Eliminar este movimiento?',
+    deleteConfirmMessage: 'El saldo del bolsillo y tu total se recalcularán al instante.',
+    confirmDelete: 'Eliminar',
+    noPocketsMessage: 'Primero crea un bolsillo para poder registrar gastos.',
+    selectPocketError: 'Elige un bolsillo para guardar el gasto.',
+    defaultExpenseLabel: 'Gasto',
+    defaultIncomeLabel: 'Ingreso',
+    defaultTransferLabel: 'Transferencia',
   },
   placeholders: {
     statsTitle: 'Estadísticas',

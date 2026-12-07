@@ -32,6 +32,26 @@ const budgetCentsSchema = z
   .refine((value) => Number.isSafeInteger(value), 'INVALID_BUDGET')
   .transform((value): Cents => cents(value));
 
+const positiveAmountCentsSchema = z
+  .number()
+  .int('AMOUNT_MUST_BE_POSITIVE')
+  .gt(0, 'AMOUNT_MUST_BE_POSITIVE')
+  .refine((value) => Number.isSafeInteger(value), 'INVALID_AMOUNT')
+  .transform((value): Cents => cents(value));
+
+const isoDateSchema = z
+  .string()
+  .min(1, 'INVALID_DATE')
+  .refine((value) => !Number.isNaN(Date.parse(value)), 'INVALID_DATE');
+
+const optionalNoteSchema = z
+  .string()
+  .trim()
+  .max(140)
+  .transform((value) => (value.length === 0 ? null : value))
+  .nullable()
+  .optional();
+
 export const createPocketSchema = z.object({
   name: z.string().trim().min(1, 'INVALID_POCKET_NAME').max(40, 'INVALID_POCKET_NAME'),
   icon: z.enum(POCKET_ICON_IDS),
@@ -70,6 +90,24 @@ export const pocketFormSchema = z.object({
   period: periodSchema,
 });
 
+export const createExpenseSchema = z.object({
+  amountCents: positiveAmountCentsSchema,
+  pocketId: z.string().min(1, 'POCKET_NOT_FOUND'),
+  occurredAt: isoDateSchema,
+  note: optionalNoteSchema,
+});
+
+export const updateTransactionSchema = z.object({
+  id: z.string().min(1, 'TRANSACTION_NOT_FOUND'),
+  amountCents: positiveAmountCentsSchema.optional(),
+  pocketId: z.string().min(1, 'POCKET_NOT_FOUND').optional(),
+  occurredAt: isoDateSchema.optional(),
+  note: optionalNoteSchema,
+});
+
 export type CreatePocketInput = z.input<typeof createPocketSchema>;
 export type UpdatePocketInput = z.input<typeof updatePocketSchema>;
 export type PocketFormValues = z.infer<typeof pocketFormSchema>;
+
+export type CreateExpenseInput = z.input<typeof createExpenseSchema>;
+export type UpdateTransactionInput = z.input<typeof updateTransactionSchema>;

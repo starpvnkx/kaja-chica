@@ -9,6 +9,9 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M1 — MVP (en curso)**
+  - CRUD completo de bolsillos (crear, editar, archivar y borrar) con esquemas Zod compartidos (`domain/schemas.ts`), lógica de progreso (`domain/balance.ts`), servicios transaccionales (`services/`) y hooks reactivos con `useLiveQuery` (`hooks/`).
+  - Navegación por tabs (`Inicio`, `Estadísticas`, `Ajustes`), pantalla principal con tarjeta Hero en gradiente semifuturista y lista de bolsillos _glass_ con barras de progreso, modal de crear/editar bolsillo (`app/pocket/new.tsx`) y vista de detalle (`app/pocket/[id].tsx`).
+  - Pruebas unitarias y de integración para `domain/balance.ts`, servicios CRUD de bolsillos y `PocketForm`.
   - Primitivos de UI en `components/ui/` siguiendo `docs/design.md`: `Text` (con `tabular-nums`), `Card` (`default`, `glass` y `hero` con gradiente `expo-linear-gradient`), `Button` (`primary`, `secondary`, `danger`, `ghost`), `ProgressBar` (`lime`/`coral` accesible) y `NumPad` (3×4 táctil con `applyNumPadKey`), más tokens centralizados en `lib/theme.ts` y pruebas con React Native Testing Library.
   - Sistema de diseño y dirección visual en `docs/design.md` (glassmorfismo sutil, gradientes semifuturistas y acentos neón) enlazado al deck de Google Slides con moodboard y wireframes conceptuales.
   - Tipos del dominio para bolsillos y movimientos (`domain/types.ts`) y utilidades de fechas UTC (`lib/date.ts`).

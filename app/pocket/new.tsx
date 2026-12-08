@@ -1,10 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { X } from 'lucide-react-native';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PocketForm } from '@/components/pockets';
-import { Text } from '@/components/ui';
+import { AmbientBackground, SheetHeader } from '@/components/ui';
 import { toCents } from '@/domain/money';
 import type { PocketColorToken, PocketFormValues, PocketIconId } from '@/domain/schemas';
 import {
@@ -15,7 +14,7 @@ import {
 } from '@/hooks/usePocketActions';
 import { usePocket } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
-import { COLORS } from '@/lib/theme';
+import { triggerHaptic } from '@/lib/haptics';
 
 function centsToInput(value: number): string {
   return (value / 100).toFixed(2);
@@ -54,6 +53,7 @@ export default function NewOrEditPocketModal() {
         period: values.period,
       });
       if (updated) {
+        triggerHaptic('success');
         router.back();
       }
       return;
@@ -67,6 +67,7 @@ export default function NewOrEditPocketModal() {
       period: values.period,
     });
     if (created) {
+      triggerHaptic('success');
       router.back();
     }
   };
@@ -82,6 +83,7 @@ export default function NewOrEditPocketModal() {
         onPress: async () => {
           const archived = await archiveAction.run(existingPocket.id);
           if (archived) {
+            triggerHaptic('success');
             router.replace('/(tabs)');
           }
         },
@@ -101,6 +103,7 @@ export default function NewOrEditPocketModal() {
         onPress: async () => {
           const deleted = await deleteAction.run(existingPocket.id);
           if (deleted) {
+            triggerHaptic('success');
             router.replace('/(tabs)');
           }
         },
@@ -109,53 +112,47 @@ export default function NewOrEditPocketModal() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-ink" edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-      >
-        <View className="flex-row items-center justify-between px-5 pb-3 pt-2">
-          <Text accessibilityRole="header" variant="title">
-            {isEdit ? es.pockets.editTitle : es.pockets.newTitle}
-          </Text>
-          <Pressable
-            accessibilityLabel={es.pockets.closeA11y}
-            accessibilityRole="button"
-            className="h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-navy/70 active:bg-navy"
-            onPress={() => router.back()}
-          >
-            <X color={COLORS.white} size={20} strokeWidth={2} />
-          </Pressable>
-        </View>
-
-        <ScrollView
+    <View className="flex-1 bg-ink">
+      <AmbientBackground />
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           className="flex-1"
-          contentContainerClassName="px-5 pb-8 pt-2"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
         >
-          <PocketForm
-            defaultValues={
-              existingPocket
-                ? {
-                    name: existingPocket.name,
-                    budgetInput: centsToInput(existingPocket.budgetCents),
-                    icon: existingPocket.icon as PocketIconId,
-                    color: existingPocket.color as PocketColorToken,
-                    period: existingPocket.period,
-                  }
-                : undefined
-            }
-            isSubmitting={isSubmitting}
-            key={existingPocket?.id ?? 'create'}
-            mode={isEdit ? 'edit' : 'create'}
-            onArchive={isEdit ? handleArchive : undefined}
-            onDelete={isEdit ? handleDelete : undefined}
-            onSubmit={handleSubmit}
-            submitError={submitError}
+          <SheetHeader
+            onClose={() => router.back()}
+            title={isEdit ? es.pockets.editTitle : es.pockets.newTitle}
           />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="px-5 pb-8 pt-2"
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <PocketForm
+              defaultValues={
+                existingPocket
+                  ? {
+                      name: existingPocket.name,
+                      budgetInput: centsToInput(existingPocket.budgetCents),
+                      icon: existingPocket.icon as PocketIconId,
+                      color: existingPocket.color as PocketColorToken,
+                      period: existingPocket.period,
+                    }
+                  : undefined
+              }
+              isSubmitting={isSubmitting}
+              key={existingPocket?.id ?? 'create'}
+              mode={isEdit ? 'edit' : 'create'}
+              onArchive={isEdit ? handleArchive : undefined}
+              onDelete={isEdit ? handleDelete : undefined}
+              onSubmit={handleSubmit}
+              submitError={submitError}
+            />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
   );
 }

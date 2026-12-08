@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, SpringPressable, Text } from '@/components/ui';
 import type { DomainErrorCode } from '@/domain/errors';
 import {
   POCKET_COLOR_TOKENS,
@@ -148,22 +148,25 @@ export function PocketForm({
             ];
 
             return (
-              <View className="flex-row gap-2.5">
+              <View className="flex-row rounded-full border border-white/15 bg-ink/80 p-1">
                 {periods.map((item) => {
                   const isActive = value === item.id;
                   return (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isActive }}
-                      className={`min-h-[44px] flex-1 items-center justify-center rounded-2xl border ${isActive ? 'border-lime bg-lime' : 'border-white/10 bg-navy/70'}`}
-                      key={item.id}
-                      onPress={() => onChange(item.id)}
-                      testID={`pocket-period-${item.id}`}
-                    >
-                      <Text tone={isActive ? 'onAccent' : 'default'} variant="subtitle">
-                        {item.label}
-                      </Text>
-                    </Pressable>
+                    <View className="flex-1" key={item.id}>
+                      <SpringPressable
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isActive }}
+                        className={`min-h-[42px] w-full items-center justify-center rounded-full ${isActive ? 'bg-lime' : 'bg-transparent'}`}
+                        haptic="selection"
+                        onPress={() => onChange(item.id)}
+                        scaleTo={0.96}
+                        testID={`pocket-period-${item.id}`}
+                      >
+                        <Text tone={isActive ? 'onAccent' : 'muted'} variant="subtitle">
+                          {item.label}
+                        </Text>
+                      </SpringPressable>
+                    </View>
                   );
                 })}
               </View>
@@ -184,17 +187,19 @@ export function PocketForm({
               {POCKET_COLOR_TOKENS.map((token) => {
                 const isSelected = value === token;
                 return (
-                  <Pressable
+                  <SpringPressable
                     accessibilityLabel={es.pockets.colors[token]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    className={`h-11 w-11 items-center justify-center rounded-2xl border ${isSelected ? 'border-white bg-navy' : 'border-white/10 bg-navy/60'}`}
+                    className={`h-11 w-11 items-center justify-center rounded-full border ${isSelected ? 'border-white bg-navy' : 'border-white/15 bg-navy/60'}`}
+                    haptic="selection"
                     key={token}
                     onPress={() => onChange(token)}
+                    scaleTo={0.9}
                     testID={`pocket-color-${token}`}
                   >
                     <View className={`h-5 w-5 rounded-full ${COLOR_SWATCH_CLASSES[token]}`} />
-                  </Pressable>
+                  </SpringPressable>
                 );
               })}
             </View>
@@ -216,17 +221,19 @@ export function PocketForm({
                 const strokeColor = isSelected ? getPocketColorHex(selectedColor) : COLORS.white;
 
                 return (
-                  <Pressable
+                  <SpringPressable
                     accessibilityLabel={es.pockets.icons[iconId]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    className={`h-12 w-12 items-center justify-center rounded-2xl border ${isSelected ? 'border-lime bg-navy' : 'border-white/10 bg-navy/60'}`}
+                    className={`h-12 w-12 items-center justify-center rounded-[16px] border ${isSelected ? 'border-lime bg-navy' : 'border-white/15 bg-navy/60'}`}
+                    haptic="selection"
                     key={iconId}
                     onPress={() => onChange(iconId)}
+                    scaleTo={0.92}
                     testID={`pocket-icon-${iconId}`}
                   >
                     <PocketIconGlyph color={strokeColor} icon={iconId} size={20} />
-                  </Pressable>
+                  </SpringPressable>
                 );
               })}
             </View>

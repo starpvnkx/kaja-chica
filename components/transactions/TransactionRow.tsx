@@ -1,11 +1,12 @@
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react-native';
-import { View } from 'react-native';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronRight } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
 
-import { Card, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { formatMoney } from '@/domain/money';
 import type { Transaction } from '@/domain/types';
 import { es } from '@/i18n/es';
 import { formatRelativeDate } from '@/lib/date';
+import { triggerHaptic } from '@/lib/haptics';
 import { COLORS } from '@/lib/theme';
 
 export interface TransactionRowProps {
@@ -51,37 +52,45 @@ export function TransactionRow({
       : 'border-coral/30 bg-coral/15';
 
   return (
-    <Card
+    <Pressable
       accessibilityLabel={`${title}, ${signedAmount}, ${dateLabel}`}
-      className="py-3.5"
-      onPress={onPress ? () => onPress(transaction.id) : undefined}
+      accessibilityRole={onPress ? 'button' : undefined}
+      className="flex-row items-center gap-3 px-4 py-3.5 active:bg-white/[0.06]"
+      disabled={!onPress}
+      onPress={() => {
+        if (!onPress) {
+          return;
+        }
+        triggerHaptic('light');
+        onPress(transaction.id);
+      }}
       testID={testID ?? `transaction-row-${transaction.id}`}
-      variant="glass"
     >
-      <View className="flex-row items-center gap-3">
-        <View className={`h-10 w-10 items-center justify-center rounded-xl border ${iconBgClass}`}>
-          {isPositive ? (
-            <ArrowDownLeft color={COLORS.lime} size={18} strokeWidth={2} />
-          ) : isTransfer ? (
-            <ArrowLeftRight color={COLORS.royal} size={18} strokeWidth={2} />
-          ) : (
-            <ArrowUpRight color={COLORS.coral} size={18} strokeWidth={2} />
-          )}
-        </View>
+      <View className={`h-10 w-10 items-center justify-center rounded-xl border ${iconBgClass}`}>
+        {isPositive ? (
+          <ArrowDownLeft color={COLORS.lime} size={18} strokeWidth={2} />
+        ) : isTransfer ? (
+          <ArrowLeftRight color={COLORS.royal} size={18} strokeWidth={2} />
+        ) : (
+          <ArrowUpRight color={COLORS.coral} size={18} strokeWidth={2} />
+        )}
+      </View>
 
-        <View className="min-w-0 flex-1">
-          <Text numberOfLines={1} variant="subtitle">
-            {title}
-          </Text>
-          <Text className="mt-0.5" tone="muted" variant="caption">
-            {dateLabel}
-          </Text>
-        </View>
+      <View className="min-w-0 flex-1">
+        <Text numberOfLines={1} variant="subtitle">
+          {title}
+        </Text>
+        <Text className="mt-0.5" tone="muted" variant="caption">
+          {dateLabel}
+        </Text>
+      </View>
 
+      <View className="flex-row items-center gap-1.5">
         <Text tone={isPositive ? 'accent' : 'default'} variant="amount">
           {signedAmount}
         </Text>
+        {onPress ? <ChevronRight color={`${COLORS.white}55`} size={16} strokeWidth={2} /> : null}
       </View>
-    </Card>
+    </Pressable>
   );
 }

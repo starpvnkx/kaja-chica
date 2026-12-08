@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { PocketIconGlyph } from '@/components/pockets/PocketIcon';
-import { Button, NumPad, Text } from '@/components/ui';
+import { Button, HeroAmount, NumPad, SpringPressable, Text } from '@/components/ui';
 import { type Cents, ZERO_CENTS, toCents } from '@/domain/money';
 import type { Pocket } from '@/domain/types';
 import { es } from '@/i18n/es';
 import { formatShortDay, isSameLocalDay, nowIso, shiftDaysIso } from '@/lib/date';
+import { triggerHaptic } from '@/lib/haptics';
 import { getPocketColorHex } from '@/lib/pocketIcons';
 import { COLORS } from '@/lib/theme';
 
@@ -78,6 +79,7 @@ export function ExpenseEditor({
     if (delta > 0 && isToday) {
       return;
     }
+    triggerHaptic('selection');
     setOccurredAt((current) => shiftDaysIso(current, delta));
   };
 
@@ -114,13 +116,12 @@ export function ExpenseEditor({
     <View className="flex-1 justify-between gap-4">
       <View className="gap-4">
         <View className="items-center py-2">
-          <Text
+          <HeroAmount
+            centered
+            formattedText={formatDisplayAmount(amountInput)}
             testID="expense-amount-display"
             tone={amountInput === '' ? 'muted' : 'default'}
-            variant="hero"
-          >
-            {formatDisplayAmount(amountInput)}
-          </Text>
+          />
           {effectiveError ? (
             <Text
               className="mt-1.5 text-center"
@@ -147,10 +148,11 @@ export function ExpenseEditor({
               const iconColor = isSelected ? COLORS.ink : getPocketColorHex(pocket.color);
 
               return (
-                <Pressable
+                <SpringPressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
-                  className={`min-h-[44px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-lime bg-lime' : 'border-white/10 bg-navy/70'}`}
+                  className={`min-h-[44px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-lime bg-lime' : 'border-white/15 bg-navy/70'}`}
+                  haptic="selection"
                   key={pocket.id}
                   onPress={() => {
                     setSelectedPocketId(pocket.id);
@@ -158,13 +160,14 @@ export function ExpenseEditor({
                       setValidationError(null);
                     }
                   }}
+                  scaleTo={0.94}
                   testID={`expense-pocket-chip-${pocket.id}`}
                 >
                   <PocketIconGlyph color={iconColor} icon={pocket.icon} size={16} />
                   <Text tone={isSelected ? 'onAccent' : 'default'} variant="subtitle">
                     {pocket.name}
                   </Text>
-                </Pressable>
+                </SpringPressable>
               );
             })}
           </ScrollView>

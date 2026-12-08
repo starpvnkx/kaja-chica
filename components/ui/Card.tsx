@@ -1,8 +1,11 @@
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { GRADIENTS } from '@/lib/theme';
+
+import { SpringPressable } from './SpringPressable';
 
 export type CardVariant = 'default' | 'glass' | 'hero';
 
@@ -17,11 +20,6 @@ export interface CardProps {
   readonly accessibilityHint?: string;
 }
 
-const SURFACE_CLASSES: Record<Exclude<CardVariant, 'hero'>, string> = {
-  default: 'rounded-2xl border border-white/10 bg-navy p-4',
-  glass: 'rounded-2xl border border-white/10 bg-navy/70 p-4',
-};
-
 export function Card({
   children,
   variant = 'glass',
@@ -32,11 +30,11 @@ export function Card({
   accessibilityLabel,
   accessibilityHint,
 }: CardProps) {
-  const content =
-    variant === 'hero' ? (
-      <View
-        className={`relative overflow-hidden rounded-3xl border border-white/15 ${className}`.trim()}
-      >
+  let content: ReactNode;
+
+  if (variant === 'hero') {
+    content = (
+      <View className="relative overflow-hidden rounded-[28px] border border-white/20">
         <LinearGradient
           colors={[...GRADIENTS.hero]}
           end={{ x: 1, y: 1 }}
@@ -44,29 +42,54 @@ export function Card({
           style={StyleSheet.absoluteFill}
         />
         <View
-          className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-lime/10"
+          className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-lime/15"
           pointerEvents="none"
         />
-        <View className="p-5">{children}</View>
+        <View
+          className="absolute -bottom-12 -left-10 h-28 w-28 rounded-full bg-white/10"
+          pointerEvents="none"
+        />
+        <View className="absolute inset-x-6 top-0 h-px bg-white/30" pointerEvents="none" />
+        <View className={`p-5 ${className}`.trim()}>{children}</View>
       </View>
-    ) : (
-      <View className={`${SURFACE_CLASSES[variant]} ${className}`.trim()}>{children}</View>
     );
+  } else if (variant === 'glass') {
+    content = (
+      <View className="relative overflow-hidden rounded-[22px] border border-white/15 bg-navy/60">
+        <BlurView
+          blurMethod="dimezisBlurView"
+          intensity={28}
+          style={StyleSheet.absoluteFill}
+          tint="dark"
+        />
+        <View className="absolute inset-x-5 top-0 h-px bg-white/20" pointerEvents="none" />
+        <View className={`p-4 ${className}`.trim()}>{children}</View>
+      </View>
+    );
+  } else {
+    content = (
+      <View className={`rounded-[22px] border border-white/10 bg-navy p-4 ${className}`.trim()}>
+        {children}
+      </View>
+    );
+  }
 
   if (onPress) {
     return (
-      <Pressable
+      <SpringPressable
         accessibilityHint={accessibilityHint}
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        className={disabled ? 'opacity-50' : 'active:opacity-90'}
+        className={disabled ? 'opacity-50' : ''}
         disabled={disabled}
+        haptic="light"
         onPress={onPress}
+        scaleTo={0.98}
         testID={testID}
       >
         {content}
-      </Pressable>
+      </SpringPressable>
     );
   }
 

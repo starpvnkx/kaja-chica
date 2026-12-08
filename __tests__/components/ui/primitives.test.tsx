@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 
-import { Button, Card, ProgressBar, Text } from '@/components/ui';
+import { Button, Card, HeroAmount, ProgressBar, Text, splitFormattedAmount } from '@/components/ui';
+import { toCents } from '@/domain/money';
 
 describe('components/ui primitives', () => {
   describe('Text', () => {
@@ -95,7 +96,7 @@ describe('components/ui primitives', () => {
 
       expect(bar.props.accessibilityRole).toBe('progressbar');
       expect(bar.props.accessibilityValue).toEqual({ min: 0, max: 100, now: 45 });
-      expect(fill.props.style).toEqual({ width: '45%' });
+      expect(fill.props.style).toMatchObject({ width: '45%' });
       expect(fill.props.className).toContain('bg-lime');
 
       await rerender(<ProgressBar progress={1.25} testID="pocket-progress" />);
@@ -104,11 +105,23 @@ describe('components/ui primitives', () => {
         max: 100,
         now: 125,
       });
-      expect(getByTestId('pocket-progress-fill').props.style).toEqual({ width: '100%' });
+      expect(getByTestId('pocket-progress-fill').props.style).toMatchObject({ width: '100%' });
       expect(getByTestId('pocket-progress-fill').props.className).toContain('bg-coral');
 
       await rerender(<ProgressBar progress={-0.5} testID="pocket-progress" />);
-      expect(getByTestId('pocket-progress-fill').props.style).toEqual({ width: '0%' });
+      expect(getByTestId('pocket-progress-fill').props.style).toMatchObject({ width: '0%' });
+    });
+  });
+
+  describe('HeroAmount', () => {
+    it('splits integer and decimal parts cleanly for Apple Wallet-style formatting', async () => {
+      expect(splitFormattedAmount('C$8,450.75')).toEqual({ whole: 'C$8,450', fraction: '.75' });
+      expect(splitFormattedAmount('C$100')).toEqual({ whole: 'C$100', fraction: '' });
+
+      const { getByTestId } = await render(
+        <HeroAmount amountCents={toCents('8450.75')} testID="hero-amount" />,
+      );
+      expect(getByTestId('hero-amount').props.accessibilityLabel).toBe('C$8,450.75');
     });
   });
 });

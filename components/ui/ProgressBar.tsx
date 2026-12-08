@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { es } from '@/i18n/es';
+import { COLORS } from '@/lib/theme';
 
 export type ProgressBarSize = 'sm' | 'md';
 
@@ -22,7 +23,7 @@ const SIZE_CLASSES: Record<ProgressBarSize, string> = {
 };
 
 const TRACK_CLASSES: Record<ProgressBarTrackTone, string> = {
-  dark: 'bg-ink/70',
+  dark: 'bg-ink/75',
   hero: 'bg-ink/40',
 };
 
@@ -50,7 +51,13 @@ export function ProgressBar({
     >
       <View
         className={`h-full rounded-full ${isExceeded ? 'bg-coral' : 'bg-lime'}`}
-        style={{ width: `${clampedPercent}%` }}
+        style={{
+          width: `${clampedPercent}%`,
+          shadowColor: isExceeded ? COLORS.coral : COLORS.lime,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.45,
+          shadowRadius: 6,
+        }}
         testID={testID ? `${testID}-fill` : 'progress-bar-fill'}
       />
     </View>

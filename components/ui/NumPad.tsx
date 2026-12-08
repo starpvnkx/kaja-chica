@@ -1,9 +1,11 @@
 import { Delete } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { es } from '@/i18n/es';
+import { triggerHaptic } from '@/lib/haptics';
 import { COLORS } from '@/lib/theme';
 
+import { SpringPressable } from './SpringPressable';
 import { Text } from './Text';
 
 export type NumPadDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
@@ -79,6 +81,7 @@ export function NumPad({ value, onChange, disabled = false, className = '', test
     if (disabled || value === '') {
       return;
     }
+    triggerHaptic('selection');
     onChange(applyNumPadKey(value, 'clear'));
   };
 
@@ -96,26 +99,29 @@ export function NumPad({ value, onChange, disabled = false, className = '', test
                 : key;
 
             return (
-              <Pressable
-                accessibilityHint={isBackspace ? es.ui.numPad.backspaceHint : undefined}
-                accessibilityLabel={label}
-                accessibilityRole="button"
-                accessibilityState={{ disabled }}
-                className={`min-h-[56px] flex-1 items-center justify-center rounded-2xl border border-white/10 bg-navy/70 ${disabled ? 'opacity-50' : 'active:bg-navy'}`}
-                disabled={disabled}
-                key={key}
-                onLongPress={isBackspace ? handleClear : undefined}
-                onPress={() => handlePress(key)}
-                testID={`numpad-key-${key}`}
-              >
-                {isBackspace ? (
-                  <Delete color={COLORS.white} size={22} strokeWidth={1.8} />
-                ) : (
-                  <Text tabular variant="title">
-                    {key}
-                  </Text>
-                )}
-              </Pressable>
+              <View className="flex-1" key={key}>
+                <SpringPressable
+                  accessibilityHint={isBackspace ? es.ui.numPad.backspaceHint : undefined}
+                  accessibilityLabel={label}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled }}
+                  className={`min-h-[56px] w-full items-center justify-center rounded-[18px] border border-white/15 bg-navy/65 ${disabled ? 'opacity-50' : ''}`}
+                  disabled={disabled}
+                  haptic="light"
+                  onLongPress={isBackspace ? handleClear : undefined}
+                  onPress={() => handlePress(key)}
+                  scaleTo={0.94}
+                  testID={`numpad-key-${key}`}
+                >
+                  {isBackspace ? (
+                    <Delete color={COLORS.white} size={22} strokeWidth={1.8} />
+                  ) : (
+                    <Text tabular variant="title">
+                      {key}
+                    </Text>
+                  )}
+                </SpringPressable>
+              </View>
             );
           })}
         </View>

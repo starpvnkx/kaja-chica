@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
+import { SpringPressable } from './SpringPressable';
 import { Text, type TextTone } from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -25,10 +26,10 @@ export interface ButtonProps {
 }
 
 const CONTAINER_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-royal active:opacity-90',
-  secondary: 'border border-white/10 bg-navy/70 active:bg-navy',
-  danger: 'border border-coral/30 bg-coral/15 active:opacity-85',
-  ghost: 'bg-transparent active:bg-white/10',
+  primary: 'border border-white/20 bg-royal',
+  secondary: 'border border-white/15 bg-navy/75',
+  danger: 'border border-coral/35 bg-coral/15',
+  ghost: 'bg-transparent',
 };
 
 const LABEL_TONES: Record<ButtonVariant, TextTone> = {
@@ -60,13 +61,26 @@ export function Button({
   const spinnerColor = variant === 'danger' ? COLORS.coral : COLORS.white;
 
   return (
-    <Pressable
+    <SpringPressable
       accessibilityLabel={loading ? es.ui.loadingLabel : (accessibilityLabel ?? label)}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      className={`flex-row items-center justify-center rounded-2xl ${SIZE_CLASSES[size]} ${CONTAINER_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${isDisabled ? 'opacity-50' : ''} ${className}`.trim()}
+      className={`flex-row items-center justify-center rounded-[18px] ${SIZE_CLASSES[size]} ${CONTAINER_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${isDisabled ? 'opacity-50' : ''} ${className}`.trim()}
       disabled={isDisabled}
+      haptic="light"
       onPress={onPress}
+      scaleTo={0.97}
+      style={
+        variant === 'primary' && !isDisabled
+          ? {
+              shadowColor: COLORS.royal,
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.35,
+              shadowRadius: 12,
+              elevation: 6,
+            }
+          : undefined
+      }
       testID={testID}
     >
       {loading ? (
@@ -79,6 +93,6 @@ export function Button({
           </Text>
         </View>
       )}
-    </Pressable>
+    </SpringPressable>
   );
 }

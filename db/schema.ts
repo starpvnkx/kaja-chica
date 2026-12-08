@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import type { Cents } from '../domain/money';
 import type { PeriodType, TransactionType } from '../domain/types';
@@ -57,6 +57,31 @@ export const transactions = sqliteTable(
   ],
 );
 
+export const distributionRules = sqliteTable('distribution_rules', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+
+export const distributionRuleItems = sqliteTable(
+  'distribution_rule_items',
+  {
+    ruleId: text('rule_id')
+      .notNull()
+      .references(() => distributionRules.id),
+    pocketId: text('pocket_id')
+      .notNull()
+      .references(() => pockets.id),
+    percent: integer('percent').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ruleId, table.pocketId] }),
+    index('idx_distribution_rule_items_rule').on(table.ruleId),
+  ],
+);
+
 export type SettingRow = typeof settings.$inferSelect;
 export type NewSettingRow = typeof settings.$inferInsert;
 
@@ -65,3 +90,9 @@ export type NewPocketRow = typeof pockets.$inferInsert;
 
 export type TransactionRow = typeof transactions.$inferSelect;
 export type NewTransactionRow = typeof transactions.$inferInsert;
+
+export type DistributionRuleRow = typeof distributionRules.$inferSelect;
+export type NewDistributionRuleRow = typeof distributionRules.$inferInsert;
+
+export type DistributionRuleItemRow = typeof distributionRuleItems.$inferSelect;
+export type NewDistributionRuleItemRow = typeof distributionRuleItems.$inferInsert;

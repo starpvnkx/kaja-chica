@@ -1,9 +1,13 @@
 import {
+  calculateCarryOver,
+  calculatePeriodBudget,
+  calculatePocketBalance,
   calculatePocketProgress,
   calculateTotalBalance,
   calculateTotalBudget,
 } from '@/domain/balance';
 import { ZERO_CENTS, cents, toCents } from '@/domain/money';
+import type { Transaction } from '@/domain/types';
 
 describe('domain/balance', () => {
   describe('calculatePocketProgress', () => {
@@ -41,6 +45,99 @@ describe('domain/balance', () => {
       const overspent = calculatePocketProgress(toCents('10'), ZERO_CENTS);
       expect(overspent.progress).toBe(1);
       expect(overspent.exceeded).toBe(true);
+    });
+  });
+
+  describe('carry-over and period budget', () => {
+    it('adds positive unused budget from previous period when carryOver is enabled', () => {
+      // Budget C$500, spent C$400 last month -> C$100 carry-over -> C$600 available this month
+      const summary = calculatePeriodBudget(toCents('500'), ZERO_CENTS, toCents('400'), true);
+      expect(summary.carryOverCents).toBe(10000);
+      expect(summary.effectiveBudgetCents).toBe(60000);
+      expect(summary.remainingCents).toBe(60000);
+      expect(summary.progress).toBe(0);
+      expect(summary.exceeded).toBe(false);
+    });
+
+    it('returns 0 carry-over when disabled or when previous period was overspent', () => {
+      expect(calculateCarryOver(toCents('500'), toCents('400'), false)).toBe(0);
+      expect(calculateCarryOver(toCents('500'), toCents('650'), true)).toBe(0);
+    });
+  });
+
+  describe('calculatePocketBalance', () => {
+    it('computes income + transfers in - expenses - transfers out while ignoring soft-deleted rows', () => {
+      const txs: Transaction[] = [
+        {
+          id: '1',
+          type: 'income',
+          amountCents: toCents('1000'),
+          pocketId: 'food',
+          toPocketId: null,
+          groupId: null,
+          occurredAt: '2026-12-01T00:00:00.000Z',
+          note: null,
+          createdAt: '2026-12-01T00:00:00.000Z',
+          updatedAt: '2026-12-01T00:00:00.000Z',
+          deletedAt: null,
+        },
+        {
+          id: '2',
+          type: 'expense',
+          amountCents: toCents('250'),
+          pocketId: 'food',
+          toPocketId: null,
+          groupId: null,
+          occurredAt: '2026-12-02T00:00:00.000Z',
+          note: null,
+          createdAt: '2026-12-02T00:00:00.000Z',
+          updatedAt: '2026-12-02T00:00:00.000Z',
+          deletedAt: null,
+        },
+        {
+          id: '3',
+          type: 'transfer',
+          amountCents: toCents('150'),
+          pocketId: 'fun',
+          toPocketId: 'food',
+          groupId: null,
+          occurredAt: '2026-12-03T00:00:00.000Z',
+          note: null,
+          createdAt: '2026-12-03T00:00:00.000Z',
+          updatedAt: '2026-12-03T00:00:00.000Z',
+          deletedAt: null,
+        },
+        {
+          id: '4',
+          type: 'transfer',
+          amountCents: toCents('100'),
+          pocketId: 'food',
+          toPocketId: 'savings',
+          groupId: null,
+          occurredAt: '2026-12-04T00:00:00.000Z',
+          note: null,
+          createdAt: '2026-12-04T00:00:00.000Z',
+          updatedAt: '2026-12-04T00:00:00.000Z',
+          deletedAt: null,
+        },
+        {
+          id: '5',
+          type: 'expense',
+          amountCents: toCents('999'),
+          pocketId: 'food',
+          toPocketId: null,
+          groupId: null,
+          occurredAt: '2026-12-05T00:00:00.000Z',
+          note: null,
+          createdAt: '2026-12-05T00:00:00.000Z',
+          updatedAt: '2026-12-05T00:00:00.000Z',
+          deletedAt: '2026-12-06T00:00:00.000Z',
+        },
+      ];
+
+      expect(calculatePocketBalance(txs, 'food')).toBe(80000);
+      expect(calculatePocketBalance(txs, 'fun')).toBe(-15000);
+      expect(calculatePocketBalance(txs, 'savings')).toBe(10000);
     });
   });
 

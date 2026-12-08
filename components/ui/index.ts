@@ -1,5 +1,12 @@
+export { AmbientBackground } from './AmbientBackground';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Card, type CardProps, type CardVariant } from './Card';
+export {
+  HeroAmount,
+  splitFormattedAmount,
+  type HeroAmountProps,
+  type HeroAmountTone,
+} from './HeroAmount';
 export {
   NumPad,
   applyNumPadKey,
@@ -13,4 +20,6 @@ export {
   type ProgressBarSize,
   type ProgressBarTrackTone,
 } from './ProgressBar';
+export { SheetHeader, type SheetHeaderProps } from './SheetHeader';
+export { SpringPressable, type SpringPressableProps } from './SpringPressable';
 export { Text, type TextProps, type TextTone, type TextVariant } from './Text';

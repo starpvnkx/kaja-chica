@@ -9,4 +9,6 @@ export const COLORS = {
 
 export const GRADIENTS = {
   hero: [COLORS.royal, COLORS.navy, COLORS.ink] as const,
+  glassDarkSheen: ['rgba(247, 248, 252, 0.08)', 'rgba(22, 34, 74, 0.14)'] as const,
+  glassLightSheen: ['rgba(255, 255, 255, 0.85)', 'rgba(247, 248, 252, 0.45)'] as const,
 } as const;

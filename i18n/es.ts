@@ -134,6 +134,20 @@ export const es = {
     settingsDescription:
       'Moneda actual: Córdobas nicaragüenses (C$ · NIO). Más ajustes próximamente.',
   },
+  settings: {
+    title: 'Ajustes',
+    appearanceTitle: 'Apariencia',
+    appearanceDescription: 'Elige entre modo oscuro, modo claro o seguir el tema de tu teléfono.',
+    themeDark: 'Oscuro',
+    themeLight: 'Claro',
+    themeSystem: 'Sistema',
+    currencyTitle: 'Moneda',
+    currencyValue: 'Córdobas nicaragüenses (C$ · NIO)',
+    currencyHint: 'Todos los montos se guardan en centavos para mantener precisión exacta.',
+    privacyTitle: 'Privacidad',
+    privacyDescription:
+      'Tus datos viven únicamente en tu teléfono (SQLite local). Sin cuentas ni rastreo.',
+  },
   database: {
     migrating: 'Preparando tu espacio...',
     migrationErrorTitle: 'No pudimos preparar la base de datos',

@@ -1,27 +1,17 @@
 import { useRouter } from 'expo-router';
-import { AlertTriangle, Plus } from 'lucide-react-native';
+import { AlertTriangle } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PocketList } from '@/components/pockets';
-import {
-  AmbientBackground,
-  Button,
-  Card,
-  HeroAmount,
-  ProgressBar,
-  SpringPressable,
-  Text,
-} from '@/components/ui';
+import { AmbientBackground, Card, HeroAmount, ProgressBar, Text } from '@/components/ui';
 import { formatMoney } from '@/domain/money';
-import { useAppTheme } from '@/hooks/useAppTheme';
 import { usePocketSummaries } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { isDark } = useAppTheme();
   const {
     summaries,
     totalBudgetCents,
@@ -34,10 +24,6 @@ export default function HomeScreen() {
 
   const handleOpenNewPocket = () => {
     router.push('/pocket/new');
-  };
-
-  const handleOpenNewExpense = () => {
-    router.push('/expense/new');
   };
 
   const handleOpenPocket = (id: string) => {
@@ -65,17 +51,6 @@ export default function HomeScreen() {
                 {es.app.brandDot}
               </Text>
             </Text>
-            <SpringPressable
-              accessibilityLabel={es.home.addPocketA11y}
-              accessibilityRole="button"
-              className="h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/20 dark:bg-navy/75"
-              haptic="light"
-              onPress={handleOpenNewPocket}
-              scaleTo={0.92}
-              testID="home-add-pocket-button"
-            >
-              <Plus color={isDark ? COLORS.lime : COLORS.royal} size={20} strokeWidth={2.2} />
-            </SpringPressable>
           </View>
 
           <Card variant="hero">
@@ -130,18 +105,6 @@ export default function HomeScreen() {
               summaries={summaries}
             />
           </View>
-
-          {summaries.length > 0 ? (
-            <Button
-              fullWidth
-              label={es.home.recordExpenseButton}
-              leftIcon={<Plus color={COLORS.white} size={18} strokeWidth={2.2} />}
-              onPress={handleOpenNewExpense}
-              size="lg"
-              testID="home-record-expense-button"
-              variant="primary"
-            />
-          ) : null}
         </ScrollView>
       </SafeAreaView>
     </View>

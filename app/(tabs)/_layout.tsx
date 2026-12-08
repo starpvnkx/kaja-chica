@@ -1,9 +1,9 @@
-import { Tabs } from 'expo-router';
-import { BarChart3, Settings, Wallet } from 'lucide-react-native';
-import type { ComponentProps } from 'react';
+import { Tabs, useRouter } from 'expo-router';
+import { BarChart3, Plus, Settings, Wallet, X } from 'lucide-react-native';
+import { type ComponentProps, useState } from 'react';
 import { View } from 'react-native';
 
-import { GlassBackdrop, SpringPressable, Text } from '@/components/ui';
+import { GlassBackdrop, QuickActionMenu, SpringPressable, Text } from '@/components/ui';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
@@ -29,84 +29,143 @@ function FloatingTabBar({
   navigateToTab,
   insets,
 }: FloatingTabBarProps) {
+  const router = useRouter();
   const { isDark } = useAppTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const bottomOffset = Math.max(insets.bottom, 12) + 6;
+  const leftRoutes = state.routes.filter((route) => route.name === 'index');
+  const rightRoutes = state.routes.filter((route) => route.name !== 'index');
+
+  const renderTabButton = (route: (typeof state.routes)[number]) => {
+    const routeIndex = state.routes.findIndex((item) => item.key === route.key);
+    const descriptor = descriptors[route.key];
+    const label = descriptor?.options.title ?? route.name;
+    const isFocused = state.index === routeIndex;
+
+    const handlePress = () => {
+      const event = emitter.emit({
+        type: 'tabPress',
+        target: route.key,
+        canPreventDefault: true,
+      });
+
+      if (!isFocused && !event.defaultPrevented) {
+        navigateToTab(route.key);
+      }
+    };
+
+    const iconColor = isFocused
+      ? isDark
+        ? COLORS.ink
+        : COLORS.lime
+      : isDark
+        ? `${COLORS.white}B3`
+        : `${COLORS.ink}8C`;
+
+    return (
+      <View className="flex-1" key={route.key}>
+        <SpringPressable
+          accessibilityLabel={label}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: isFocused }}
+          className={`min-h-[46px] items-center justify-center rounded-full px-2 py-1.5 ${isFocused ? 'bg-ink dark:bg-lime' : 'bg-transparent'}`}
+          haptic="selection"
+          onPress={handlePress}
+          scaleTo={0.94}
+          testID={`tab-${route.name}`}
+        >
+          <TabGlyph color={iconColor} routeName={route.name} />
+          <Text
+            className="mt-0.5 text-[10px] font-semibold"
+            numberOfLines={1}
+            tone={isFocused ? (isDark ? 'onAccent' : 'onPrimary') : 'muted'}
+            variant="caption"
+          >
+            {label}
+          </Text>
+        </SpringPressable>
+      </View>
+    );
+  };
+
+  const handleOpenExpense = () => {
+    setMenuOpen(false);
+    router.push('/expense/new');
+  };
+
+  const handleOpenPocket = () => {
+    setMenuOpen(false);
+    router.push('/pocket/new');
+  };
 
   return (
-    <View
-      className="absolute inset-x-5"
-      pointerEvents="box-none"
-      style={{
-        bottom: bottomOffset,
-        shadowColor: COLORS.ink,
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: isDark ? 0.55 : 0.14,
-        shadowRadius: 18,
-        elevation: 12,
-      }}
-    >
-      <View className="relative overflow-hidden rounded-full border border-ink/10 bg-white/95 p-1.5 dark:border-white/15 dark:bg-navy/75">
-        <GlassBackdrop intensity={42} />
-        <View
-          className="absolute inset-x-10 top-0 h-px bg-white dark:bg-white/25"
-          pointerEvents="none"
-        />
+    <>
+      <QuickActionMenu
+        bottomOffset={bottomOffset + 76}
+        onClose={() => setMenuOpen(false)}
+        onSelectExpense={handleOpenExpense}
+        onSelectPocket={handleOpenPocket}
+        visible={menuOpen}
+      />
 
-        <View className="flex-row items-center justify-between gap-1">
-          {state.routes.map((route, index) => {
-            const descriptor = descriptors[route.key];
-            const label = descriptor?.options.title ?? route.name;
-            const isFocused = state.index === index;
+      <View
+        className="absolute inset-x-5"
+        pointerEvents="box-none"
+        style={{
+          bottom: bottomOffset,
+          shadowColor: COLORS.ink,
+          shadowOffset: { width: 0, height: 10 },
+          shadowOpacity: isDark ? 0.55 : 0.14,
+          shadowRadius: 18,
+          elevation: 12,
+        }}
+      >
+        <View className="relative overflow-hidden rounded-full border border-ink/10 bg-white/95 px-2 py-1.5 dark:border-white/15 dark:bg-navy/75">
+          <GlassBackdrop intensity={42} />
+          <View
+            className="absolute inset-x-10 top-0 h-px bg-white dark:bg-white/25"
+            pointerEvents="none"
+          />
 
-            const handlePress = () => {
-              const event = emitter.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              });
+          <View className="flex-row items-center">
+            <View className="flex-1 flex-row items-center gap-1">
+              {leftRoutes.map(renderTabButton)}
+            </View>
 
-              if (!isFocused && !event.defaultPrevented) {
-                navigateToTab(route.key);
-              }
-            };
+            <View className="mx-2">
+              <SpringPressable
+                accessibilityLabel={menuOpen ? es.tabs.quickAddCloseA11y : es.tabs.quickAddA11y}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: menuOpen }}
+                className="h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-royal"
+                haptic="light"
+                onPress={() => setMenuOpen((prev) => !prev)}
+                scaleTo={0.9}
+                style={{
+                  shadowColor: COLORS.royal,
+                  shadowOffset: { width: 0, height: 6 },
+                  shadowOpacity: 0.42,
+                  shadowRadius: 10,
+                  elevation: 8,
+                }}
+                testID="tab-quick-add-button"
+              >
+                {menuOpen ? (
+                  <X color={COLORS.white} size={22} strokeWidth={2.4} />
+                ) : (
+                  <Plus color={COLORS.white} size={22} strokeWidth={2.4} />
+                )}
+              </SpringPressable>
+            </View>
 
-            const iconColor = isFocused
-              ? isDark
-                ? COLORS.ink
-                : COLORS.lime
-              : isDark
-                ? `${COLORS.white}B3`
-                : `${COLORS.ink}8C`;
-
-            return (
-              <View className="flex-1" key={route.key}>
-                <SpringPressable
-                  accessibilityLabel={label}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isFocused }}
-                  className={`min-h-[46px] flex-row items-center justify-center gap-2 rounded-full px-3 py-2 ${isFocused ? 'bg-ink dark:bg-lime' : 'bg-transparent'}`}
-                  haptic="selection"
-                  onPress={handlePress}
-                  scaleTo={0.94}
-                  testID={`tab-${route.name}`}
-                >
-                  <TabGlyph color={iconColor} routeName={route.name} />
-                  {isFocused ? (
-                    <Text
-                      numberOfLines={1}
-                      tone={isDark ? 'onAccent' : 'onPrimary'}
-                      variant="caption"
-                    >
-                      {label}
-                    </Text>
-                  ) : null}
-                </SpringPressable>
-              </View>
-            );
-          })}
+            <View className="flex-1 flex-row items-center gap-1">
+              {rightRoutes.map(renderTabButton)}
+            </View>
+          </View>
         </View>
       </View>
-    </View>
+    </>
   );
 }
 

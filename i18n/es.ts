@@ -43,6 +43,13 @@ export const es = {
     home: 'Inicio',
     stats: 'Estadísticas',
     settings: 'Ajustes',
+    quickAddA11y: 'Agregar gasto o bolsillo',
+    quickAddCloseA11y: 'Cerrar menú rápido',
+    quickAddTitle: '¿Qué quieres agregar?',
+    quickAddExpenseTitle: 'Nuevo gasto',
+    quickAddExpenseSubtitle: 'Anota un gasto en menos de 5 segundos',
+    quickAddPocketTitle: 'Nuevo bolsillo',
+    quickAddPocketSubtitle: 'Crea una categoría con su propio presupuesto',
   },
   dates: {
     today: 'Hoy',

@@ -21,6 +21,7 @@ export {
   type ProgressBarSize,
   type ProgressBarTrackTone,
 } from './ProgressBar';
+export { QuickActionMenu, type QuickActionMenuProps } from './QuickActionMenu';
 export { SheetHeader, type SheetHeaderProps } from './SheetHeader';
 export { SpringPressable, type SpringPressableProps } from './SpringPressable';
 export { Text, type TextProps, type TextTone, type TextVariant } from './Text';

@@ -9,6 +9,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M1 — MVP (en curso)**
+  - Modo Claro / Oscuro / Sistema (`darkMode: 'class'` en NativeWind, `settingsRepository`, `settingsStore` con Zustand persistido en SQLite y selector _Apariencia_ en `Ajustes`) + `GlassBackdrop` multiplataforma que elimina las advertencias de `BlurView` (`dimezisBlurView`) en Android.
   - Pulido visual estilo iOS (_Liquid Glass_): dock inferior flotante tipo píldora con `expo-blur`, glassmorfismo real con bordes especulares y fondo ambiental (`AmbientBackground`), montos hero con decimales atenuados (`HeroAmount`), encabezados tipo iOS Sheet con _grab handle_ (`SheetHeader`), _Segmented Control_ en `PocketForm`, lista _inset-grouped_ en `TransactionList`, físicas _spring_ (`SpringPressable`) y respuesta háptica (`expo-haptics`).
   - Registro rápido de gastos en menos de 5 segundos (`app/expense/new.tsx`, `ExpenseEditor` con `NumPad`, selector de bolsillo, fecha retrocedible y nota), servicios `createExpense`, `updateTransaction` y `deleteTransaction`, e historial reactivo editable en el detalle de cada bolsillo (`TransactionRow`, `TransactionList`).
   - Pruebas de integración de gastos y movimientos (incluyendo `C$0.10 + C$0.20 = C$0.30`) y pruebas RNTL de `ExpenseEditor`.

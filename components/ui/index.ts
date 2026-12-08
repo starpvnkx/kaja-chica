@@ -1,6 +1,7 @@
 export { AmbientBackground } from './AmbientBackground';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Card, type CardProps, type CardVariant } from './Card';
+export { GlassBackdrop, type GlassBackdropProps } from './GlassBackdrop';
 export {
   HeroAmount,
   splitFormattedAmount,

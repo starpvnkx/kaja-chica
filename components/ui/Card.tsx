@@ -1,10 +1,11 @@
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { GRADIENTS } from '@/lib/theme';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { COLORS, GRADIENTS } from '@/lib/theme';
 
+import { GlassBackdrop } from './GlassBackdrop';
 import { SpringPressable } from './SpringPressable';
 
 export type CardVariant = 'default' | 'glass' | 'hero';
@@ -30,11 +31,26 @@ export function Card({
   accessibilityLabel,
   accessibilityHint,
 }: CardProps) {
+  const { isDark } = useAppTheme();
+
   let content: ReactNode;
 
   if (variant === 'hero') {
     content = (
-      <View className="relative overflow-hidden rounded-[28px] border border-white/20">
+      <View
+        className="relative overflow-hidden rounded-[28px] border border-white/20"
+        style={
+          !isDark
+            ? {
+                shadowColor: COLORS.royal,
+                shadowOffset: { width: 0, height: 10 },
+                shadowOpacity: 0.22,
+                shadowRadius: 18,
+                elevation: 8,
+              }
+            : undefined
+        }
+      >
         <LinearGradient
           colors={[...GRADIENTS.hero]}
           end={{ x: 1, y: 1 }}
@@ -55,20 +71,33 @@ export function Card({
     );
   } else if (variant === 'glass') {
     content = (
-      <View className="relative overflow-hidden rounded-[22px] border border-white/15 bg-navy/60">
-        <BlurView
-          blurMethod="dimezisBlurView"
-          intensity={28}
-          style={StyleSheet.absoluteFill}
-          tint="dark"
+      <View
+        className="relative overflow-hidden rounded-[22px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/60"
+        style={
+          !isDark
+            ? {
+                shadowColor: COLORS.ink,
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.06,
+                shadowRadius: 12,
+                elevation: 2,
+              }
+            : undefined
+        }
+      >
+        <GlassBackdrop intensity={28} />
+        <View
+          className="absolute inset-x-5 top-0 h-px bg-white dark:bg-white/20"
+          pointerEvents="none"
         />
-        <View className="absolute inset-x-5 top-0 h-px bg-white/20" pointerEvents="none" />
         <View className={`p-4 ${className}`.trim()}>{children}</View>
       </View>
     );
   } else {
     content = (
-      <View className={`rounded-[22px] border border-white/10 bg-navy p-4 ${className}`.trim()}>
+      <View
+        className={`rounded-[22px] border border-ink/10 bg-white p-4 dark:border-white/10 dark:bg-navy ${className}`.trim()}
+      >
         {children}
       </View>
     );

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
@@ -27,7 +28,7 @@ export interface ButtonProps {
 
 const CONTAINER_CLASSES: Record<ButtonVariant, string> = {
   primary: 'border border-white/20 bg-royal',
-  secondary: 'border border-white/15 bg-navy/75',
+  secondary: 'border border-ink/15 bg-white/90 dark:border-white/15 dark:bg-navy/75',
   danger: 'border border-coral/35 bg-coral/15',
   ghost: 'bg-transparent',
 };
@@ -57,8 +58,16 @@ export function Button({
   testID,
   accessibilityLabel,
 }: ButtonProps) {
+  const { isDark } = useAppTheme();
   const isDisabled = disabled || loading;
-  const spinnerColor = variant === 'danger' ? COLORS.coral : COLORS.white;
+  const spinnerColor =
+    variant === 'danger'
+      ? COLORS.coral
+      : variant === 'primary'
+        ? COLORS.white
+        : isDark
+          ? COLORS.white
+          : COLORS.ink;
 
   return (
     <SpringPressable

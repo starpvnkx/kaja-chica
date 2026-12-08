@@ -22,9 +22,9 @@ const VARIANT_CLASSES: Record<TextVariant, string> = {
 };
 
 const TONE_CLASSES: Record<TextTone, string> = {
-  default: 'text-white',
-  muted: 'text-white/70',
-  accent: 'text-lime',
+  default: 'text-ink dark:text-white',
+  muted: 'text-ink/60 dark:text-white/70',
+  accent: 'text-royal dark:text-lime',
   danger: 'text-coral',
   onPrimary: 'text-white',
   onAccent: 'text-ink',

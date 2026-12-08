@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
@@ -23,7 +24,7 @@ const SIZE_CLASSES: Record<ProgressBarSize, string> = {
 };
 
 const TRACK_CLASSES: Record<ProgressBarTrackTone, string> = {
-  dark: 'bg-ink/75',
+  dark: 'bg-ink/10 dark:bg-ink/75',
   hero: 'bg-ink/40',
 };
 
@@ -36,10 +37,23 @@ export function ProgressBar({
   testID,
   accessibilityLabel = es.ui.progress.defaultLabel,
 }: ProgressBarProps) {
+  const { isDark } = useAppTheme();
   const safeProgress = Number.isFinite(progress) ? Math.max(0, progress) : 0;
   const isExceeded = exceeded ?? safeProgress > 1;
   const rawPercent = Math.round(safeProgress * 100);
   const clampedPercent = Math.min(100, rawPercent);
+
+  const fillColorClass = isExceeded
+    ? 'bg-coral'
+    : trackTone === 'hero'
+      ? 'bg-lime'
+      : 'bg-royal dark:bg-lime';
+
+  const glowColor = isExceeded
+    ? COLORS.coral
+    : trackTone === 'hero' || isDark
+      ? COLORS.lime
+      : COLORS.royal;
 
   return (
     <View
@@ -50,12 +64,12 @@ export function ProgressBar({
       testID={testID}
     >
       <View
-        className={`h-full rounded-full ${isExceeded ? 'bg-coral' : 'bg-lime'}`}
+        className={`h-full rounded-full ${fillColorClass}`}
         style={{
           width: `${clampedPercent}%`,
-          shadowColor: isExceeded ? COLORS.coral : COLORS.lime,
+          shadowColor: glowColor,
           shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.45,
+          shadowOpacity: 0.4,
           shadowRadius: 6,
         }}
         testID={testID ? `${testID}-fill` : 'progress-bar-fill'}

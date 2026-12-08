@@ -1,6 +1,7 @@
 import { Delete } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { triggerHaptic } from '@/lib/haptics';
 import { COLORS } from '@/lib/theme';
@@ -67,6 +68,8 @@ export function applyNumPadKey(current: string, key: NumPadKey): string {
 }
 
 export function NumPad({ value, onChange, disabled = false, className = '', testID }: NumPadProps) {
+  const { isDark } = useAppTheme();
+
   const handlePress = (key: Exclude<NumPadKey, 'clear'>) => {
     if (disabled) {
       return;
@@ -105,7 +108,7 @@ export function NumPad({ value, onChange, disabled = false, className = '', test
                   accessibilityLabel={label}
                   accessibilityRole="button"
                   accessibilityState={{ disabled }}
-                  className={`min-h-[56px] w-full items-center justify-center rounded-[18px] border border-white/15 bg-navy/65 ${disabled ? 'opacity-50' : ''}`}
+                  className={`min-h-[56px] w-full items-center justify-center rounded-[18px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/65 ${disabled ? 'opacity-50' : ''}`}
                   disabled={disabled}
                   haptic="light"
                   onLongPress={isBackspace ? handleClear : undefined}
@@ -114,7 +117,11 @@ export function NumPad({ value, onChange, disabled = false, className = '', test
                   testID={`numpad-key-${key}`}
                 >
                   {isBackspace ? (
-                    <Delete color={COLORS.white} size={22} strokeWidth={1.8} />
+                    <Delete
+                      color={isDark ? COLORS.white : COLORS.ink}
+                      size={22}
+                      strokeWidth={1.8}
+                    />
                   ) : (
                     <Text tabular variant="title">
                       {key}

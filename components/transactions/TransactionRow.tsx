@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { formatMoney } from '@/domain/money';
 import type { Transaction } from '@/domain/types';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { formatRelativeDate } from '@/lib/date';
 import { triggerHaptic } from '@/lib/haptics';
@@ -34,6 +35,7 @@ export function TransactionRow({
   onPress,
   testID,
 }: TransactionRowProps) {
+  const { isDark } = useAppTheme();
   const isIncomingTransfer =
     transaction.type === 'transfer' &&
     currentPocketId !== undefined &&
@@ -46,16 +48,16 @@ export function TransactionRow({
   const signedAmount = `${isPositive ? '+' : '-'}${formatMoney(transaction.amountCents)}`;
 
   const iconBgClass = isPositive
-    ? 'border-lime/25 bg-lime/15'
+    ? 'border-ink bg-ink dark:border-lime/25 dark:bg-lime/15'
     : isTransfer
-      ? 'border-royal/35 bg-royal/20'
+      ? 'border-royal/30 bg-royal/15 dark:border-royal/35 dark:bg-royal/20'
       : 'border-coral/30 bg-coral/15';
 
   return (
     <Pressable
       accessibilityLabel={`${title}, ${signedAmount}, ${dateLabel}`}
       accessibilityRole={onPress ? 'button' : undefined}
-      className="flex-row items-center gap-3 px-4 py-3.5 active:bg-white/[0.06]"
+      className="flex-row items-center gap-3 px-4 py-3.5 active:bg-ink/[0.04] dark:active:bg-white/[0.06]"
       disabled={!onPress}
       onPress={() => {
         if (!onPress) {
@@ -89,7 +91,13 @@ export function TransactionRow({
         <Text tone={isPositive ? 'accent' : 'default'} variant="amount">
           {signedAmount}
         </Text>
-        {onPress ? <ChevronRight color={`${COLORS.white}55`} size={16} strokeWidth={2} /> : null}
+        {onPress ? (
+          <ChevronRight
+            color={isDark ? `${COLORS.white}55` : `${COLORS.ink}55`}
+            size={16}
+            strokeWidth={2}
+          />
+        ) : null}
       </View>
     </Pressable>
   );

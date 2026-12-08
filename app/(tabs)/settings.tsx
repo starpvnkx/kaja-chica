@@ -1,29 +1,125 @@
-import { Settings } from 'lucide-react-native';
-import { View } from 'react-native';
+import { Coins, Moon, ShieldCheck, Smartphone, Sun } from 'lucide-react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AmbientBackground, Card, Text } from '@/components/ui';
+import { AmbientBackground, Card, SpringPressable, Text } from '@/components/ui';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useSetThemePreference } from '@/hooks/useThemePreference';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
+import type { ThemePreference } from '@/stores/settingsStore';
+
+interface ThemeOption {
+  readonly id: ThemePreference;
+  readonly label: string;
+}
+
+const THEME_OPTIONS: readonly ThemeOption[] = [
+  { id: 'dark', label: es.settings.themeDark },
+  { id: 'light', label: es.settings.themeLight },
+  { id: 'system', label: es.settings.themeSystem },
+];
+
+function ThemeOptionIcon({ id, color }: { readonly id: ThemePreference; readonly color: string }) {
+  switch (id) {
+    case 'light':
+      return <Sun color={color} size={15} strokeWidth={2} />;
+    case 'system':
+      return <Smartphone color={color} size={15} strokeWidth={2} />;
+    case 'dark':
+    default:
+      return <Moon color={color} size={15} strokeWidth={2} />;
+  }
+}
 
 export default function SettingsScreen() {
+  const { isDark, themePreference } = useAppTheme();
+  const setThemePreference = useSetThemePreference();
+
   return (
-    <View className="flex-1 bg-ink">
+    <View className="flex-1 bg-white dark:bg-ink">
       <AmbientBackground />
-      <SafeAreaView className="flex-1 px-5 pt-3" edges={['top']}>
-        <Text accessibilityRole="header" variant="title">
-          {es.placeholders.settingsTitle}
-        </Text>
-        <View className="mt-5">
-          <Card className="items-center py-8" variant="glass">
-            <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl border border-lime/25 bg-lime/15">
-              <Settings color={COLORS.lime} size={22} strokeWidth={1.8} />
+      <SafeAreaView className="flex-1" edges={['top']}>
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="gap-5 px-5 pb-28 pt-3"
+          showsVerticalScrollIndicator={false}
+        >
+          <Text accessibilityRole="header" variant="title">
+            {es.settings.title}
+          </Text>
+
+          <Card className="gap-3.5" variant="glass">
+            <View>
+              <Text variant="subtitle">{es.settings.appearanceTitle}</Text>
+              <Text className="mt-1" tone="muted" variant="caption">
+                {es.settings.appearanceDescription}
+              </Text>
             </View>
-            <Text className="text-center" tone="muted" variant="body">
-              {es.placeholders.settingsDescription}
-            </Text>
+
+            <View className="flex-row rounded-full border border-ink/10 bg-ink/10 p-1 dark:border-white/15 dark:bg-ink/80">
+              {THEME_OPTIONS.map((option) => {
+                const isActive = themePreference === option.id;
+                const iconColor = isActive
+                  ? isDark
+                    ? COLORS.ink
+                    : COLORS.lime
+                  : isDark
+                    ? `${COLORS.white}B3`
+                    : `${COLORS.ink}99`;
+
+                return (
+                  <View className="flex-1" key={option.id}>
+                    <SpringPressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      className={`min-h-[42px] w-full flex-row items-center justify-center gap-1.5 rounded-full px-2 ${isActive ? 'bg-ink dark:bg-lime' : 'bg-transparent'}`}
+                      haptic="selection"
+                      onPress={() => setThemePreference(option.id)}
+                      scaleTo={0.95}
+                      testID={`theme-option-${option.id}`}
+                    >
+                      <ThemeOptionIcon color={iconColor} id={option.id} />
+                      <Text
+                        tone={isActive ? (isDark ? 'onAccent' : 'onPrimary') : 'muted'}
+                        variant="caption"
+                      >
+                        {option.label}
+                      </Text>
+                    </SpringPressable>
+                  </View>
+                );
+              })}
+            </View>
           </Card>
-        </View>
+
+          <Card className="flex-row items-start gap-3.5" variant="glass">
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
+              <Coins color={COLORS.lime} size={18} strokeWidth={1.9} />
+            </View>
+            <View className="flex-1">
+              <Text variant="subtitle">{es.settings.currencyTitle}</Text>
+              <Text className="mt-0.5" tone="accent" variant="body">
+                {es.settings.currencyValue}
+              </Text>
+              <Text className="mt-1" tone="muted" variant="caption">
+                {es.settings.currencyHint}
+              </Text>
+            </View>
+          </Card>
+
+          <Card className="flex-row items-start gap-3.5" variant="glass">
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-royal/25 bg-royal/15 dark:border-royal/35 dark:bg-royal/20">
+              <ShieldCheck color={COLORS.royal} size={18} strokeWidth={1.9} />
+            </View>
+            <View className="flex-1">
+              <Text variant="subtitle">{es.settings.privacyTitle}</Text>
+              <Text className="mt-1" tone="muted" variant="caption">
+                {es.settings.privacyDescription}
+              </Text>
+            </View>
+          </Card>
+        </ScrollView>
       </SafeAreaView>
     </View>
   );

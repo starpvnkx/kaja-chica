@@ -18,7 +18,7 @@ export function PocketList({ summaries, onPressPocket, onPressCreate }: PocketLi
   if (summaries.length === 0) {
     return (
       <Card className="items-center py-8" testID="pockets-empty-state" variant="glass">
-        <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl border border-lime/25 bg-lime/15">
+        <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
           <Wallet color={COLORS.lime} size={26} strokeWidth={1.8} />
         </View>
         <Text className="text-center" variant="subtitle">

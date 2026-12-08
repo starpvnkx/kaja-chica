@@ -61,10 +61,10 @@ export interface PocketIconProps {
 }
 
 const CONTAINER_BG_CLASSES: Record<PocketColorToken, string> = {
-  lime: 'bg-lime/15 border-lime/25',
-  royal: 'bg-royal/20 border-royal/35',
-  coral: 'bg-coral/15 border-coral/30',
-  white: 'bg-white/10 border-white/20',
+  lime: 'bg-ink border-ink dark:bg-lime/15 dark:border-lime/25',
+  royal: 'bg-royal/15 border-royal/25 dark:bg-royal/20 dark:border-royal/35',
+  coral: 'bg-coral/15 border-coral/30 dark:bg-coral/15 dark:border-coral/30',
+  white: 'bg-ink border-ink dark:bg-white/10 dark:border-white/20',
 };
 
 function getContainerBgClass(color: string): string {

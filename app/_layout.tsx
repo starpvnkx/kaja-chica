@@ -3,13 +3,16 @@ import '../global.css';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
+import { useSettingsStore } from '@/stores/settingsStore';
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
@@ -32,6 +35,15 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
+  const hydrateSettings = useSettingsStore((state) => state.hydrate);
+  const hydrated = useSettingsStore((state) => state.hydrated);
+  const { isDark } = useAppTheme();
+
+  useEffect(() => {
+    if (success && !hydrated) {
+      hydrateSettings(db);
+    }
+  }, [success, hydrated, hydrateSettings]);
 
   if (error) {
     return (
@@ -62,12 +74,12 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
-      <View className="flex-1 bg-ink">
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <View className="flex-1 bg-white dark:bg-ink">
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: COLORS.ink },
+            contentStyle: { backgroundColor: isDark ? COLORS.ink : COLORS.white },
           }}
         >
           <Stack.Screen name="(tabs)" />

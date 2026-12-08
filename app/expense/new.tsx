@@ -85,7 +85,7 @@ export default function NewOrEditExpenseModal() {
   };
 
   return (
-    <View className="flex-1 bg-ink">
+    <View className="flex-1 bg-white dark:bg-ink">
       <AmbientBackground />
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <SheetHeader

@@ -14,12 +14,14 @@ import {
   Text,
 } from '@/components/ui';
 import { formatMoney } from '@/domain/money';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { usePocketSummaries } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { isDark } = useAppTheme();
   const {
     summaries,
     totalBudgetCents,
@@ -48,7 +50,7 @@ export default function HomeScreen() {
       : es.home.exceededBannerPlural(exceededCount);
 
   return (
-    <View className="flex-1 bg-ink">
+    <View className="flex-1 bg-white dark:bg-ink">
       <AmbientBackground />
       <SafeAreaView className="flex-1" edges={['top']}>
         <ScrollView
@@ -66,26 +68,27 @@ export default function HomeScreen() {
             <SpringPressable
               accessibilityLabel={es.home.addPocketA11y}
               accessibilityRole="button"
-              className="h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-navy/75"
+              className="h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/20 dark:bg-navy/75"
               haptic="light"
               onPress={handleOpenNewPocket}
               scaleTo={0.92}
               testID="home-add-pocket-button"
             >
-              <Plus color={COLORS.lime} size={20} strokeWidth={2.2} />
+              <Plus color={isDark ? COLORS.lime : COLORS.royal} size={20} strokeWidth={2.2} />
             </SpringPressable>
           </View>
 
           <Card variant="hero">
-            <Text className="text-white/80" variant="label">
+            <Text className="text-white/80" tone="onPrimary" variant="label">
               {es.home.heroLabel}
             </Text>
             <HeroAmount
               amountCents={totalRemainingCents}
               className="mt-1.5"
+              onDark
               tone={totalExceeded ? 'danger' : 'default'}
             />
-            <Text className="mt-1 text-white/75" tabular variant="caption">
+            <Text className="mt-1 text-white/75" tabular tone="onPrimary" variant="caption">
               {es.home.heroSpentOf(formatMoney(totalSpentCents), formatMoney(totalBudgetCents))}
             </Text>
             <View className="mt-4">
@@ -113,7 +116,7 @@ export default function HomeScreen() {
                 {es.home.pocketsSectionTitle}
               </Text>
               {summaries.length > 0 ? (
-                <View className="rounded-full border border-white/15 bg-navy/70 px-2.5 py-0.5">
+                <View className="rounded-full border border-ink/10 bg-white/90 px-2.5 py-0.5 dark:border-white/15 dark:bg-navy/70">
                   <Text tabular tone="accent" variant="caption">
                     {summaries.length}
                   </Text>

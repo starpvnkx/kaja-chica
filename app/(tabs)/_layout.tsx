@@ -1,10 +1,10 @@
-import { BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router';
 import { BarChart3, Settings, Wallet } from 'lucide-react-native';
 import type { ComponentProps } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { SpringPressable, Text } from '@/components/ui';
+import { GlassBackdrop, SpringPressable, Text } from '@/components/ui';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
@@ -29,6 +29,7 @@ function FloatingTabBar({
   navigateToTab,
   insets,
 }: FloatingTabBarProps) {
+  const { isDark } = useAppTheme();
   const bottomOffset = Math.max(insets.bottom, 12) + 6;
 
   return (
@@ -38,20 +39,18 @@ function FloatingTabBar({
       style={{
         bottom: bottomOffset,
         shadowColor: COLORS.ink,
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.55,
-        shadowRadius: 20,
-        elevation: 14,
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: isDark ? 0.55 : 0.14,
+        shadowRadius: 18,
+        elevation: 12,
       }}
     >
-      <View className="relative overflow-hidden rounded-full border border-white/15 bg-navy/75 p-1.5">
-        <BlurView
-          blurMethod="dimezisBlurView"
-          intensity={42}
-          style={StyleSheet.absoluteFill}
-          tint="dark"
+      <View className="relative overflow-hidden rounded-full border border-ink/10 bg-white/95 p-1.5 dark:border-white/15 dark:bg-navy/75">
+        <GlassBackdrop intensity={42} />
+        <View
+          className="absolute inset-x-10 top-0 h-px bg-white dark:bg-white/25"
+          pointerEvents="none"
         />
-        <View className="absolute inset-x-10 top-0 h-px bg-white/25" pointerEvents="none" />
 
         <View className="flex-row items-center justify-between gap-1">
           {state.routes.map((route, index) => {
@@ -71,24 +70,33 @@ function FloatingTabBar({
               }
             };
 
+            const iconColor = isFocused
+              ? isDark
+                ? COLORS.ink
+                : COLORS.lime
+              : isDark
+                ? `${COLORS.white}B3`
+                : `${COLORS.ink}8C`;
+
             return (
               <View className="flex-1" key={route.key}>
                 <SpringPressable
                   accessibilityLabel={label}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isFocused }}
-                  className={`min-h-[46px] flex-row items-center justify-center gap-2 rounded-full px-3 py-2 ${isFocused ? 'bg-lime' : 'bg-transparent'}`}
+                  className={`min-h-[46px] flex-row items-center justify-center gap-2 rounded-full px-3 py-2 ${isFocused ? 'bg-ink dark:bg-lime' : 'bg-transparent'}`}
                   haptic="selection"
                   onPress={handlePress}
                   scaleTo={0.94}
                   testID={`tab-${route.name}`}
                 >
-                  <TabGlyph
-                    color={isFocused ? COLORS.ink : `${COLORS.white}B3`}
-                    routeName={route.name}
-                  />
+                  <TabGlyph color={iconColor} routeName={route.name} />
                   {isFocused ? (
-                    <Text numberOfLines={1} tone="onAccent" variant="caption">
+                    <Text
+                      numberOfLines={1}
+                      tone={isDark ? 'onAccent' : 'onPrimary'}
+                      variant="caption"
+                    >
                       {label}
                     </Text>
                   ) : null}
@@ -103,12 +111,14 @@ function FloatingTabBar({
 }
 
 export default function TabsLayout() {
+  const { isDark } = useAppTheme();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         sceneStyle: {
-          backgroundColor: COLORS.ink,
+          backgroundColor: isDark ? COLORS.ink : COLORS.white,
         },
       }}
       tabBar={(props) => <FloatingTabBar {...props} />}

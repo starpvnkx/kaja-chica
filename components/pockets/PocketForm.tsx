@@ -13,6 +13,7 @@ import {
   pocketFormSchema,
 } from '@/domain/schemas';
 import type { PeriodType } from '@/domain/types';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { getPocketColorHex } from '@/lib/pocketIcons';
 import { COLORS } from '@/lib/theme';
@@ -30,10 +31,10 @@ export interface PocketFormProps {
 }
 
 const COLOR_SWATCH_CLASSES: Record<PocketColorToken, string> = {
-  lime: 'bg-lime',
+  lime: 'bg-lime border border-ink/15 dark:border-transparent',
   royal: 'bg-royal',
   coral: 'bg-coral',
-  white: 'bg-white',
+  white: 'bg-white border border-ink/20 dark:border-transparent',
 };
 
 function translateValidationError(code: string | undefined): string | undefined {
@@ -55,6 +56,7 @@ export function PocketForm({
   onArchive,
   onDelete,
 }: PocketFormProps) {
+  const { isDark } = useAppTheme();
   const {
     control,
     handleSubmit,
@@ -73,6 +75,7 @@ export function PocketForm({
   const selectedColor = useWatch({ control, name: 'color' });
   const nameError = translateValidationError(errors.name?.message);
   const budgetError = translateValidationError(errors.budgetInput?.message);
+  const placeholderColor = isDark ? `${COLORS.white}66` : `${COLORS.ink}66`;
 
   return (
     <View className="gap-5">
@@ -86,12 +89,12 @@ export function PocketForm({
           render={({ field: { onChange, onBlur, value } }) => (
             <TextInput
               accessibilityLabel={es.pockets.nameLabel}
-              className={`rounded-2xl border bg-navy/70 px-4 py-3.5 text-base text-white ${nameError ? 'border-coral' : 'border-white/10'}`}
+              className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-navy/70 dark:text-white ${nameError ? 'border-coral' : 'border-ink/10 dark:border-white/15'}`}
               maxLength={40}
               onBlur={onBlur}
               onChangeText={onChange}
               placeholder={es.pockets.namePlaceholder}
-              placeholderTextColor={`${COLORS.white}66`}
+              placeholderTextColor={placeholderColor}
               returnKeyType="next"
               testID="pocket-name-input"
               value={value}
@@ -115,12 +118,12 @@ export function PocketForm({
           render={({ field: { onChange, onBlur, value } }) => (
             <TextInput
               accessibilityLabel={es.pockets.budgetLabel}
-              className={`rounded-2xl border bg-navy/70 px-4 py-3.5 text-base text-white ${budgetError ? 'border-coral' : 'border-white/10'}`}
+              className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-navy/70 dark:text-white ${budgetError ? 'border-coral' : 'border-ink/10 dark:border-white/15'}`}
               keyboardType="decimal-pad"
               onBlur={onBlur}
               onChangeText={onChange}
               placeholder={es.pockets.budgetPlaceholder}
-              placeholderTextColor={`${COLORS.white}66`}
+              placeholderTextColor={placeholderColor}
               returnKeyType="done"
               testID="pocket-budget-input"
               value={value}
@@ -148,7 +151,7 @@ export function PocketForm({
             ];
 
             return (
-              <View className="flex-row rounded-full border border-white/15 bg-ink/80 p-1">
+              <View className="flex-row rounded-full border border-ink/10 bg-ink/10 p-1 dark:border-white/15 dark:bg-ink/80">
                 {periods.map((item) => {
                   const isActive = value === item.id;
                   return (
@@ -156,13 +159,16 @@ export function PocketForm({
                       <SpringPressable
                         accessibilityRole="button"
                         accessibilityState={{ selected: isActive }}
-                        className={`min-h-[42px] w-full items-center justify-center rounded-full ${isActive ? 'bg-lime' : 'bg-transparent'}`}
+                        className={`min-h-[42px] w-full items-center justify-center rounded-full ${isActive ? 'bg-ink dark:bg-lime' : 'bg-transparent'}`}
                         haptic="selection"
                         onPress={() => onChange(item.id)}
                         scaleTo={0.96}
                         testID={`pocket-period-${item.id}`}
                       >
-                        <Text tone={isActive ? 'onAccent' : 'muted'} variant="subtitle">
+                        <Text
+                          tone={isActive ? (isDark ? 'onAccent' : 'onPrimary') : 'muted'}
+                          variant="subtitle"
+                        >
                           {item.label}
                         </Text>
                       </SpringPressable>
@@ -191,7 +197,7 @@ export function PocketForm({
                     accessibilityLabel={es.pockets.colors[token]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    className={`h-11 w-11 items-center justify-center rounded-full border ${isSelected ? 'border-white bg-navy' : 'border-white/15 bg-navy/60'}`}
+                    className={`h-11 w-11 items-center justify-center rounded-full border ${isSelected ? 'border-ink bg-white dark:border-white dark:bg-navy' : 'border-ink/10 bg-white/70 dark:border-white/15 dark:bg-navy/60'}`}
                     haptic="selection"
                     key={token}
                     onPress={() => onChange(token)}
@@ -218,14 +224,18 @@ export function PocketForm({
             <View className="flex-row flex-wrap gap-2.5">
               {POCKET_ICON_IDS.map((iconId: PocketIconId) => {
                 const isSelected = value === iconId;
-                const strokeColor = isSelected ? getPocketColorHex(selectedColor) : COLORS.white;
+                const strokeColor = isSelected
+                  ? getPocketColorHex(selectedColor)
+                  : isDark
+                    ? COLORS.white
+                    : COLORS.ink;
 
                 return (
                   <SpringPressable
                     accessibilityLabel={es.pockets.icons[iconId]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    className={`h-12 w-12 items-center justify-center rounded-[16px] border ${isSelected ? 'border-lime bg-navy' : 'border-white/15 bg-navy/60'}`}
+                    className={`h-12 w-12 items-center justify-center rounded-[16px] border ${isSelected ? 'border-ink bg-ink dark:border-lime dark:bg-navy' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/60'}`}
                     haptic="selection"
                     key={iconId}
                     onPress={() => onChange(iconId)}

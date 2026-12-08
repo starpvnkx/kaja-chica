@@ -15,6 +15,7 @@ import {
   Text,
 } from '@/components/ui';
 import { cents, formatMoney } from '@/domain/money';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { useArchivePocket, useDeletePocket } from '@/hooks/usePocketActions';
 import { usePocketSummary } from '@/hooks/usePockets';
 import { usePocketTransactions } from '@/hooks/useTransactions';
@@ -24,6 +25,7 @@ import { COLORS } from '@/lib/theme';
 
 export default function PocketDetailScreen() {
   const router = useRouter();
+  const { isDark } = useAppTheme();
   const params = useLocalSearchParams<{ id?: string }>();
   const pocketId = typeof params.id === 'string' ? params.id : undefined;
 
@@ -34,7 +36,7 @@ export default function PocketDetailScreen() {
 
   if (!summary) {
     return (
-      <View className="flex-1 bg-ink">
+      <View className="flex-1 bg-white dark:bg-ink">
         <AmbientBackground />
         <SafeAreaView className="flex-1 items-center justify-center px-6">
           <Text className="text-center" variant="title">
@@ -94,19 +96,19 @@ export default function PocketDetailScreen() {
   };
 
   return (
-    <View className="flex-1 bg-ink">
+    <View className="flex-1 bg-white dark:bg-ink">
       <AmbientBackground />
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between px-5 pb-3 pt-2">
           <SpringPressable
             accessibilityLabel={es.pockets.backA11y}
             accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-navy/75"
+            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/75"
             haptic="light"
             onPress={() => router.back()}
             scaleTo={0.92}
           >
-            <ArrowLeft color={COLORS.white} size={19} strokeWidth={2} />
+            <ArrowLeft color={isDark ? COLORS.white : COLORS.ink} size={19} strokeWidth={2} />
           </SpringPressable>
 
           <Text className="mx-3 flex-1 text-center" numberOfLines={1} variant="subtitle">
@@ -116,13 +118,13 @@ export default function PocketDetailScreen() {
           <SpringPressable
             accessibilityLabel={es.pockets.editA11y}
             accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-navy/75"
+            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/75"
             haptic="light"
             onPress={() => router.push({ pathname: '/pocket/new', params: { id: pocket.id } })}
             scaleTo={0.92}
             testID="pocket-detail-edit-button"
           >
-            <Pencil color={COLORS.lime} size={17} strokeWidth={2} />
+            <Pencil color={isDark ? COLORS.lime : COLORS.royal} size={17} strokeWidth={2} />
           </SpringPressable>
         </View>
 
@@ -135,10 +137,10 @@ export default function PocketDetailScreen() {
             <View className="flex-row items-center gap-3">
               <PocketIcon color={exceeded ? 'coral' : pocket.color} icon={pocket.icon} />
               <View>
-                <Text className="text-white/80" variant="label">
+                <Text className="text-white/80" tone="onPrimary" variant="label">
                   {exceeded ? es.pockets.detailExceededLabel : es.pockets.detailRemainingLabel}
                 </Text>
-                <Text className="text-white/70" variant="caption">
+                <Text className="text-white/70" tone="onPrimary" variant="caption">
                   {periodLabel}
                 </Text>
               </View>
@@ -147,6 +149,7 @@ export default function PocketDetailScreen() {
             <HeroAmount
               amountCents={exceeded ? cents(Math.abs(remainingCents)) : remainingCents}
               className="mt-4"
+              onDark
               tone={exceeded ? 'danger' : 'default'}
             />
 

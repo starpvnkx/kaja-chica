@@ -6,6 +6,7 @@ import { PocketIconGlyph } from '@/components/pockets/PocketIcon';
 import { Button, HeroAmount, NumPad, SpringPressable, Text } from '@/components/ui';
 import { type Cents, ZERO_CENTS, toCents } from '@/domain/money';
 import type { Pocket } from '@/domain/types';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { formatShortDay, isSameLocalDay, nowIso, shiftDaysIso } from '@/lib/date';
 import { triggerHaptic } from '@/lib/haptics';
@@ -56,6 +57,7 @@ export function ExpenseEditor({
   onSubmit,
   onDelete,
 }: ExpenseEditorProps) {
+  const { isDark } = useAppTheme();
   const [amountInput, setAmountInput] = useState(initialAmount);
   const [selectedPocketId, setSelectedPocketId] = useState<string>(
     initialPocketId ?? pockets[0]?.id ?? '',
@@ -67,6 +69,8 @@ export function ExpenseEditor({
   const isToday = isSameLocalDay(new Date(occurredAt), new Date());
   const dateLabel = formatShortDay(occurredAt, es.dates);
   const effectiveError = validationError ?? submitError ?? null;
+  const fgIconColor = isDark ? COLORS.white : COLORS.ink;
+  const placeholderColor = isDark ? `${COLORS.white}66` : `${COLORS.ink}66`;
 
   const handleAmountChange = (next: string) => {
     setAmountInput(next);
@@ -145,13 +149,19 @@ export function ExpenseEditor({
           >
             {pockets.map((pocket) => {
               const isSelected = pocket.id === selectedPocketId;
-              const iconColor = isSelected ? COLORS.ink : getPocketColorHex(pocket.color);
+              const iconColor = isSelected
+                ? isDark
+                  ? COLORS.ink
+                  : COLORS.lime
+                : isDark
+                  ? getPocketColorHex(pocket.color)
+                  : COLORS.ink;
 
               return (
                 <SpringPressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
-                  className={`min-h-[44px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-lime bg-lime' : 'border-white/15 bg-navy/70'}`}
+                  className={`min-h-[44px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-ink bg-ink dark:border-lime dark:bg-lime' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/70'}`}
                   haptic="selection"
                   key={pocket.id}
                   onPress={() => {
@@ -164,7 +174,10 @@ export function ExpenseEditor({
                   testID={`expense-pocket-chip-${pocket.id}`}
                 >
                   <PocketIconGlyph color={iconColor} icon={pocket.icon} size={16} />
-                  <Text tone={isSelected ? 'onAccent' : 'default'} variant="subtitle">
+                  <Text
+                    tone={isSelected ? (isDark ? 'onAccent' : 'onPrimary') : 'default'}
+                    variant="subtitle"
+                  >
                     {pocket.name}
                   </Text>
                 </SpringPressable>
@@ -174,18 +187,18 @@ export function ExpenseEditor({
         </View>
 
         <View className="flex-row items-center gap-2.5">
-          <View className="flex-row items-center rounded-2xl border border-white/10 bg-navy/70 px-1.5 py-1">
+          <View className="flex-row items-center rounded-[18px] border border-ink/10 bg-white/90 px-1.5 py-1 dark:border-white/15 dark:bg-navy/70">
             <Pressable
               accessibilityLabel={es.dates.previousDayA11y}
               accessibilityRole="button"
-              className="h-9 w-9 items-center justify-center rounded-xl active:bg-white/10"
+              className="h-9 w-9 items-center justify-center rounded-xl active:bg-ink/10 dark:active:bg-white/10"
               onPress={() => handleShiftDay(-1)}
               testID="expense-date-prev"
             >
-              <ChevronLeft color={COLORS.white} size={18} strokeWidth={2} />
+              <ChevronLeft color={fgIconColor} size={18} strokeWidth={2} />
             </Pressable>
             <View className="flex-row items-center gap-1.5 px-2">
-              <Calendar color={COLORS.lime} size={14} strokeWidth={2} />
+              <Calendar color={isDark ? COLORS.lime : COLORS.royal} size={14} strokeWidth={2} />
               <Text testID="expense-date-label" variant="caption">
                 {dateLabel}
               </Text>
@@ -193,22 +206,22 @@ export function ExpenseEditor({
             <Pressable
               accessibilityLabel={es.dates.nextDayA11y}
               accessibilityRole="button"
-              className={`h-9 w-9 items-center justify-center rounded-xl ${isToday ? 'opacity-30' : 'active:bg-white/10'}`}
+              className={`h-9 w-9 items-center justify-center rounded-xl ${isToday ? 'opacity-30' : 'active:bg-ink/10 dark:active:bg-white/10'}`}
               disabled={isToday}
               onPress={() => handleShiftDay(1)}
               testID="expense-date-next"
             >
-              <ChevronRight color={COLORS.white} size={18} strokeWidth={2} />
+              <ChevronRight color={fgIconColor} size={18} strokeWidth={2} />
             </Pressable>
           </View>
 
           <TextInput
             accessibilityLabel={es.expenses.noteA11y}
-            className="min-h-[44px] flex-1 rounded-2xl border border-white/10 bg-navy/70 px-3.5 text-sm text-white"
+            className="min-h-[44px] flex-1 rounded-[18px] border border-ink/10 bg-white/90 px-3.5 text-sm text-ink dark:border-white/15 dark:bg-navy/70 dark:text-white"
             maxLength={140}
             onChangeText={setNote}
             placeholder={es.expenses.notePlaceholder}
-            placeholderTextColor={`${COLORS.white}66`}
+            placeholderTextColor={placeholderColor}
             returnKeyType="done"
             testID="expense-note-input"
             value={note}

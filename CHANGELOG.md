@@ -8,7 +8,14 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### Added
 
-- **M1 — MVP (en curso)**
+- **M2 — Bolsillos inteligentes (en curso)**
+  - Motor de períodos (`domain/period.ts`) con patrón _Strategy_ para presupuestos semanales (lunes a domingo UTC) y mensuales (1º al último día del mes UTC), más `getPreviousPeriod`, `isDateInPeriod` y `periodToIsoRange`.
+  - Cálculo de `carryOver` entre períodos, presupuesto efectivo y saldo de bolsillo en `domain/balance.ts`, integrado reactivamente en `usePockets` y `PocketCard`.
+  - Motor de distribución de ingresos (`domain/distribution.ts`) con estrategias de porcentaje (ajuste de centavos al primer bolsillo con porcentaje positivo), reparto equitativo y manual, respaldado por esquemas Zod en `domain/schemas.ts`.
+  - Esquema SQLite (`distribution_rules` y `distribution_rule_items`), migración Drizzle `0002` y repositorio `distributionRuleRepository`.
+  - Registro de ingresos con reparto entre bolsillos (`services/distributeIncome.ts`, `IncomeDistributor`, `app/income/new.tsx`, opción **Nuevo ingreso** en `QuickActionMenu`) y CRUD de reglas de reparto guardadas (`services/*DistributionRule.ts`, `DistributionRuleForm`, `app/rules/index.tsx`, `app/rules/new.tsx`, acceso desde `Ajustes`).
+  - Suite de pruebas unitarias (100% de cobertura en `domain/`), integración SQLite en memoria y componentes RNTL para períodos, reparto de ingresos y reglas guardadas.
+- **M1 — MVP (completado)**
   - Botón `+` central en el dock inferior flotante que abre un mini menú _Liquid Glass_ (`QuickActionMenu`) para elegir entre **Nuevo gasto** o **Nuevo bolsillo** desde cualquier pestaña.
   - Modo Claro / Oscuro / Sistema (`darkMode: 'class'` en NativeWind, `settingsRepository`, `settingsStore` con Zustand persistido en SQLite y selector _Apariencia_ en `Ajustes`) + `GlassBackdrop` multiplataforma que elimina las advertencias de `BlurView` (`dimezisBlurView`) en Android.
   - Pulido visual estilo iOS (_Liquid Glass_): dock inferior flotante tipo píldora con `expo-blur`, glassmorfismo real con bordes especulares y fondo ambiental (`AmbientBackground`), montos hero con decimales atenuados (`HeroAmount`), encabezados tipo iOS Sheet con _grab handle_ (`SheetHeader`), _Segmented Control_ en `PocketForm`, lista _inset-grouped_ en `TransactionList`, físicas _spring_ (`SpringPressable`) y respuesta háptica (`expo-haptics`).

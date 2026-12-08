@@ -14,7 +14,7 @@ export interface PocketCardProps {
 }
 
 export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
-  const { pocket, spentCents, remainingCents, progress, exceeded } = summary;
+  const { pocket, spentCents, effectiveBudgetCents, remainingCents, progress, exceeded } = summary;
   const periodLabel =
     pocket.period === 'weekly' ? es.pockets.periodWeekly : es.pockets.periodMonthly;
 
@@ -45,7 +45,7 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
               {periodLabel}
             </Text>
             <Text tabular tone="muted" variant="caption">
-              {es.pockets.spentOfBudget(formatMoney(spentCents), formatMoney(pocket.budgetCents))}
+              {es.pockets.spentOfBudget(formatMoney(spentCents), formatMoney(effectiveBudgetCents))}
             </Text>
           </View>
         </View>

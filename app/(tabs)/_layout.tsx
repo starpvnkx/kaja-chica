@@ -94,6 +94,11 @@ function FloatingTabBar({
     router.push('/expense/new');
   };
 
+  const handleOpenIncome = () => {
+    setMenuOpen(false);
+    router.push('/income/new');
+  };
+
   const handleOpenPocket = () => {
     setMenuOpen(false);
     router.push('/pocket/new');
@@ -105,6 +110,7 @@ function FloatingTabBar({
         bottomOffset={bottomOffset + 76}
         onClose={() => setMenuOpen(false)}
         onSelectExpense={handleOpenExpense}
+        onSelectIncome={handleOpenIncome}
         onSelectPocket={handleOpenPocket}
         visible={menuOpen}
       />

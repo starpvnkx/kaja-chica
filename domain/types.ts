@@ -32,3 +32,21 @@ export interface Transaction {
   readonly updatedAt: string;
   readonly deletedAt: string | null;
 }
+
+export interface DistributionRule {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly deletedAt: string | null;
+}
+
+export interface DistributionRuleItem {
+  readonly ruleId: string;
+  readonly pocketId: string;
+  readonly percent: number;
+}
+
+export interface DistributionRuleWithItems extends DistributionRule {
+  readonly items: readonly DistributionRuleItem[];
+}

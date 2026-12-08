@@ -39,6 +39,13 @@ const positiveAmountCentsSchema = z
   .refine((value) => Number.isSafeInteger(value), 'INVALID_AMOUNT')
   .transform((value): Cents => cents(value));
 
+const nonNegativeAmountCentsSchema = z
+  .number()
+  .int('INVALID_AMOUNT')
+  .min(0, 'INVALID_AMOUNT')
+  .refine((value) => Number.isSafeInteger(value), 'INVALID_AMOUNT')
+  .transform((value): Cents => cents(value));
+
 const isoDateSchema = z
   .string()
   .min(1, 'INVALID_DATE')
@@ -105,9 +112,59 @@ export const updateTransactionSchema = z.object({
   note: optionalNoteSchema,
 });
 
+export const distributeIncomeSchema = z.object({
+  totalCents: positiveAmountCentsSchema,
+  allocations: z
+    .array(
+      z.object({
+        pocketId: z.string().min(1, 'POCKET_NOT_FOUND'),
+        amountCents: nonNegativeAmountCentsSchema,
+      }),
+    )
+    .min(1, 'EMPTY_ALLOCATIONS'),
+  occurredAt: isoDateSchema,
+  note: optionalNoteSchema,
+});
+
+const ruleItemSchema = z.object({
+  pocketId: z.string().min(1, 'POCKET_NOT_FOUND'),
+  percent: z
+    .number()
+    .int('INVALID_RULE_PERCENTS')
+    .min(0, 'INVALID_RULE_PERCENTS')
+    .max(100, 'INVALID_RULE_PERCENTS'),
+});
+
+export const createDistributionRuleSchema = z.object({
+  name: z.string().trim().min(1, 'INVALID_RULE_NAME').max(40, 'INVALID_RULE_NAME'),
+  items: z
+    .array(ruleItemSchema)
+    .min(1, 'EMPTY_ALLOCATIONS')
+    .refine(
+      (items) => items.reduce((acc, item) => acc + item.percent, 0) === 100,
+      'INVALID_RULE_PERCENTS',
+    ),
+});
+
+export const updateDistributionRuleSchema = z.object({
+  id: z.string().min(1, 'RULE_NOT_FOUND'),
+  name: z.string().trim().min(1, 'INVALID_RULE_NAME').max(40, 'INVALID_RULE_NAME'),
+  items: z
+    .array(ruleItemSchema)
+    .min(1, 'EMPTY_ALLOCATIONS')
+    .refine(
+      (items) => items.reduce((acc, item) => acc + item.percent, 0) === 100,
+      'INVALID_RULE_PERCENTS',
+    ),
+});
+
 export type CreatePocketInput = z.input<typeof createPocketSchema>;
 export type UpdatePocketInput = z.input<typeof updatePocketSchema>;
 export type PocketFormValues = z.infer<typeof pocketFormSchema>;
 
 export type CreateExpenseInput = z.input<typeof createExpenseSchema>;
 export type UpdateTransactionInput = z.input<typeof updateTransactionSchema>;
+
+export type DistributeIncomeInput = z.input<typeof distributeIncomeSchema>;
+export type CreateDistributionRuleInput = z.input<typeof createDistributionRuleSchema>;
+export type UpdateDistributionRuleInput = z.input<typeof updateDistributionRuleSchema>;

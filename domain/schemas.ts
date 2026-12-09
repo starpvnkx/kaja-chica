@@ -95,6 +95,7 @@ export const pocketFormSchema = z.object({
   icon: z.enum(POCKET_ICON_IDS),
   color: z.enum(POCKET_COLOR_TOKENS),
   period: periodSchema,
+  carryOver: z.boolean(),
 });
 
 export const createExpenseSchema = z.object({
@@ -158,6 +159,19 @@ export const updateDistributionRuleSchema = z.object({
     ),
 });
 
+export const transferBetweenPocketsSchema = z
+  .object({
+    amountCents: positiveAmountCentsSchema,
+    fromPocketId: z.string().min(1, 'POCKET_NOT_FOUND'),
+    toPocketId: z.string().min(1, 'POCKET_NOT_FOUND'),
+    occurredAt: isoDateSchema,
+    note: optionalNoteSchema,
+  })
+  .refine((data) => data.fromPocketId !== data.toPocketId, {
+    message: 'SAME_POCKET_TRANSFER',
+    path: ['toPocketId'],
+  });
+
 export type CreatePocketInput = z.input<typeof createPocketSchema>;
 export type UpdatePocketInput = z.input<typeof updatePocketSchema>;
 export type PocketFormValues = z.infer<typeof pocketFormSchema>;
@@ -168,3 +182,4 @@ export type UpdateTransactionInput = z.input<typeof updateTransactionSchema>;
 export type DistributeIncomeInput = z.input<typeof distributeIncomeSchema>;
 export type CreateDistributionRuleInput = z.input<typeof createDistributionRuleSchema>;
 export type UpdateDistributionRuleInput = z.input<typeof updateDistributionRuleSchema>;
+export type TransferBetweenPocketsInput = z.input<typeof transferBetweenPocketsSchema>;

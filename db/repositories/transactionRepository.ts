@@ -211,6 +211,25 @@ export const transactionRepository = {
       );
   },
 
+  findTransfersInRangeQuery: (db: Db, startIso: string, endIso: string) =>
+    db
+      .select({
+        fromPocketId: transactions.pocketId,
+        toPocketId: transactions.toPocketId,
+        amountCents: transactions.amountCents,
+      })
+      .from(transactions)
+      .where(
+        and(
+          isNull(transactions.deletedAt),
+          isNotNull(transactions.pocketId),
+          isNotNull(transactions.toPocketId),
+          eq(transactions.type, 'transfer'),
+          gte(transactions.occurredAt, startIso),
+          lt(transactions.occurredAt, endIso),
+        ),
+      ),
+
   findRecentInRangeQuery: (db: Db, startIso: string, endIso: string, limit = 10) =>
     db
       .select()

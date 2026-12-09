@@ -60,10 +60,11 @@ export function calculatePeriodBudget(
   spentInPeriodCents: Cents,
   previousSpentCents: Cents,
   carryOverEnabled: boolean,
+  transferDeltaCents: Cents = ZERO_CENTS,
 ): PeriodBudgetSummary {
   const savedFromPreviousCents = calculatePeriodSavings(budgetCents, previousSpentCents);
   const carryOverCents = carryOverEnabled ? savedFromPreviousCents : ZERO_CENTS;
-  const effectiveBudgetCents = add(budgetCents, carryOverCents);
+  const effectiveBudgetCents = add(add(budgetCents, carryOverCents), transferDeltaCents);
   const progressState = calculatePocketProgress(spentInPeriodCents, effectiveBudgetCents);
 
   return {

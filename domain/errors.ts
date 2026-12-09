@@ -10,7 +10,8 @@ export type DomainErrorCode =
   | 'EMPTY_ALLOCATIONS'
   | 'INVALID_RULE_NAME'
   | 'INVALID_RULE_PERCENTS'
-  | 'RULE_NOT_FOUND';
+  | 'RULE_NOT_FOUND'
+  | 'SAME_POCKET_TRANSFER';
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;

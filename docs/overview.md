@@ -66,23 +66,27 @@ El detalle de todas las decisiones técnicas, los patrones de diseño, el modelo
 
 | Token | Nombre | Hex | Uso |
 |---|---|---|---|
-| `ink` | Ink | `#0B1020` | Fondo principal (modo oscuro) y color del texto en modo claro. |
-| `navy` | Navy | `#16224A` | Tarjetas de bolsillos y superficies elevadas. |
-| `royal` | Royal | `#2F4BFF` | Acción principal ("Registrar gasto"), enlaces y selección. |
-| `lime` | Lime | `#C8F55A` | Acento: barras de progreso, saldos disponibles, detalles del logo. |
+| `ink` | Deep Ink | `#080A0F` | Negro profundo de alto contraste: fondo principal (modo oscuro) y texto en modo claro. |
+| `navy` | Dark Surface | `#131720` | Tarjetas de bolsillos y superficies elevadas en modo oscuro. |
+| `royal` | Blueberry | `#4886FF` | Acción principal, enlaces, degradado Hero y selección en modo claro. |
+| `lime` | Sunglow | `#FFD231` | Acento luminoso sobre negro profundo: progreso saludable, detalles del logo y selección en modo oscuro. |
+| `amber` | Beer | `#FF881A` | Advertencia cálida cuando un presupuesto está entre el 50% y el 90%. |
+| `emerald` | Mint | `#22D38A` | Ingresos positivos, sobrante (`carryOver`) y ahorro del periodo anterior. |
 | `white` | White | `#F7F8FC` | Texto sobre fondos oscuros y fondo del modo claro. |
-| `coral` | Coral | `#FF6B6B` | Alertas: un bolsillo que se pasó de su presupuesto. |
+| `coral` | Scarlet Coral | `#FF2E4C` | Alerta crítica (más del 90% del presupuesto o excedido) y acciones destructivas. |
 
 Configuración para `tailwind.config.js`:
 
 ```js
 colors: {
-  ink:   '#0B1020',
-  navy:  '#16224A',
-  royal: '#2F4BFF',
-  lime:  '#C8F55A',
-  white: '#F7F8FC',
-  coral: '#FF6B6B',
+  ink:     '#080A0F',
+  navy:    '#131720',
+  royal:   '#4886FF',
+  lime:    '#FFD231',
+  amber:   '#FF881A',
+  emerald: '#22D38A',
+  white:   '#F7F8FC',
+  coral:   '#FF2E4C',
 }
 ```
 

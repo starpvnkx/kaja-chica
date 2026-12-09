@@ -9,6 +9,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M2 — Bolsillos inteligentes (en curso)**
+  - **Paleta V2 de alto contraste**: negro profundo OLED (`ink #080A0F`, `navy #131720`), **Blueberry** (`#4886FF`), **Sunglow** (`#FFD231`), **Beer** (`#FF881A`), **Scarlet Coral** (`#FF2E4C`) y **Mint** (`#22D38A`) aplicados en `tailwind.config.js`, `lib/theme.ts`, `docs/design.md`, `docs/overview.md` y Google Slides (incluyendo moodboard V2 y propuestas conceptuales de widgets para revisión).
   - **Transferencias entre bolsillos y deshacer agrupado**: `transferBetweenPockets`, `TransferForm`, modal [app/transfer/new.tsx](app/transfer/new.tsx) accesible desde `Bolsillos`, impacto neto en el presupuesto del periodo del bolsillo, y `undoTransactionGroup` por `group_id`.
   - **Toggle de sobrante (`carryOver`) por bolsillo**: interruptor en `PocketForm` para activar/desactivar que el presupuesto no gastado del periodo anterior se sume al periodo actual.
   - **Central de dinero (`Inicio`) vs. Presupuestos (`Bolsillos`)**: dock inferior simétrico (`Inicio · Bolsillos · (+) · Estadísticas · Ajustes`), pantalla `Inicio` con balance mensual (`Ingresos − Gastos`), libre sin comprometer vs. reservado y actividad reciente del mes, y pestaña `Bolsillos` dedicada a presupuestos.

@@ -147,6 +147,7 @@ export function PocketForm({
           render={({ field: { onChange, value } }) => {
             const periods: readonly { id: PeriodType; label: string }[] = [
               { id: 'monthly', label: es.pockets.periodMonthly },
+              { id: 'biweekly', label: es.pockets.periodBiweekly },
               { id: 'weekly', label: es.pockets.periodWeekly },
             ];
 

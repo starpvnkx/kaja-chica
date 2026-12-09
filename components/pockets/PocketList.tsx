@@ -22,15 +22,15 @@ export function PocketList({ summaries, onPressPocket, onPressCreate }: PocketLi
           <Wallet color={COLORS.lime} size={26} strokeWidth={1.8} />
         </View>
         <Text className="text-center" variant="subtitle">
-          {es.home.emptyTitle}
+          {es.pockets.emptyTitle}
         </Text>
         <Text className="mt-2 max-w-[280px] text-center" tone="muted" variant="body">
-          {es.home.emptyDescription}
+          {es.pockets.emptyDescription}
         </Text>
         <View className="mt-6 w-full">
           <Button
             fullWidth
-            label={es.home.emptyAction}
+            label={es.pockets.emptyAction}
             onPress={onPressCreate}
             testID="empty-create-pocket-button"
             variant="primary"

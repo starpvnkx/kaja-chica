@@ -23,7 +23,7 @@ import { formatShortDay, isSameLocalDay, nowIso, shiftDaysIso } from '@/lib/date
 import { triggerHaptic } from '@/lib/haptics';
 import { COLORS } from '@/lib/theme';
 
-export type IncomeMode = 'manual' | 'rule' | 'equal';
+export type IncomeMode = 'general' | 'manual' | 'rule' | 'equal';
 
 export interface IncomeDistributorSubmitValues {
   readonly totalCents: Cents;
@@ -63,7 +63,7 @@ export function IncomeDistributor({
 }: IncomeDistributorProps) {
   const { isDark } = useAppTheme();
   const [totalInput, setTotalInput] = useState('');
-  const [mode, setMode] = useState<IncomeMode>('manual');
+  const [mode, setMode] = useState<IncomeMode>('general');
   const [selectedRuleId, setSelectedRuleId] = useState<string>(rules[0]?.id ?? '');
   const [manualAmounts, setManualAmounts] = useState<Record<string, string>>({});
   const [occurredAt, setOccurredAt] = useState<string>(() => nowIso());
@@ -89,7 +89,7 @@ export function IncomeDistributor({
     readonly allocations: readonly Allocation[];
     readonly hasInvalidInput: boolean;
   }>(() => {
-    if (totalCents <= ZERO_CENTS) {
+    if (totalCents <= ZERO_CENTS || mode === 'general') {
       return { allocations: [], hasInvalidInput: false };
     }
 
@@ -148,6 +148,7 @@ export function IncomeDistributor({
   const diffCents = subtract(totalCents, allocatedTotal);
   const isExactMatch =
     totalCents > ZERO_CENTS && !computedAllocations.hasInvalidInput && diffCents === ZERO_CENTS;
+  const canSubmit = mode === 'general' ? totalCents > ZERO_CENTS : isExactMatch;
 
   const handleShiftDay = (delta: number) => {
     if (delta > 0 && isToday) {
@@ -158,19 +159,20 @@ export function IncomeDistributor({
   };
 
   const handleSubmit = () => {
-    if (!isExactMatch) {
+    if (!canSubmit) {
       return;
     }
     const trimmedNote = note.trim();
     void onSubmit({
       totalCents,
-      allocations: computedAllocations.allocations,
+      allocations: mode === 'general' ? [] : computedAllocations.allocations,
       occurredAt,
       note: trimmedNote.length > 0 ? trimmedNote : null,
     });
   };
 
   const modes: readonly { readonly id: IncomeMode; readonly label: string }[] = [
+    { id: 'general', label: es.income.modeGeneral },
     { id: 'manual', label: es.income.modeManual },
     { id: 'rule', label: es.income.modeRule },
     { id: 'equal', label: es.income.modeEqual },
@@ -290,81 +292,103 @@ export function IncomeDistributor({
         </View>
       ) : null}
 
-      <View className="gap-2.5">
-        <Text tone="muted" variant="label">
-          {es.income.allocationsLabel}
-        </Text>
-
-        <View className="gap-2.5">
-          {pockets.map((pocket) => {
-            const allocated = allocatedByPocket.get(pocket.id) ?? ZERO_CENTS;
-            const rulePercent =
-              mode === 'rule'
-                ? activeRule?.items.find((item) => item.pocketId === pocket.id)?.percent
-                : undefined;
-
-            return (
-              <Card className="py-3" key={pocket.id} variant="glass">
-                <View className="flex-row items-center gap-3">
-                  <PocketIcon color={pocket.color} icon={pocket.icon} size={18} />
-                  <View className="min-w-0 flex-1">
-                    <Text numberOfLines={1} variant="subtitle">
-                      {pocket.name}
-                    </Text>
-                    {rulePercent !== undefined ? (
-                      <Text tone="muted" variant="caption">
-                        {`${rulePercent}%`}
-                      </Text>
-                    ) : null}
-                  </View>
-
-                  {mode === 'manual' ? (
-                    <TextInput
-                      accessibilityLabel={pocket.name}
-                      className="min-w-[110px] rounded-xl border border-ink/10 bg-white px-3 py-2 text-right text-base font-semibold text-ink dark:border-white/15 dark:bg-ink/70 dark:text-white"
-                      keyboardType="decimal-pad"
-                      onChangeText={(text) =>
-                        setManualAmounts((prev) => ({ ...prev, [pocket.id]: text }))
-                      }
-                      placeholder="0.00"
-                      placeholderTextColor={placeholderColor}
-                      style={{ fontVariant: ['tabular-nums'] }}
-                      testID={`income-manual-input-${pocket.id}`}
-                      value={manualAmounts[pocket.id] ?? ''}
-                    />
-                  ) : (
-                    <Text
-                      testID={`income-allocated-${pocket.id}`}
-                      tone={allocated > ZERO_CENTS ? 'accent' : 'muted'}
-                      variant="amount"
-                    >
-                      {formatMoney(allocated)}
-                    </Text>
-                  )}
-                </View>
-              </Card>
-            );
-          })}
-        </View>
-      </View>
-
-      {totalCents > ZERO_CENTS ? (
-        <View
-          className={`flex-row items-center gap-2.5 rounded-[18px] border px-4 py-3 ${isExactMatch ? 'border-royal/30 bg-royal/10 dark:border-lime/30 dark:bg-lime/15' : 'border-coral/35 bg-coral/15'}`}
-          testID="income-balance-status"
-        >
-          {isExactMatch ? (
-            <CheckCircle2 color={isDark ? COLORS.lime : COLORS.royal} size={18} strokeWidth={2} />
-          ) : null}
-          <Text tabular tone={isExactMatch ? 'accent' : 'danger'} variant="caption">
-            {isExactMatch
-              ? es.income.exactMatch
-              : diffCents > ZERO_CENTS
-                ? es.income.remainingToAssign(formatMoney(diffCents))
-                : es.income.overAssigned(formatMoney(cents(Math.abs(diffCents))))}
+      {mode === 'general' ? (
+        <Card variant="glass">
+          <Text tone="muted" variant="caption">
+            {es.income.generalHint}
           </Text>
-        </View>
-      ) : null}
+        </Card>
+      ) : (
+        <>
+          <View className="gap-2.5">
+            <Text tone="muted" variant="label">
+              {es.income.allocationsLabel}
+            </Text>
+
+            {pockets.length === 0 ? (
+              <Card variant="glass">
+                <Text tone="muted" variant="caption">
+                  {es.income.noPocketsMessage}
+                </Text>
+              </Card>
+            ) : (
+              <View className="gap-2.5">
+                {pockets.map((pocket) => {
+                  const allocated = allocatedByPocket.get(pocket.id) ?? ZERO_CENTS;
+                  const rulePercent =
+                    mode === 'rule'
+                      ? activeRule?.items.find((item) => item.pocketId === pocket.id)?.percent
+                      : undefined;
+
+                  return (
+                    <Card className="py-3" key={pocket.id} variant="glass">
+                      <View className="flex-row items-center gap-3">
+                        <PocketIcon color={pocket.color} icon={pocket.icon} size={18} />
+                        <View className="min-w-0 flex-1">
+                          <Text numberOfLines={1} variant="subtitle">
+                            {pocket.name}
+                          </Text>
+                          {rulePercent !== undefined ? (
+                            <Text tone="muted" variant="caption">
+                              {`${rulePercent}%`}
+                            </Text>
+                          ) : null}
+                        </View>
+
+                        {mode === 'manual' ? (
+                          <TextInput
+                            accessibilityLabel={pocket.name}
+                            className="min-w-[110px] rounded-xl border border-ink/10 bg-white px-3 py-2 text-right text-base font-semibold text-ink dark:border-white/15 dark:bg-ink/70 dark:text-white"
+                            keyboardType="decimal-pad"
+                            onChangeText={(text) =>
+                              setManualAmounts((prev) => ({ ...prev, [pocket.id]: text }))
+                            }
+                            placeholder="0.00"
+                            placeholderTextColor={placeholderColor}
+                            style={{ fontVariant: ['tabular-nums'] }}
+                            testID={`income-manual-input-${pocket.id}`}
+                            value={manualAmounts[pocket.id] ?? ''}
+                          />
+                        ) : (
+                          <Text
+                            testID={`income-allocated-${pocket.id}`}
+                            tone={allocated > ZERO_CENTS ? 'accent' : 'muted'}
+                            variant="amount"
+                          >
+                            {formatMoney(allocated)}
+                          </Text>
+                        )}
+                      </View>
+                    </Card>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+
+          {totalCents > ZERO_CENTS && pockets.length > 0 ? (
+            <View
+              className={`flex-row items-center gap-2.5 rounded-[18px] border px-4 py-3 ${isExactMatch ? 'border-royal/30 bg-royal/10 dark:border-lime/30 dark:bg-lime/15' : 'border-coral/35 bg-coral/15'}`}
+              testID="income-balance-status"
+            >
+              {isExactMatch ? (
+                <CheckCircle2
+                  color={isDark ? COLORS.lime : COLORS.royal}
+                  size={18}
+                  strokeWidth={2}
+                />
+              ) : null}
+              <Text tabular tone={isExactMatch ? 'accent' : 'danger'} variant="caption">
+                {isExactMatch
+                  ? es.income.exactMatch
+                  : diffCents > ZERO_CENTS
+                    ? es.income.remainingToAssign(formatMoney(diffCents))
+                    : es.income.overAssigned(formatMoney(cents(Math.abs(diffCents))))}
+              </Text>
+            </View>
+          ) : null}
+        </>
+      )}
 
       <View className="flex-row items-center gap-2.5">
         <View className="flex-row items-center rounded-[18px] border border-ink/10 bg-white/90 px-1.5 py-1 dark:border-white/15 dark:bg-navy/70">
@@ -412,7 +436,7 @@ export function IncomeDistributor({
       ) : null}
 
       <Button
-        disabled={!isExactMatch}
+        disabled={!canSubmit}
         fullWidth
         label={es.income.submitAction}
         loading={isSubmitting}

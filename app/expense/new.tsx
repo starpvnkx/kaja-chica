@@ -102,7 +102,7 @@ export default function NewOrEditExpenseModal() {
               <View className="mt-5 w-full">
                 <Button
                   fullWidth
-                  label={es.home.emptyAction}
+                  label={es.pockets.emptyAction}
                   onPress={() => router.replace('/pocket/new')}
                   variant="primary"
                 />

@@ -137,24 +137,6 @@ export default function SettingsScreen() {
             </View>
           </Card>
 
-          <Card
-            className="flex-row items-center gap-3.5"
-            onPress={() => router.push('/rules')}
-            testID="settings-rules-card"
-            variant="glass"
-          >
-            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
-              <SlidersHorizontal color={COLORS.lime} size={18} strokeWidth={1.9} />
-            </View>
-            <View className="flex-1">
-              <Text variant="subtitle">{es.settings.rulesTitle}</Text>
-              <Text className="mt-0.5" tone="muted" variant="caption">
-                {es.settings.rulesDescription}
-              </Text>
-            </View>
-            <ChevronRight color={chevronColor} size={18} strokeWidth={2} />
-          </Card>
-
           <Card className="flex-row items-start gap-3.5" variant="glass">
             <View className="h-10 w-10 items-center justify-center rounded-xl border border-royal/25 bg-royal/15 dark:border-royal/35 dark:bg-royal/20">
               <ShieldCheck color={COLORS.royal} size={18} strokeWidth={1.9} />

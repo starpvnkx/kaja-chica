@@ -58,9 +58,21 @@ export default function PocketDetailScreen() {
     );
   }
 
-  const { pocket, spentCents, remainingCents, progress, exceeded } = summary;
+  const {
+    pocket,
+    spentCents,
+    effectiveBudgetCents,
+    remainingCents,
+    progress,
+    nearLimit,
+    exceeded,
+  } = summary;
   const periodLabel =
-    pocket.period === 'weekly' ? es.pockets.periodWeekly : es.pockets.periodMonthly;
+    pocket.period === 'weekly'
+      ? es.pockets.periodWeekly
+      : pocket.period === 'biweekly'
+        ? es.pockets.periodBiweekly
+        : es.pockets.periodMonthly;
 
   const handleArchive = () => {
     Alert.alert(es.pockets.archiveConfirmTitle, es.pockets.archiveConfirmMessage, [
@@ -154,7 +166,13 @@ export default function PocketDetailScreen() {
             />
 
             <View className="mt-4">
-              <ProgressBar exceeded={exceeded} progress={progress} size="md" trackTone="hero" />
+              <ProgressBar
+                exceeded={exceeded}
+                progress={progress}
+                size="md"
+                trackTone="hero"
+                warning={nearLimit}
+              />
             </View>
           </Card>
 
@@ -165,7 +183,7 @@ export default function PocketDetailScreen() {
                   {es.pockets.detailBudgetLabel}
                 </Text>
                 <Text className="mt-1" variant="amount">
-                  {formatMoney(pocket.budgetCents)}
+                  {formatMoney(effectiveBudgetCents)}
                 </Text>
               </Card>
             </View>
@@ -183,7 +201,7 @@ export default function PocketDetailScreen() {
 
           <Button
             fullWidth
-            label={es.home.recordExpenseButton}
+            label={es.pockets.recordExpenseButton}
             leftIcon={<Plus color={COLORS.white} size={18} strokeWidth={2.2} />}
             onPress={() =>
               router.push({ pathname: '/expense/new', params: { pocketId: pocket.id } })

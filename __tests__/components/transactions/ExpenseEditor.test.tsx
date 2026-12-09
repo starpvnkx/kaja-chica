@@ -24,7 +24,7 @@ const SAMPLE_POCKETS: readonly Pocket[] = [
     id: 'p-bus',
     name: 'Transporte',
     icon: 'bus',
-    color: 'blueberry',
+    color: 'ink',
     budgetCents: toCents('1500'),
     period: 'monthly',
     carryOver: false,

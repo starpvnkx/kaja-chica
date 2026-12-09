@@ -28,7 +28,7 @@ describe('components/pockets/PocketForm', () => {
     await fireEvent.changeText(getByTestId('pocket-name-input'), 'Transporte');
     await fireEvent.changeText(getByTestId('pocket-budget-input'), '1500.50');
     await fireEvent.press(getByTestId('pocket-period-weekly'));
-    await fireEvent.press(getByTestId('pocket-color-blueberry'));
+    await fireEvent.press(getByTestId('pocket-color-ink'));
     await fireEvent.press(getByTestId('pocket-icon-bus'));
     await fireEvent.press(getByTestId('pocket-submit-button'));
 
@@ -40,7 +40,7 @@ describe('components/pockets/PocketForm', () => {
       name: 'Transporte',
       budgetInput: '1500.50',
       period: 'weekly',
-      color: 'blueberry',
+      color: 'ink',
       icon: 'bus',
       carryOver: false,
     });

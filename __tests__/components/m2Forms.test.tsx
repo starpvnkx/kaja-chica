@@ -24,7 +24,7 @@ const POCKETS: readonly Pocket[] = [
     id: 'p-save',
     name: 'Ahorro',
     icon: 'piggy-bank',
-    color: 'blueberry',
+    color: 'ink',
     budgetCents: toCents('3000'),
     period: 'monthly',
     carryOver: false,

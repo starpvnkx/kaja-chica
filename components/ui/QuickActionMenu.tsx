@@ -59,7 +59,7 @@ export function QuickActionMenu({
           }}
         >
           <View
-            className="relative overflow-hidden rounded-[26px] border border-ink/10 bg-white/95 dark:border-white/15 dark:bg-navy/85"
+            className="relative overflow-hidden rounded-[26px] border border-ink/10 bg-white/95 dark:border-white/15 dark:bg-surface/85"
             testID="quick-action-menu"
           >
             <GlassBackdrop intensity={44} />
@@ -82,8 +82,8 @@ export function QuickActionMenu({
               scaleTo={0.98}
               testID="quick-action-expense"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-coral/30 bg-coral/15">
-                <ArrowUpRight color={COLORS.coral} size={20} strokeWidth={2.2} />
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-beer/30 bg-beer/15">
+                <ArrowUpRight color={COLORS.beer} size={20} strokeWidth={2.2} />
               </View>
               <View className="flex-1">
                 <Text variant="subtitle">{es.tabs.quickAddExpenseTitle}</Text>
@@ -104,8 +104,8 @@ export function QuickActionMenu({
               scaleTo={0.98}
               testID="quick-action-income"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
-                <ArrowDownLeft color={COLORS.lime} size={20} strokeWidth={2.2} />
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15">
+                <ArrowDownLeft color={COLORS.sunglow} size={20} strokeWidth={2.2} />
               </View>
               <View className="flex-1">
                 <Text variant="subtitle">{es.tabs.quickAddIncomeTitle}</Text>
@@ -126,8 +126,8 @@ export function QuickActionMenu({
               scaleTo={0.98}
               testID="quick-action-pocket"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-royal/25 bg-royal/15 dark:border-royal/35 dark:bg-royal/20">
-                <FolderPlus color={COLORS.royal} size={20} strokeWidth={2} />
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-blueberry/25 bg-blueberry/15 dark:border-blueberry/35 dark:bg-blueberry/20">
+                <FolderPlus color={COLORS.blueberry} size={20} strokeWidth={2} />
               </View>
               <View className="flex-1">
                 <Text variant="subtitle">{es.tabs.quickAddPocketTitle}</Text>

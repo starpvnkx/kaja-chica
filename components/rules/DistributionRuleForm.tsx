@@ -92,7 +92,7 @@ export function DistributionRuleForm({
         </Text>
         <TextInput
           accessibilityLabel={es.rules.nameLabel}
-          className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-navy/70 dark:text-white ${nameError ? 'border-coral' : 'border-ink/10 dark:border-white/15'}`}
+          className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${nameError ? 'border-scarlet' : 'border-ink/10 dark:border-white/15'}`}
           maxLength={40}
           onChangeText={(value) => {
             setName(value);
@@ -118,12 +118,12 @@ export function DistributionRuleForm({
             {es.rules.percentsLabel}
           </Text>
           <View
-            className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${isValidPercent ? 'border-royal/30 bg-royal/10 dark:border-lime/30 dark:bg-lime/15' : 'border-coral/35 bg-coral/15'}`}
+            className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${isValidPercent ? 'border-blueberry/30 bg-blueberry/10 dark:border-sunglow/30 dark:bg-sunglow/15' : 'border-scarlet/35 bg-scarlet/15'}`}
             testID="rule-total-badge"
           >
             {isValidPercent ? (
               <CheckCircle2
-                color={isDark ? COLORS.lime : COLORS.royal}
+                color={isDark ? COLORS.sunglow : COLORS.blueberry}
                 size={13}
                 strokeWidth={2.2}
               />
@@ -177,7 +177,7 @@ export function DistributionRuleForm({
       </View>
 
       {submitError ? (
-        <View className="rounded-2xl border border-coral/30 bg-coral/15 px-4 py-3">
+        <View className="rounded-2xl border border-scarlet/30 bg-scarlet/15 px-4 py-3">
           <Text tone="danger" variant="caption">
             {submitError}
           </Text>

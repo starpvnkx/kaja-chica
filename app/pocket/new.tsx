@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PocketForm } from '@/components/pockets';
 import { AmbientBackground, SheetHeader } from '@/components/ui';
 import { toCents } from '@/domain/money';
-import type { PocketColorToken, PocketFormValues, PocketIconId } from '@/domain/schemas';
+import type { PocketFormValues, PocketIconId } from '@/domain/schemas';
 import {
   useArchivePocket,
   useCreatePocket,
@@ -15,6 +15,7 @@ import {
 import { usePocket } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
 import { triggerHaptic } from '@/lib/haptics';
+import { normalizePocketColor } from '@/lib/pocketIcons';
 
 function centsToInput(value: number): string {
   return (value / 100).toFixed(2);
@@ -139,7 +140,7 @@ export default function NewOrEditPocketModal() {
                       name: existingPocket.name,
                       budgetInput: centsToInput(existingPocket.budgetCents),
                       icon: existingPocket.icon as PocketIconId,
-                      color: existingPocket.color as PocketColorToken,
+                      color: normalizePocketColor(existingPocket.color),
                       period: existingPocket.period,
                       carryOver: existingPocket.carryOver,
                     }

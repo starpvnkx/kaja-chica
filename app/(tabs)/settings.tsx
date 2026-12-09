@@ -74,7 +74,7 @@ export default function SettingsScreen() {
                 const iconColor = isActive
                   ? isDark
                     ? COLORS.ink
-                    : COLORS.lime
+                    : COLORS.sunglow
                   : isDark
                     ? `${COLORS.white}B3`
                     : `${COLORS.ink}99`;
@@ -84,7 +84,7 @@ export default function SettingsScreen() {
                     <SpringPressable
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
-                      className={`min-h-[42px] w-full flex-row items-center justify-center gap-1.5 rounded-full px-2 ${isActive ? 'bg-ink dark:bg-lime' : 'bg-transparent'}`}
+                      className={`min-h-[42px] w-full flex-row items-center justify-center gap-1.5 rounded-full px-2 ${isActive ? 'bg-ink dark:bg-sunglow' : 'bg-transparent'}`}
                       haptic="selection"
                       onPress={() => setThemePreference(option.id)}
                       scaleTo={0.95}
@@ -110,8 +110,8 @@ export default function SettingsScreen() {
             testID="settings-rules-card"
             variant="glass"
           >
-            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
-              <SlidersHorizontal color={COLORS.lime} size={18} strokeWidth={1.9} />
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15">
+              <SlidersHorizontal color={COLORS.sunglow} size={18} strokeWidth={1.9} />
             </View>
             <View className="flex-1">
               <Text variant="subtitle">{es.settings.rulesTitle}</Text>
@@ -123,8 +123,8 @@ export default function SettingsScreen() {
           </Card>
 
           <Card className="flex-row items-start gap-3.5" variant="glass">
-            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
-              <Coins color={COLORS.lime} size={18} strokeWidth={1.9} />
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15">
+              <Coins color={COLORS.sunglow} size={18} strokeWidth={1.9} />
             </View>
             <View className="flex-1">
               <Text variant="subtitle">{es.settings.currencyTitle}</Text>
@@ -138,8 +138,8 @@ export default function SettingsScreen() {
           </Card>
 
           <Card className="flex-row items-start gap-3.5" variant="glass">
-            <View className="h-10 w-10 items-center justify-center rounded-xl border border-royal/25 bg-royal/15 dark:border-royal/35 dark:bg-royal/20">
-              <ShieldCheck color={COLORS.royal} size={18} strokeWidth={1.9} />
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-blueberry/25 bg-blueberry/15 dark:border-blueberry/35 dark:bg-blueberry/20">
+              <ShieldCheck color={COLORS.blueberry} size={18} strokeWidth={1.9} />
             </View>
             <View className="flex-1">
               <Text variant="subtitle">{es.settings.privacyTitle}</Text>

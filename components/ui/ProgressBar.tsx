@@ -53,20 +53,20 @@ export function ProgressBar({
   const carryPercent = Math.round(safeCarryRatio * 100);
 
   const fillColorClass = isExceeded
-    ? 'bg-coral'
+    ? 'bg-scarlet'
     : isWarning
-      ? 'bg-amber'
+      ? 'bg-beer'
       : trackTone === 'hero'
-        ? 'bg-lime'
-        : 'bg-royal dark:bg-lime';
+        ? 'bg-sunglow'
+        : 'bg-blueberry dark:bg-sunglow';
 
   const glowColor = isExceeded
-    ? COLORS.coral
+    ? COLORS.scarlet
     : isWarning
-      ? COLORS.amber
+      ? COLORS.beer
       : trackTone === 'hero' || isDark
-        ? COLORS.lime
-        : COLORS.royal;
+        ? COLORS.sunglow
+        : COLORS.blueberry;
 
   return (
     <View
@@ -78,7 +78,7 @@ export function ProgressBar({
     >
       {carryPercent > 0 ? (
         <View
-          className="absolute bottom-0 right-0 top-0 rounded-r-full bg-emerald/45 dark:bg-emerald/40"
+          className="absolute bottom-0 right-0 top-0 rounded-r-full bg-mint/45 dark:bg-mint/40"
           style={{ width: `${carryPercent}%` }}
           testID={testID ? `${testID}-carry-over` : 'progress-bar-carry-over'}
         />

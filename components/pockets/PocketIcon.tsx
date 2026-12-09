@@ -60,18 +60,32 @@ export interface PocketIconProps {
   readonly className?: string;
 }
 
-const CONTAINER_BG_CLASSES: Record<PocketColorToken, string> = {
-  lime: 'bg-ink border-ink dark:bg-lime/15 dark:border-lime/25',
-  royal: 'bg-royal/15 border-royal/25 dark:bg-royal/20 dark:border-royal/35',
-  coral: 'bg-coral/15 border-coral/30 dark:bg-coral/15 dark:border-coral/30',
+const CONTAINER_BG_CLASSES: Record<PocketColorToken | 'scarlet', string> = {
+  sunglow: 'bg-ink border-ink dark:bg-sunglow/15 dark:border-sunglow/25',
+  blueberry: 'bg-blueberry/15 border-blueberry/25 dark:bg-blueberry/20 dark:border-blueberry/35',
+  beer: 'bg-beer/15 border-beer/30 dark:bg-beer/15 dark:border-beer/30',
+  scarlet: 'bg-scarlet/15 border-scarlet/30 dark:bg-scarlet/15 dark:border-scarlet/30',
   white: 'bg-ink border-ink dark:bg-white/10 dark:border-white/20',
 };
 
 function getContainerBgClass(color: string): string {
-  if (color in CONTAINER_BG_CLASSES) {
-    return CONTAINER_BG_CLASSES[color as PocketColorToken];
+  switch (color) {
+    case 'blueberry':
+    case 'royal':
+      return CONTAINER_BG_CLASSES.blueberry;
+    case 'beer':
+    case 'amber':
+      return CONTAINER_BG_CLASSES.beer;
+    case 'scarlet':
+    case 'coral':
+      return CONTAINER_BG_CLASSES.scarlet;
+    case 'white':
+      return CONTAINER_BG_CLASSES.white;
+    case 'sunglow':
+    case 'lime':
+    default:
+      return CONTAINER_BG_CLASSES.sunglow;
   }
-  return CONTAINER_BG_CLASSES.lime;
 }
 
 export function PocketIcon({ icon, color, size = 20, className = '' }: PocketIconProps) {

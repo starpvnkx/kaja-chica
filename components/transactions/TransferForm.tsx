@@ -106,7 +106,7 @@ export function TransferForm({
           <SpringPressable
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
-            className={`min-h-[42px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-ink bg-ink dark:border-lime dark:bg-lime' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/70'}`}
+            className={`min-h-[42px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-ink bg-ink dark:border-sunglow dark:bg-sunglow' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70'}`}
             haptic="selection"
             key={`${prefix}-${pocket.id}`}
             onPress={() => onSelect(pocket.id)}
@@ -134,7 +134,7 @@ export function TransferForm({
         </Text>
         <TextInput
           accessibilityLabel={es.transfer.amountLabel}
-          className="rounded-[20px] border border-ink/10 bg-white/90 px-4 py-4 text-2xl font-bold text-ink dark:border-white/15 dark:bg-navy/70 dark:text-white"
+          className="rounded-[20px] border border-ink/10 bg-white/90 px-4 py-4 text-2xl font-bold text-ink dark:border-white/15 dark:bg-surface/70 dark:text-white"
           keyboardType="decimal-pad"
           onChangeText={setAmountInput}
           placeholder="0.00"
@@ -153,8 +153,12 @@ export function TransferForm({
       </View>
 
       <View className="items-center">
-        <View className="h-8 w-8 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/70">
-          <ArrowLeftRight color={isDark ? COLORS.lime : COLORS.royal} size={15} strokeWidth={2} />
+        <View className="h-8 w-8 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70">
+          <ArrowLeftRight
+            color={isDark ? COLORS.sunglow : COLORS.blueberry}
+            size={15}
+            strokeWidth={2}
+          />
         </View>
       </View>
 
@@ -171,7 +175,7 @@ export function TransferForm({
       </View>
 
       <View className="flex-row items-center gap-2.5">
-        <View className="flex-row items-center rounded-[18px] border border-ink/10 bg-white/90 px-1.5 py-1 dark:border-white/15 dark:bg-navy/70">
+        <View className="flex-row items-center rounded-[18px] border border-ink/10 bg-white/90 px-1.5 py-1 dark:border-white/15 dark:bg-surface/70">
           <Pressable
             accessibilityLabel={es.dates.previousDayA11y}
             accessibilityRole="button"
@@ -181,7 +185,11 @@ export function TransferForm({
             <ChevronLeft color={fgIconColor} size={18} strokeWidth={2} />
           </Pressable>
           <View className="flex-row items-center gap-1.5 px-2">
-            <Calendar color={isDark ? COLORS.lime : COLORS.royal} size={14} strokeWidth={2} />
+            <Calendar
+              color={isDark ? COLORS.sunglow : COLORS.blueberry}
+              size={14}
+              strokeWidth={2}
+            />
             <Text variant="caption">{dateLabel}</Text>
           </View>
           <Pressable
@@ -197,7 +205,7 @@ export function TransferForm({
 
         <TextInput
           accessibilityLabel={es.expenses.noteA11y}
-          className="min-h-[44px] flex-1 rounded-[18px] border border-ink/10 bg-white/90 px-3.5 text-sm text-ink dark:border-white/15 dark:bg-navy/70 dark:text-white"
+          className="min-h-[44px] flex-1 rounded-[18px] border border-ink/10 bg-white/90 px-3.5 text-sm text-ink dark:border-white/15 dark:bg-surface/70 dark:text-white"
           maxLength={140}
           onChangeText={setNote}
           placeholder={es.transfer.notePlaceholder}
@@ -208,7 +216,7 @@ export function TransferForm({
       </View>
 
       {submitError ? (
-        <View className="rounded-2xl border border-coral/30 bg-coral/15 px-4 py-3">
+        <View className="rounded-2xl border border-scarlet/30 bg-scarlet/15 px-4 py-3">
           <Text tone="danger" variant="caption">
             {submitError}
           </Text>

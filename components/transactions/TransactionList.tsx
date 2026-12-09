@@ -33,7 +33,7 @@ export function TransactionList({
 
   return (
     <View
-      className="relative overflow-hidden rounded-[22px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/60"
+      className="relative overflow-hidden rounded-[22px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/60"
       style={
         !isDark
           ? {

@@ -17,29 +17,29 @@ export interface HeroAmountProps {
 const ADAPTIVE_WHOLE_CLASSES: Record<HeroAmountTone, string> = {
   default: 'text-ink dark:text-white',
   muted: 'text-ink/40 dark:text-white/50',
-  accent: 'text-royal dark:text-lime',
-  danger: 'text-coral',
+  accent: 'text-blueberry dark:text-sunglow',
+  danger: 'text-scarlet',
 };
 
 const ADAPTIVE_FRACTION_CLASSES: Record<HeroAmountTone, string> = {
   default: 'text-ink/50 dark:text-white/60',
   muted: 'text-ink/30 dark:text-white/35',
-  accent: 'text-royal/70 dark:text-lime/70',
-  danger: 'text-coral/70',
+  accent: 'text-blueberry/70 dark:text-sunglow/70',
+  danger: 'text-scarlet/70',
 };
 
 const ON_DARK_WHOLE_CLASSES: Record<HeroAmountTone, string> = {
   default: 'text-white',
   muted: 'text-white/50',
-  accent: 'text-lime',
-  danger: 'text-coral',
+  accent: 'text-sunglow',
+  danger: 'text-scarlet',
 };
 
 const ON_DARK_FRACTION_CLASSES: Record<HeroAmountTone, string> = {
   default: 'text-white/60',
   muted: 'text-white/35',
-  accent: 'text-lime/70',
-  danger: 'text-coral/70',
+  accent: 'text-sunglow/70',
+  danger: 'text-scarlet/70',
 };
 
 export function splitFormattedAmount(formatted: string): {

@@ -18,13 +18,15 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
     <SafeAreaView className="flex-1 items-center justify-center bg-ink px-6">
       <StatusBar style="light" />
-      <Text className="text-center text-xl font-bold text-coral">{es.errors.unexpectedTitle}</Text>
+      <Text className="text-center text-xl font-bold text-scarlet">
+        {es.errors.unexpectedTitle}
+      </Text>
       <Text className="mt-3 text-center text-base text-white">
         {es.errors.unexpectedDescription}
       </Text>
       <Pressable
         accessibilityRole="button"
-        className="mt-6 rounded-2xl bg-royal px-6 py-3"
+        className="mt-6 rounded-2xl bg-blueberry px-6 py-3"
         onPress={retry}
       >
         <Text className="text-base font-semibold text-white">{es.errors.retryAction}</Text>
@@ -50,7 +52,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <SafeAreaView className="flex-1 items-center justify-center bg-ink px-6">
           <StatusBar style="light" />
-          <Text className="text-center text-xl font-bold text-coral">
+          <Text className="text-center text-xl font-bold text-scarlet">
             {es.database.migrationErrorTitle}
           </Text>
           <Text className="mt-3 text-center text-base text-white">

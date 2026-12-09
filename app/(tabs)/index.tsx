@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import {
   AlertTriangle,
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   ChevronRight,
   Wallet,
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui';
 import { ZERO_CENTS, cents, formatMoney } from '@/domain/money';
 import type { Transaction } from '@/domain/types';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { useMoneyCentral } from '@/hooks/useMoneyCentral';
 import { usePockets } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
@@ -27,6 +29,7 @@ import { COLORS } from '@/lib/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { isDark } = useAppTheme();
   const central = useMoneyCentral();
   const pockets = usePockets();
 
@@ -68,12 +71,16 @@ export default function HomeScreen() {
         }
       >
         <View
-          className={`h-8 w-8 items-center justify-center rounded-full ${isIncome ? 'bg-emerald/15' : 'bg-coral/15'}`}
+          className={`h-8 w-8 items-center justify-center rounded-full ${isIncome ? 'bg-blueberry/15 dark:bg-sunglow/15' : 'bg-ink/5 dark:bg-white/10'}`}
         >
           {isIncome ? (
-            <ArrowDownLeft color={COLORS.emerald} size={15} strokeWidth={2.2} />
+            <ArrowDownLeft
+              color={isDark ? COLORS.sunglow : COLORS.blueberry}
+              size={15}
+              strokeWidth={2.2}
+            />
           ) : (
-            <ArrowUpRight color={COLORS.coral} size={15} strokeWidth={2.2} />
+            <ArrowUpRight color={isDark ? COLORS.white : COLORS.ink} size={15} strokeWidth={2.2} />
           )}
         </View>
         <View className="min-w-0 flex-1">
@@ -95,7 +102,7 @@ export default function HomeScreen() {
     <View className="flex-1 bg-white dark:bg-ink">
       <AmbientBackground />
       <SafeAreaView className="flex-1" edges={['top']}>
-        <View className="flex-1 gap-4 px-5 pt-3">
+        <View className="flex-1 gap-3.5 px-5 pt-3">
           <View className="flex-row items-center justify-between">
             <Text accessibilityRole="header" variant="title">
               {es.app.brandName}
@@ -116,17 +123,17 @@ export default function HomeScreen() {
               tone={central.monthlyBalanceCents < ZERO_CENTS ? 'danger' : 'default'}
             />
 
-            <View className="mt-3.5 flex-row gap-3 border-t border-white/15 pt-3">
-              <View className="flex-1">
-                <Text className="text-white/70" variant="caption">
+            <View className="mt-3 flex-row gap-2.5">
+              <View className="flex-1 rounded-2xl bg-white/15 px-3 py-2">
+                <Text className="text-white/75" variant="caption">
                   {es.home.heroIncomeLabel}
                 </Text>
-                <Text className="mt-0.5 text-lime" tabular variant="subtitle">
+                <Text className="mt-0.5 text-sunglow" tabular variant="subtitle">
                   {`+${formatMoney(central.monthlyIncomeCents)}`}
                 </Text>
               </View>
-              <View className="flex-1">
-                <Text className="text-white/70" variant="caption">
+              <View className="flex-1 rounded-2xl bg-white/15 px-3 py-2">
+                <Text className="text-white/75" variant="caption">
                   {es.home.heroExpenseLabel}
                 </Text>
                 <Text className="mt-0.5" tabular tone="onPrimary" variant="subtitle">
@@ -135,7 +142,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View className="mt-3.5 gap-1.5">
+            <View className="mt-3 gap-1.5">
               <Text className="text-white/75" tabular tone="onPrimary" variant="caption">
                 {es.home.heroBudgetUsage(
                   formatMoney(central.totalSpentCents),
@@ -152,27 +159,81 @@ export default function HomeScreen() {
             </View>
           </Card>
 
+          <View className="flex-row gap-2.5">
+            <View className="flex-1">
+              <SpringPressable
+                accessibilityRole="button"
+                className="flex-row items-center justify-center gap-1.5 rounded-full border border-ink/10 bg-white/95 py-2.5 dark:border-white/10 dark:bg-surface"
+                haptic="light"
+                onPress={() => router.push('/expense/new')}
+                scaleTo={0.96}
+                testID="home-quick-expense"
+              >
+                <ArrowUpRight color={COLORS.beer} size={15} strokeWidth={2.2} />
+                <Text variant="caption">{es.home.quickExpense}</Text>
+              </SpringPressable>
+            </View>
+            <View className="flex-1">
+              <SpringPressable
+                accessibilityRole="button"
+                className="flex-row items-center justify-center gap-1.5 rounded-full border border-ink/10 bg-white/95 py-2.5 dark:border-white/10 dark:bg-surface"
+                haptic="light"
+                onPress={() => router.push('/income/new')}
+                scaleTo={0.96}
+                testID="home-quick-income"
+              >
+                <ArrowDownLeft
+                  color={isDark ? COLORS.sunglow : COLORS.blueberry}
+                  size={15}
+                  strokeWidth={2.2}
+                />
+                <Text variant="caption">{es.home.quickIncome}</Text>
+              </SpringPressable>
+            </View>
+            <View className="flex-1">
+              <SpringPressable
+                accessibilityRole="button"
+                className="flex-row items-center justify-center gap-1.5 rounded-full border border-ink/10 bg-white/95 py-2.5 dark:border-white/10 dark:bg-surface"
+                haptic="light"
+                onPress={() => router.push('/transfer/new')}
+                scaleTo={0.96}
+                testID="home-quick-transfer"
+              >
+                <ArrowLeftRight color={COLORS.blueberry} size={15} strokeWidth={2.2} />
+                <Text variant="caption">{es.home.quickTransfer}</Text>
+              </SpringPressable>
+            </View>
+          </View>
+
           <Card
-            className="gap-2.5"
+            className="gap-2"
             onPress={() => router.push('/(tabs)/pockets')}
             testID="home-allocation-card"
             variant="glass"
           >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <Wallet color={COLORS.royal} size={16} strokeWidth={2} />
+                <Wallet
+                  color={isDark ? COLORS.sunglow : COLORS.blueberry}
+                  size={16}
+                  strokeWidth={2}
+                />
                 <Text variant="subtitle">{es.home.allocationTitle}</Text>
               </View>
               <View className="flex-row items-center gap-1">
                 <Text tone="accent" variant="caption">
                   {es.home.viewPocketsAction}
                 </Text>
-                <ChevronRight color={COLORS.royal} size={15} strokeWidth={2} />
+                <ChevronRight
+                  color={isDark ? COLORS.sunglow : COLORS.blueberry}
+                  size={15}
+                  strokeWidth={2}
+                />
               </View>
             </View>
 
             <View className="flex-row gap-2.5">
-              <View className="flex-1 rounded-xl border border-ink/10 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-ink/40">
+              <View className="flex-1 rounded-xl border border-ink/10 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-ink/60">
                 <Text tone="muted" variant="caption">
                   {es.home.reservedLabel}
                 </Text>
@@ -180,14 +241,14 @@ export default function HomeScreen() {
                   {formatMoney(central.totalBudgetCents)}
                 </Text>
               </View>
-              <View className="flex-1 rounded-xl border border-ink/10 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-ink/40">
+              <View className="flex-1 rounded-xl border border-ink/10 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-ink/60">
                 <Text tone={isOverBudgeted ? 'danger' : 'muted'} variant="caption">
                   {isOverBudgeted ? es.home.overBudgetedLabel : es.home.unallocatedLabel}
                 </Text>
                 <Text
                   className="mt-0.5"
                   tabular
-                  tone={isOverBudgeted ? 'danger' : 'positive'}
+                  tone={isOverBudgeted ? 'danger' : 'accent'}
                   variant="subtitle"
                 >
                   {formatMoney(
@@ -202,20 +263,20 @@ export default function HomeScreen() {
 
           {central.exceededCount > 0 ? (
             <SpringPressable
-              className="flex-row items-center gap-3 rounded-[18px] border border-coral/35 bg-coral/15 px-4 py-2.5"
+              className="flex-row items-center gap-3 rounded-[18px] border border-scarlet/35 bg-scarlet/15 px-4 py-2.5"
               haptic="light"
               onPress={() => router.push('/(tabs)/pockets')}
               scaleTo={0.98}
             >
-              <AlertTriangle color={COLORS.coral} size={16} strokeWidth={2} />
+              <AlertTriangle color={COLORS.scarlet} size={16} strokeWidth={2} />
               <Text className="flex-1" tone="danger" variant="caption">
                 {exceededBannerText}
               </Text>
-              <ChevronRight color={COLORS.coral} size={15} strokeWidth={2} />
+              <ChevronRight color={COLORS.scarlet} size={15} strokeWidth={2} />
             </SpringPressable>
           ) : null}
 
-          <View className="flex-1 gap-2">
+          <View className="flex-1 gap-1.5">
             <Text tone="muted" variant="label">
               {es.home.recentTitle}
             </Text>

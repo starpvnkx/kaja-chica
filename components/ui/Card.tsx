@@ -42,7 +42,7 @@ export function Card({
         style={
           !isDark
             ? {
-                shadowColor: COLORS.royal,
+                shadowColor: COLORS.blueberry,
                 shadowOffset: { width: 0, height: 10 },
                 shadowOpacity: 0.22,
                 shadowRadius: 18,
@@ -58,7 +58,7 @@ export function Card({
           style={StyleSheet.absoluteFill}
         />
         <View
-          className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-lime/15"
+          className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-sunglow/15"
           pointerEvents="none"
         />
         <View
@@ -72,7 +72,7 @@ export function Card({
   } else if (variant === 'glass') {
     content = (
       <View
-        className="relative overflow-hidden rounded-[22px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/60"
+        className="relative overflow-hidden rounded-[22px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/60"
         style={
           !isDark
             ? {
@@ -96,7 +96,7 @@ export function Card({
   } else {
     content = (
       <View
-        className={`rounded-[22px] border border-ink/10 bg-white p-4 dark:border-white/10 dark:bg-navy ${className}`.trim()}
+        className={`rounded-[22px] border border-ink/10 bg-white p-4 dark:border-white/10 dark:bg-surface ${className}`.trim()}
       >
         {children}
       </View>

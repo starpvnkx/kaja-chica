@@ -116,7 +116,7 @@ export default function PocketDetailScreen() {
           <SpringPressable
             accessibilityLabel={es.pockets.backA11y}
             accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/75"
+            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/75"
             haptic="light"
             onPress={() => router.back()}
             scaleTo={0.92}
@@ -131,13 +131,13 @@ export default function PocketDetailScreen() {
           <SpringPressable
             accessibilityLabel={es.pockets.editA11y}
             accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/75"
+            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/75"
             haptic="light"
             onPress={() => router.push({ pathname: '/pocket/new', params: { id: pocket.id } })}
             scaleTo={0.92}
             testID="pocket-detail-edit-button"
           >
-            <Pencil color={isDark ? COLORS.lime : COLORS.royal} size={17} strokeWidth={2} />
+            <Pencil color={isDark ? COLORS.sunglow : COLORS.blueberry} size={17} strokeWidth={2} />
           </SpringPressable>
         </View>
 
@@ -148,7 +148,7 @@ export default function PocketDetailScreen() {
         >
           <Card variant="hero">
             <View className="flex-row items-center gap-3">
-              <PocketIcon color={exceeded ? 'coral' : pocket.color} icon={pocket.icon} />
+              <PocketIcon color={critical ? 'scarlet' : pocket.color} icon={pocket.icon} />
               <View>
                 <Text className="text-white/80" tone="onPrimary" variant="label">
                   {exceeded ? es.pockets.detailExceededLabel : es.pockets.detailRemainingLabel}

@@ -27,9 +27,9 @@ export interface ButtonProps {
 }
 
 const CONTAINER_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'border border-white/20 bg-royal',
-  secondary: 'border border-ink/15 bg-white/90 dark:border-white/15 dark:bg-navy/75',
-  danger: 'border border-coral/35 bg-coral/15',
+  primary: 'border border-white/20 bg-blueberry',
+  secondary: 'border border-ink/15 bg-white/90 dark:border-white/15 dark:bg-surface/75',
+  danger: 'border border-scarlet/35 bg-scarlet/15',
   ghost: 'bg-transparent',
 };
 
@@ -62,7 +62,7 @@ export function Button({
   const isDisabled = disabled || loading;
   const spinnerColor =
     variant === 'danger'
-      ? COLORS.coral
+      ? COLORS.scarlet
       : variant === 'primary'
         ? COLORS.white
         : isDark
@@ -82,7 +82,7 @@ export function Button({
       style={
         variant === 'primary' && !isDisabled
           ? {
-              shadowColor: COLORS.royal,
+              shadowColor: COLORS.blueberry,
               shadowOffset: { width: 0, height: 6 },
               shadowOpacity: 0.35,
               shadowRadius: 12,

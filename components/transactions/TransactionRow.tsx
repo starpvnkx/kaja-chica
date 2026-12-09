@@ -48,10 +48,10 @@ export function TransactionRow({
   const signedAmount = `${isPositive ? '+' : '-'}${formatMoney(transaction.amountCents)}`;
 
   const iconBgClass = isPositive
-    ? 'border-ink bg-ink dark:border-lime/25 dark:bg-lime/15'
+    ? 'border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15'
     : isTransfer
-      ? 'border-royal/30 bg-royal/15 dark:border-royal/35 dark:bg-royal/20'
-      : 'border-coral/30 bg-coral/15';
+      ? 'border-blueberry/30 bg-blueberry/15 dark:border-blueberry/35 dark:bg-blueberry/20'
+      : 'border-scarlet/30 bg-scarlet/15';
 
   return (
     <Pressable
@@ -70,11 +70,11 @@ export function TransactionRow({
     >
       <View className={`h-10 w-10 items-center justify-center rounded-xl border ${iconBgClass}`}>
         {isPositive ? (
-          <ArrowDownLeft color={COLORS.lime} size={18} strokeWidth={2} />
+          <ArrowDownLeft color={COLORS.sunglow} size={18} strokeWidth={2} />
         ) : isTransfer ? (
-          <ArrowLeftRight color={COLORS.royal} size={18} strokeWidth={2} />
+          <ArrowLeftRight color={COLORS.blueberry} size={18} strokeWidth={2} />
         ) : (
-          <ArrowUpRight color={COLORS.coral} size={18} strokeWidth={2} />
+          <ArrowUpRight color={COLORS.scarlet} size={18} strokeWidth={2} />
         )}
       </View>
 

@@ -27,7 +27,7 @@ export default function DistributionRulesScreen() {
           <SpringPressable
             accessibilityLabel={es.pockets.backA11y}
             accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/75"
+            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/75"
             haptic="light"
             onPress={() => router.back()}
             scaleTo={0.92}
@@ -42,13 +42,13 @@ export default function DistributionRulesScreen() {
           <SpringPressable
             accessibilityLabel={es.rules.createButton}
             accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/75"
+            className="h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/75"
             haptic="light"
             onPress={() => router.push('/rules/new')}
             scaleTo={0.92}
             testID="rules-add-button"
           >
-            <Plus color={isDark ? COLORS.lime : COLORS.royal} size={20} strokeWidth={2.2} />
+            <Plus color={isDark ? COLORS.sunglow : COLORS.blueberry} size={20} strokeWidth={2.2} />
           </SpringPressable>
         </View>
 
@@ -59,8 +59,8 @@ export default function DistributionRulesScreen() {
         >
           {rules.length === 0 ? (
             <Card className="items-center py-8" variant="glass">
-              <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
-                <SlidersHorizontal color={COLORS.lime} size={24} strokeWidth={1.8} />
+              <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15">
+                <SlidersHorizontal color={COLORS.sunglow} size={24} strokeWidth={1.8} />
               </View>
               <Text className="text-center" variant="subtitle">
                 {es.rules.emptyTitle}
@@ -97,8 +97,8 @@ export default function DistributionRulesScreen() {
                       variant="glass"
                     >
                       <View className="flex-row items-center gap-3">
-                        <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
-                          <SlidersHorizontal color={COLORS.lime} size={18} strokeWidth={1.9} />
+                        <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15">
+                          <SlidersHorizontal color={COLORS.sunglow} size={18} strokeWidth={1.9} />
                         </View>
                         <View className="min-w-0 flex-1">
                           <Text numberOfLines={1} variant="subtitle">

@@ -64,7 +64,7 @@ function FloatingTabBar({
     const iconColor = isFocused
       ? isDark
         ? COLORS.ink
-        : COLORS.lime
+        : COLORS.sunglow
       : isDark
         ? `${COLORS.white}B3`
         : `${COLORS.ink}8C`;
@@ -75,7 +75,7 @@ function FloatingTabBar({
           accessibilityLabel={label}
           accessibilityRole="tab"
           accessibilityState={{ selected: isFocused }}
-          className={`min-h-[46px] items-center justify-center rounded-full px-2 py-1.5 ${isFocused ? 'bg-ink dark:bg-lime' : 'bg-transparent'}`}
+          className={`min-h-[46px] items-center justify-center rounded-full px-2 py-1.5 ${isFocused ? 'bg-ink dark:bg-sunglow' : 'bg-transparent'}`}
           haptic="selection"
           onPress={handlePress}
           scaleTo={0.94}
@@ -133,7 +133,7 @@ function FloatingTabBar({
           elevation: 12,
         }}
       >
-        <View className="relative overflow-hidden rounded-full border border-ink/10 bg-white/95 px-2 py-1.5 dark:border-white/15 dark:bg-navy/75">
+        <View className="relative overflow-hidden rounded-full border border-ink/10 bg-white/95 px-2 py-1.5 dark:border-white/15 dark:bg-surface/75">
           <GlassBackdrop intensity={42} />
           <View
             className="absolute inset-x-10 top-0 h-px bg-white dark:bg-white/25"
@@ -150,12 +150,12 @@ function FloatingTabBar({
                 accessibilityLabel={menuOpen ? es.tabs.quickAddCloseA11y : es.tabs.quickAddA11y}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: menuOpen }}
-                className="h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-royal"
+                className="h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-blueberry"
                 haptic="light"
                 onPress={() => setMenuOpen((prev) => !prev)}
                 scaleTo={0.9}
                 style={{
-                  shadowColor: COLORS.royal,
+                  shadowColor: COLORS.blueberry,
                   shadowOffset: { width: 0, height: 6 },
                   shadowOpacity: 0.42,
                   shadowRadius: 10,

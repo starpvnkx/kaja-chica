@@ -108,7 +108,7 @@ export function NumPad({ value, onChange, disabled = false, className = '', test
                   accessibilityLabel={label}
                   accessibilityRole="button"
                   accessibilityState={{ disabled }}
-                  className={`min-h-[56px] w-full items-center justify-center rounded-[18px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-navy/65 ${disabled ? 'opacity-50' : ''}`}
+                  className={`min-h-[56px] w-full items-center justify-center rounded-[18px] border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/65 ${disabled ? 'opacity-50' : ''}`}
                   disabled={disabled}
                   haptic="light"
                   onLongPress={isBackspace ? handleClear : undefined}

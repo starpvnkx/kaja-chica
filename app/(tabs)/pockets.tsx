@@ -13,12 +13,15 @@ import {
   Text,
 } from '@/components/ui';
 import { ZERO_CENTS, formatMoney } from '@/domain/money';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { usePocketSummaries } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
 
 export default function PocketsScreen() {
   const router = useRouter();
+  const { isDark } = useAppTheme();
+  const accentIconColor = isDark ? COLORS.sunglow : COLORS.blueberry;
   const {
     summaries,
     totalBudgetCents,
@@ -69,13 +72,13 @@ export default function PocketsScreen() {
                 <SpringPressable
                   accessibilityLabel={es.pockets.transferA11y}
                   accessibilityRole="button"
-                  className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3 py-2 dark:border-white/15 dark:bg-navy/75"
+                  className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3 py-2 dark:border-white/15 dark:bg-surface/75"
                   haptic="light"
                   onPress={() => router.push('/transfer/new')}
                   scaleTo={0.94}
                   testID="pockets-transfer-button"
                 >
-                  <ArrowLeftRight color={COLORS.royal} size={15} strokeWidth={2.2} />
+                  <ArrowLeftRight color={accentIconColor} size={15} strokeWidth={2.2} />
                   <Text tone="accent" variant="caption">
                     {es.pockets.transferAction}
                   </Text>
@@ -84,13 +87,13 @@ export default function PocketsScreen() {
               <SpringPressable
                 accessibilityLabel={es.pockets.addPocketA11y}
                 accessibilityRole="button"
-                className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3.5 py-2 dark:border-white/15 dark:bg-navy/75"
+                className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3.5 py-2 dark:border-white/15 dark:bg-surface/75"
                 haptic="light"
                 onPress={handleOpenNewPocket}
                 scaleTo={0.94}
                 testID="pockets-add-button"
               >
-                <Plus color={COLORS.royal} size={16} strokeWidth={2.3} />
+                <Plus color={accentIconColor} size={16} strokeWidth={2.3} />
                 <Text tone="accent" variant="caption">
                   {es.pockets.addPocketButton}
                 </Text>
@@ -123,8 +126,8 @@ export default function PocketsScreen() {
           </Card>
 
           {exceededCount > 0 ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-coral/35 bg-coral/15 px-4 py-3.5">
-              <AlertTriangle color={COLORS.coral} size={18} strokeWidth={2} />
+            <View className="flex-row items-center gap-3 rounded-[20px] border border-scarlet/35 bg-scarlet/15 px-4 py-3.5">
+              <AlertTriangle color={COLORS.scarlet} size={18} strokeWidth={2} />
               <Text className="flex-1" tone="danger" variant="caption">
                 {exceededBannerText}
               </Text>
@@ -132,8 +135,8 @@ export default function PocketsScreen() {
           ) : null}
 
           {nearLimitCount > 0 ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-amber/40 bg-amber/15 px-4 py-3.5">
-              <AlertTriangle color={COLORS.amber} size={18} strokeWidth={2} />
+            <View className="flex-row items-center gap-3 rounded-[20px] border border-beer/40 bg-beer/15 px-4 py-3.5">
+              <AlertTriangle color={COLORS.beer} size={18} strokeWidth={2} />
               <Text className="flex-1" tone="warning" variant="caption">
                 {nearLimitBannerText}
               </Text>
@@ -141,8 +144,8 @@ export default function PocketsScreen() {
           ) : null}
 
           {totalSavedFromPreviousCents > ZERO_CENTS ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-emerald/40 bg-emerald/15 px-4 py-3.5">
-              <PiggyBank color={COLORS.emerald} size={18} strokeWidth={2} />
+            <View className="flex-row items-center gap-3 rounded-[20px] border border-mint/40 bg-mint/15 px-4 py-3.5">
+              <PiggyBank color={COLORS.mint} size={18} strokeWidth={2} />
               <Text className="flex-1" tabular tone="positive" variant="caption">
                 {es.pockets.previousSavedBanner(formatMoney(totalSavedFromPreviousCents))}
               </Text>
@@ -155,7 +158,7 @@ export default function PocketsScreen() {
                 {es.pockets.pocketsSectionTitle}
               </Text>
               {summaries.length > 0 ? (
-                <View className="rounded-full border border-ink/10 bg-white/90 px-2.5 py-0.5 dark:border-white/15 dark:bg-navy/70">
+                <View className="rounded-full border border-ink/10 bg-white/90 px-2.5 py-0.5 dark:border-white/15 dark:bg-surface/70">
                   <Text tabular tone="accent" variant="caption">
                     {summaries.length}
                   </Text>

@@ -51,7 +51,7 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
       ? carryOverCents / effectiveBudgetCents
       : 0;
 
-  const iconColor = critical ? 'coral' : pocket.color;
+  const iconColor = critical ? 'scarlet' : pocket.color;
   const statusTone = critical ? 'danger' : nearLimit ? 'warning' : 'accent';
 
   return (
@@ -97,7 +97,7 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
             {statusText}
           </Text>
           {carryOverCents > ZERO_CENTS ? (
-            <View className="rounded-full border border-emerald/40 bg-emerald/15 px-2 py-0.5">
+            <View className="rounded-full border border-mint/40 bg-mint/15 px-2 py-0.5">
               <Text tabular tone="positive" variant="caption">
                 {es.pockets.carryOverBadge(formatMoney(carryOverCents))}
               </Text>

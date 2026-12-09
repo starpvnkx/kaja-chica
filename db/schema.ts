@@ -16,7 +16,7 @@ export const pockets = sqliteTable(
     icon: text('icon').notNull(),
     color: text('color').notNull(),
     budgetCents: integer('budget_cents').$type<Cents>().notNull(),
-    period: text('period', { enum: ['weekly', 'monthly'] })
+    period: text('period', { enum: ['weekly', 'biweekly', 'monthly'] })
       .$type<PeriodType>()
       .notNull()
       .default('monthly'),
@@ -38,9 +38,7 @@ export const transactions = sqliteTable(
       .$type<TransactionType>()
       .notNull(),
     amountCents: integer('amount_cents').$type<Cents>().notNull(),
-    pocketId: text('pocket_id')
-      .notNull()
-      .references(() => pockets.id),
+    pocketId: text('pocket_id').references(() => pockets.id),
     toPocketId: text('to_pocket_id').references(() => pockets.id),
     groupId: text('group_id'),
     occurredAt: text('occurred_at').notNull(),

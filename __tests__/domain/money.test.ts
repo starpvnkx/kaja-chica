@@ -6,6 +6,8 @@ import {
   add,
   cents,
   formatMoney,
+  getCurrencySymbol,
+  getLocaleForCurrency,
   percentOf,
   subtract,
   sum,
@@ -141,8 +143,13 @@ describe('domain/money', () => {
     });
 
     it('supports formatting in other currencies such as USD', () => {
+      expect(formatMoney(toCents('1234.50'), 'USD')).toBe('$1,234.50');
       expect(formatMoney(toCents('1234.50'), 'USD', 'en-US')).toBe('$1,234.50');
       expect(formatMoney(toCents('12.50'), 'USD', 'es-NI')).toMatch(/USD\s?12\.50/);
+      expect(getLocaleForCurrency('USD')).toBe('en-US');
+      expect(getLocaleForCurrency('NIO')).toBe('es-NI');
+      expect(getCurrencySymbol('USD')).toBe('$');
+      expect(getCurrencySymbol('NIO')).toBe('C$');
     });
   });
 });

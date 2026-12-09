@@ -286,4 +286,126 @@ describe('db/repositories/transactionRepository', () => {
       { pocketId: 'p-food', spentCents: 20000 },
     ]);
   });
+
+  it('aggregates spending by pocket ordered descending and excludes soft-deleted or non-expense rows', () => {
+    transactionRepository.insertMany(ctx.db, [
+      {
+        id: 'sp-1',
+        type: 'expense',
+        amountCents: toCents('350'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-03T12:00:00.000Z',
+      },
+      {
+        id: 'sp-2',
+        type: 'expense',
+        amountCents: toCents('150'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-08T12:00:00.000Z',
+      },
+      {
+        id: 'sp-3',
+        type: 'expense',
+        amountCents: toCents('900'),
+        pocketId: 'p-fun',
+        occurredAt: '2026-12-10T12:00:00.000Z',
+      },
+      {
+        id: 'sp-general',
+        type: 'expense',
+        amountCents: toCents('200'),
+        pocketId: null,
+        occurredAt: '2026-12-11T12:00:00.000Z',
+      },
+      {
+        id: 'sp-deleted',
+        type: 'expense',
+        amountCents: toCents('5000'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-12T12:00:00.000Z',
+      },
+      {
+        id: 'sp-income',
+        type: 'income',
+        amountCents: toCents('4000'),
+        pocketId: null,
+        occurredAt: '2026-12-14T12:00:00.000Z',
+      },
+    ]);
+    transactionRepository.softDelete(ctx.db, 'sp-deleted');
+
+    const rows = transactionRepository.getSpendingByPocketInRange(
+      ctx.db,
+      '2026-12-01T00:00:00.000Z',
+      '2027-01-01T00:00:00.000Z',
+    );
+
+    expect(rows).toEqual([
+      {
+        pocketId: 'p-fun',
+        pocketName: 'Ocio',
+        pocketIcon: 'sparkles',
+        pocketColor: 'royal',
+        spentCents: 90000,
+      },
+      {
+        pocketId: 'p-food',
+        pocketName: 'Comida',
+        pocketIcon: 'utensils',
+        pocketColor: 'lime',
+        spentCents: 50000,
+      },
+      {
+        pocketId: null,
+        pocketName: null,
+        pocketIcon: null,
+        pocketColor: null,
+        spentCents: 20000,
+      },
+    ]);
+  });
+
+  it('aggregates monthly spending series ordered chronologically across months', () => {
+    transactionRepository.insertMany(ctx.db, [
+      {
+        id: 'ms-1',
+        type: 'expense',
+        amountCents: toCents('400'),
+        pocketId: 'p-food',
+        occurredAt: '2026-10-15T12:00:00.000Z',
+      },
+      {
+        id: 'ms-2',
+        type: 'expense',
+        amountCents: toCents('250'),
+        pocketId: 'p-fun',
+        occurredAt: '2026-10-20T12:00:00.000Z',
+      },
+      {
+        id: 'ms-3',
+        type: 'expense',
+        amountCents: toCents('1200'),
+        pocketId: 'p-food',
+        occurredAt: '2026-12-05T12:00:00.000Z',
+      },
+      {
+        id: 'ms-income',
+        type: 'income',
+        amountCents: toCents('8000'),
+        pocketId: null,
+        occurredAt: '2026-11-10T12:00:00.000Z',
+      },
+    ]);
+
+    const series = transactionRepository.getMonthlySpendingSeries(
+      ctx.db,
+      '2026-07-01T00:00:00.000Z',
+      '2027-01-01T00:00:00.000Z',
+    );
+
+    expect(series).toEqual([
+      { month: '2026-10', spentCents: 65000 },
+      { month: '2026-12', spentCents: 120000 },
+    ]);
+  });
 });

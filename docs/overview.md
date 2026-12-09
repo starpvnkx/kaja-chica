@@ -64,29 +64,31 @@ El detalle de todas las decisiones técnicas, los patrones de diseño, el modelo
 
 ### Paleta de colores
 
+Tres colores dominantes (**Deep Ink**, **Blueberry** y **Sunglow**), más **White** para el modo claro, **Beer** para advertencias y **Scarlet** / **Mint** al mínimo para alertas críticas y ahorro:
+
 | Token | Nombre | Hex | Uso |
 |---|---|---|---|
-| `ink` | Deep Ink | `#080A0F` | Negro profundo de alto contraste: fondo principal (modo oscuro) y texto en modo claro. |
-| `navy` | Dark Surface | `#131720` | Tarjetas de bolsillos y superficies elevadas en modo oscuro. |
-| `royal` | Blueberry | `#4886FF` | Acción principal, enlaces, degradado Hero y selección en modo claro. |
-| `lime` | Sunglow | `#FFD231` | Acento luminoso sobre negro profundo: progreso saludable, detalles del logo y selección en modo oscuro. |
-| `amber` | Beer | `#FF881A` | Advertencia cálida cuando un presupuesto está entre el 50% y el 90%. |
-| `emerald` | Mint | `#22D38A` | Ingresos positivos, sobrante (`carryOver`) y ahorro del periodo anterior. |
-| `white` | White | `#F7F8FC` | Texto sobre fondos oscuros y fondo del modo claro. |
-| `coral` | Scarlet Coral | `#FF2E4C` | Alerta crítica (más del 90% del presupuesto o excedido) y acciones destructivas. |
+| `ink` | Deep Ink | `#07080B` | Negro profundo de alto contraste: fondo principal en modo oscuro y texto en modo claro. |
+| `surface` | Dark Surface | `#12141A` | Superficies elevadas y tarjetas neutras en modo oscuro (sin tinte azulado). |
+| `white` | White | `#F7F8FC` | Texto sobre fondos oscuros y lienzo base del modo claro. |
+| `blueberry` | Blueberry | `#4886FF` | Acento dominante #1: acción principal, enlaces, degradado Hero y selección en modo claro. |
+| `sunglow` | Sunglow | `#FFD231` | Acento dominante #2: progreso saludable en modo oscuro, detalles del logo y selección activa dark. |
+| `beer` | Beer | `#FF881A` | Advertencia cálida (50%–90% del presupuesto) y acento secundario. |
+| `scarlet` | Scarlet | `#FF2E4C` | Uso mínimo: alerta crítica (>90% del presupuesto o excedido) y acciones destructivas. |
+| `mint` | Mint | `#22D38A` | Uso mínimo: porción de `carryOver`, ahorro reservado y signo positivo en ingresos. |
 
 Configuración para `tailwind.config.js`:
 
 ```js
 colors: {
-  ink:     '#080A0F',
-  navy:    '#131720',
-  royal:   '#4886FF',
-  lime:    '#FFD231',
-  amber:   '#FF881A',
-  emerald: '#22D38A',
-  white:   '#F7F8FC',
-  coral:   '#FF2E4C',
+  ink:       '#07080B',
+  surface:   '#12141A',
+  white:     '#F7F8FC',
+  blueberry: '#4886FF',
+  sunglow:   '#FFD231',
+  beer:      '#FF881A',
+  scarlet:   '#FF2E4C',
+  mint:      '#22D38A',
 }
 ```
 

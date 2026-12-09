@@ -13,51 +13,47 @@ Este documento define la **filosofía visual, el sistema de diseño y las reglas
 
 1. **Central de dinero + Contenedores de presupuesto.** `Inicio` muestra tu flujo real del mes (ingresos, gastos, balance y actividad reciente en `FlatList`), mientras `Bolsillos` agrupa tus límites de gasto por categoría (`Semanal`, `Quincenal` o `Mensual`).
 2. **Menos de 5 segundos para registrar un movimiento.** El registro manual es consciente, nunca pesado. El flujo principal evita formularios largos: teclado numérico táctil → chip de bolsillo → guardar.
-3. **Alto contraste limpio (Light & Deep Dark).** Combinamos un negro profundo (`ink #080A0F`) con blanco limpio (`white #F7F8FC`) y superficies suaves tipo *Liquid Glass* / minimalistas, elevando los números y eliminando el ruido visual.
-4. **Semáforo semántico claro.** `Blueberry` (`#4886FF`) y `Sunglow` (`#FFD231`) guían la atención primaria y el progreso saludable (<50%), `Beer` (`#FF881A`) advierte entre 50% y 90%, `Scarlet Coral` (`#FF2E4C`) alerta con fuerza al superar el 90% o exceder el tope, y `Mint` (`#22D38A`) destaca ingresos y ahorro (`carryOver`).
+3. **Tres colores dominantes de alto contraste.** Negro profundo (`ink #07080B`) con blanco limpio (`white #F7F8FC`) como base, y **Blueberry** (`#4886FF`) + **Sunglow** (`#FFD231`) como acentos principales. Sin tonos azulados apagados (*navy*) ni neones innecesarios (*lime*).
+4. **Semáforo sobrio y dosificado.** `Blueberry` / `Sunglow` indican progreso saludable (<50%), `Beer` (`#FF881A`) advierte entre 50% y 90%, y tanto `Scarlet` (`#FF2E4C`) como `Mint` (`#22D38A`) se utilizan **al mínimo**: `scarlet` únicamente para presupuestos >90% / excedidos o acciones destructivas, y `mint` únicamente para `carryOver`, ahorro reservado y signo positivo en ingresos.
 
 ---
 
-## 2. Dirección estética v2: FinTech Limpio + Alto Contraste
-
-Evolución basada en el moodboard v2 en Google Slides (fintech luminoso en modo claro + negro profundo OLED en modo oscuro, con acentos **Blueberry**, **Sunglow**, **Beer** y **Scarlet Coral**):
-
-### Superficies
+## 2. Superficies (Deep Dark & Clean Light)
 
 | Superficie | Uso | Receta NativeWind / Expo |
 |---|---|---|
 | **Lienzo base** | Fondo de todas las pantallas | `bg-white dark:bg-ink` |
-| **Tarjeta sólida** | Contenedores estándar y formularios | `bg-white border-ink/10 dark:bg-navy dark:border-white/10 rounded-[22px]` |
-| **Tarjeta Glass** | Tarjetas de bolsillos, botones secundarios, teclas del `NumPad`, dock flotante | `bg-white/90 border-ink/10 dark:bg-navy/60 dark:border-white/15 rounded-[22px]` (+ `GlassBackdrop`) |
+| **Tarjeta sólida** | Contenedores estándar y formularios | `bg-white border-ink/10 dark:bg-surface dark:border-white/10 rounded-[22px]` |
+| **Tarjeta Glass** | Tarjetas de bolsillos, botones secundarios, teclas del `NumPad`, dock flotante | `bg-white/90 border-ink/10 dark:bg-surface/85 dark:border-white/10 rounded-[22px]` (+ `GlassBackdrop`) |
 | **Tarjeta Hero (Gradiente)** | Balance del mes (`Inicio`) y disponible (`Bolsillos`) | Gradiente Blueberry (`heroLight` en claro, `hero` hacia `ink` en oscuro), `rounded-[28px]`, texto siempre en `white` |
-| **Banner de alerta** | Aviso de presupuesto entre 50%–90% (`amber`) o >90% (`coral`) | `bg-amber/15 border-amber/40` o `bg-coral/15 border-coral/35 rounded-[20px]` |
+| **Banner de alerta** | Aviso de presupuesto entre 50%–90% (`beer`) o >90% (`scarlet`) | `bg-beer/15 border-beer/40` o `bg-scarlet/15 border-scarlet/35 rounded-[20px]` |
 
 > **Regla de implementación:** cualquier valor de color para gradientes o íconos debe salir de `lib/theme.ts` alineado con `tailwind.config.js` — nunca escribir códigos hex sueltos dentro de pantallas o componentes de negocio.
 
 ---
 
-## 3. Paleta de colores v2 y reglas de contraste
+## 3. Paleta de colores oficial y reglas de contraste
 
-### Tokens base
+### Tokens oficiales
 
-| Token | Nombre visual | Hex | Rol principal | Opacidades de apoyo recomendadas |
+| Token | Nombre | Hex | Nivel | Rol principal |
 |---|---|---|---|---|
-| `ink` | Deep Ink | `#080A0F` | Negro profundo: fondo principal (modo oscuro) y texto en modo claro | `bg-ink/80` (overlays) |
-| `navy` | Dark Surface | `#131720` | Superficies elevadas y tarjetas en modo oscuro | `bg-navy/60` (glass), `bg-navy/90` (modales) |
-| `royal` | Blueberry | `#4886FF` | Acción principal única por pantalla, gradiente hero y acento en modo claro | `bg-royal/15` (chips e íconos) |
-| `lime` | Sunglow | `#FFD231` | Acento luminoso en modo oscuro: barras saludables, selección activa y punto del logo | `bg-lime/15` (squircle), `border-lime/40` |
-| `amber` | Beer | `#FF881A` | Advertencia cálida cuando el presupuesto usado está entre 50% y 90% | `bg-amber/15`, `border-amber/40` |
-| `emerald` | Mint | `#22D38A` | Ingresos positivos, porción visual de `carryOver` y ahorro reservado | `bg-emerald/15`, `border-emerald/40` |
-| `white` | White | `#F7F8FC` | Texto principal sobre fondos oscuros y lienzo base en modo claro | `text-white/70`, `border-white/15` |
-| `coral` | Scarlet Coral | `#FF2E4C` | Alerta crítica (>90% del presupuesto o excedido) y acciones destructivas | `bg-coral/15`, `border-coral/35` |
+| `ink` | Deep Ink | `#07080B` | Dominante | Negro profundo OLED: fondo principal en modo oscuro y texto en modo claro |
+| `surface` | Dark Surface | `#12141A` | Soporte dark | Tarjetas y superficies elevadas neutras en modo oscuro |
+| `white` | White | `#F7F8FC` | Soporte light | Lienzo base en modo claro y texto principal en modo oscuro |
+| `blueberry` | Blueberry | `#4886FF` | Dominante | Acción principal única por pantalla, gradiente Hero y acento en modo claro |
+| `sunglow` | Sunglow | `#FFD231` | Dominante | Acento luminoso sobre negro profundo, barras `<50%` en oscuro y punto del logo |
+| `beer` | Beer | `#FF881A` | Advertencia | Presupuestos entre `50%` y `90%` y acento cálido puntual |
+| `scarlet` | Scarlet | `#FF2E4C` | Uso mínimo | Alerta crítica (`>90%` del presupuesto o excedido) y acciones destructivas |
+| `mint` | Mint | `#22D38A` | Uso mínimo | Porción de `carryOver`, ahorro reservado del periodo anterior y signo `+` de ingresos |
 
 ### Reglas no negociables
 
-- **Soporte dual (Deep Dark + Clean Light)** con variantes `dark:` y persistencia en SQLite.
-- **`lime` (Sunglow) únicamente sobre `ink` o `navy`.** Nunca usar texto o íconos `lime` directamente sobre `white`.
-- **Sobre `royal` (Blueberry), el texto va siempre en `white`.**
-- **Una sola acción principal (`royal`) por pantalla.** Las demás acciones usan variante secundaria (glass) o ghost.
-- **Umbrales de progreso consistentes:** `< 50%` saludable (`royal`/`lime`), `50%–90%` advertencia (`amber` Beer), `> 90%` o excedido crítico (`coral` Escarlata), y porción verde (`emerald` Mint) para `carryOver`.
+- **Sin `navy` ni `lime`.** La paleta vive exclusivamente en los tokens oficiales de arriba.
+- **`sunglow` únicamente sobre `ink` o `surface`.** Nunca usar texto o íconos `sunglow` directamente sobre `white`.
+- **Sobre `blueberry`, el texto va siempre en `white`.**
+- **`mint` y `scarlet` al mínimo.** Nunca usarlos como colores decorativos o fondos dominantes.
+- **Umbrales de progreso consistentes:** `< 50%` saludable (`blueberry` en claro / `sunglow` en oscuro), `50%–90%` advertencia (`beer`), `> 90%` o excedido crítico (`scarlet`), y porción verde (`mint`) para `carryOver`.
 - **Contraste mínimo WCAG AA** en todo texto interactivo e informativo.
 
 ---
@@ -88,20 +84,17 @@ Usamos la tipografía sans-serif del sistema con **números tabulares (`tabular-
 Escala basada en múltiplos de **4 px**:
 
 - **Margen horizontal de pantalla:** `20 px` (`px-5`).
-- **Separación entre secciones:** `16–20 px` (`gap-4` / `gap-5`).
+- **Separación entre secciones:** `14–20 px` (`gap-3.5` / `gap-5`).
 - **Separación entre tarjetas de una lista:** `12 px` (`gap-3`).
-- **Radios:** Hero `28 px`, tarjetas glass `22 px`, dock inferior y segmented controls `rounded-full`.
+- **Radios:** Hero `28 px`, tarjetas glass `22 px`, dock inferior y accesos rápidos `rounded-full`.
 - **Área táctil mínima:** `44×44 px` en todo elemento interactivo.
 
 ---
 
-## 6. Propuestas de evolución de widgets y componentes (en revisión en Slides)
+## 6. Mejoras de widgets adoptadas y propuestas futuras (Slides)
 
-> Estas propuestas están documentadas visualmente en las diapositivas finales del Google Slides para validar antes de implementar cambios estructurales en los widgets:
-
-1. **Home "Sky & Clean"**: encabezado degradado Blueberry hacia el lienzo, píldoras gemelas compactas de *Ingresos* y *Gastos* del mes, fila horizontal de 4 acciones rápidas circulares (*Gasto · Ingreso · Transferir · Bolsillos*) y lista minimalista con íconos en cuadros pastel suaves.
-2. **Bolsillos "Spending Limits + Savings Goals"**: barras de progreso con trama diagonal para la zona disponible, semáforo `Blueberry/Sunglow → Beer → Scarlet`, y separación visual entre *Límites de gasto* y *Ahorro reservado*.
-3. **Estadísticas M3 "Donut & High-Contrast Bento"**: selector de mes `< Dic 2026 >`, gráfico Donut por categoría con leyenda tabular alineada a la derecha, barras semanales minimalistas en negro profundo / Blueberry y bento grid de desglose por categoría.
+- **Adoptado (mínimo, sin alterar la identidad visual):** píldoras gemelas translúcidas de *Ingresos* y *Gastos* dentro del Hero Card de `Inicio`, y fila compacta de 3 accesos rápidos (`Gasto · Ingreso · Transferir`).
+- **En revisión en Google Slides para M3:** selector de mes `< Dic 2026 >`, gráfico Donut por categoría con leyenda tabular y barras semanales L–D con tarjetas Bento de ahorro reservado.
 
 ---
 

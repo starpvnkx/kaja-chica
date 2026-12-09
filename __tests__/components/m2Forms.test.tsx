@@ -66,74 +66,25 @@ const RULES: readonly DistributionRuleWithItems[] = [
 ];
 
 describe('M2 IncomeDistributor & DistributionRuleForm', () => {
-  it('saves general income directly without pocket allocations', async () => {
+  it('blocks general income submit when amount is empty or zero, and submits when positive', async () => {
     const onSubmit = jest.fn();
     const { getByTestId } = await render(
       <IncomeDistributor onSubmit={onSubmit} pockets={POCKETS} rules={RULES} />,
     );
 
+    await fireEvent.press(getByTestId('income-submit-button'));
+    expect(onSubmit).not.toHaveBeenCalled();
+
     await fireEvent.changeText(getByTestId('income-total-input'), '1500');
+    await fireEvent.changeText(getByTestId('income-note-input'), 'Quincena');
     await fireEvent.press(getByTestId('income-submit-button'));
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
       totalCents: 150000,
       allocations: [],
+      note: 'Quincena',
     });
-  });
-
-  it('blocks manual income save until allocations equal total exactly', async () => {
-    const onSubmit = jest.fn();
-    const { getByTestId } = await render(
-      <IncomeDistributor onSubmit={onSubmit} pockets={POCKETS} rules={RULES} />,
-    );
-
-    await fireEvent.press(getByTestId('income-mode-manual'));
-    await fireEvent.changeText(getByTestId('income-total-input'), '1000');
-    await fireEvent.changeText(getByTestId('income-manual-input-p-food'), '600');
-    await fireEvent.press(getByTestId('income-submit-button'));
-    expect(onSubmit).not.toHaveBeenCalled();
-
-    await fireEvent.changeText(getByTestId('income-manual-input-p-save'), '400');
-    await fireEvent.press(getByTestId('income-submit-button'));
-
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
-      totalCents: 100000,
-      allocations: [
-        { pocketId: 'p-food', amountCents: 60000 },
-        { pocketId: 'p-save', amountCents: 40000 },
-      ],
-    });
-  });
-
-  it('applies a saved percentage rule and equal 3-way split accurately', async () => {
-    const onSubmit = jest.fn();
-    const { getByTestId } = await render(
-      <IncomeDistributor onSubmit={onSubmit} pockets={POCKETS} rules={RULES} />,
-    );
-
-    await fireEvent.changeText(getByTestId('income-total-input'), '1000');
-    await fireEvent.press(getByTestId('income-mode-rule'));
-    await fireEvent.press(getByTestId('income-submit-button'));
-
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit.mock.calls[0]?.[0].allocations).toEqual([
-      { pocketId: 'p-food', amountCents: 50000 },
-      { pocketId: 'p-save', amountCents: 30000 },
-      { pocketId: 'p-fun', amountCents: 20000 },
-    ]);
-
-    await fireEvent.changeText(getByTestId('income-total-input'), '100');
-    await fireEvent.press(getByTestId('income-mode-equal'));
-    await fireEvent.press(getByTestId('income-submit-button'));
-
-    expect(onSubmit).toHaveBeenCalledTimes(2);
-    expect(onSubmit.mock.calls[1]?.[0].allocations).toEqual([
-      { pocketId: 'p-food', amountCents: 3334 },
-      { pocketId: 'p-save', amountCents: 3333 },
-      { pocketId: 'p-fun', amountCents: 3333 },
-    ]);
   });
 
   it('blocks DistributionRuleForm submit until percents sum to 100%', async () => {

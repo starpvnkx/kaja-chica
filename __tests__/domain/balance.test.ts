@@ -50,22 +50,27 @@ describe('domain/balance', () => {
   });
 
   describe('carry-over and period budget', () => {
-    it('adds positive unused budget and overshort extraCents to effectiveBudgetCents', () => {
-      // Budget C$500, spent C$400 last month -> C$100 carry-over, plus C$150 extra -> C$750 available
-      const summary = calculatePeriodBudget(
+    it('tracks savedFromPreviousCents always and adds carryOverCents only when enabled', () => {
+      // Budget C$500, spent C$400 last month -> C$100 savedFromPrevious -> C$600 effective when carryOver is true
+      const withCarry = calculatePeriodBudget(toCents('500'), toCents('480'), toCents('400'), true);
+      expect(withCarry.savedFromPreviousCents).toBe(10000);
+      expect(withCarry.carryOverCents).toBe(10000);
+      expect(withCarry.effectiveBudgetCents).toBe(60000);
+      expect(withCarry.remainingCents).toBe(12000);
+      expect(withCarry.progress).toBeCloseTo(0.8);
+      expect(withCarry.nearLimit).toBe(true);
+      expect(withCarry.exceeded).toBe(false);
+
+      // With carryOver disabled, savedFromPreviousCents is still reported for stats, without inflating budget
+      const withoutCarry = calculatePeriodBudget(
         toCents('500'),
-        toCents('600'),
-        toCents('400'),
-        true,
-        toCents('150'),
+        toCents('100'),
+        toCents('300'),
+        false,
       );
-      expect(summary.carryOverCents).toBe(10000);
-      expect(summary.extraCents).toBe(15000);
-      expect(summary.effectiveBudgetCents).toBe(75000);
-      expect(summary.remainingCents).toBe(15000);
-      expect(summary.progress).toBeCloseTo(0.8);
-      expect(summary.nearLimit).toBe(true);
-      expect(summary.exceeded).toBe(false);
+      expect(withoutCarry.savedFromPreviousCents).toBe(20000);
+      expect(withoutCarry.carryOverCents).toBe(0);
+      expect(withoutCarry.effectiveBudgetCents).toBe(50000);
     });
 
     it('keeps nearLimit false below 80% and false once exceeded', () => {

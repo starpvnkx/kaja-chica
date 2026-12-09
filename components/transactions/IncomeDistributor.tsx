@@ -4,9 +4,10 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { Button, Card, Text } from '@/components/ui';
 import type { Allocation } from '@/domain/distribution';
-import { type Cents, ZERO_CENTS, toCents } from '@/domain/money';
+import { type Cents, ZERO_CENTS, getCurrencySymbol, toCents } from '@/domain/money';
 import type { DistributionRuleWithItems, Pocket } from '@/domain/types';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import { es } from '@/i18n/es';
 import { formatShortDay, isSameLocalDay, nowIso, shiftDaysIso } from '@/lib/date';
 import { triggerHaptic } from '@/lib/haptics';
@@ -46,6 +47,8 @@ export function IncomeDistributor({
   onSubmit,
 }: IncomeDistributorProps) {
   const { isDark } = useAppTheme();
+  const currencySymbol = getCurrencySymbol(useCurrencyCode());
+  const totalFieldLabel = es.income.totalLabel(currencySymbol);
   const [totalInput, setTotalInput] = useState('');
   const [occurredAt, setOccurredAt] = useState<string>(() => nowIso());
   const [note, setNote] = useState('');
@@ -85,10 +88,10 @@ export function IncomeDistributor({
     <View className="gap-5">
       <View className="gap-2">
         <Text tone="muted" variant="label">
-          {es.income.totalLabel}
+          {totalFieldLabel}
         </Text>
         <TextInput
-          accessibilityLabel={es.income.totalLabel}
+          accessibilityLabel={totalFieldLabel}
           className="rounded-[20px] border border-ink/10 bg-white/90 px-4 py-4 text-2xl font-bold text-ink dark:border-white/15 dark:bg-surface/70 dark:text-white"
           keyboardType="decimal-pad"
           onChangeText={setTotalInput}

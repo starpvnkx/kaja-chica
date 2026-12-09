@@ -12,7 +12,10 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmbientBackground, Card, SpringPressable, Text } from '@/components/ui';
+import type { CurrencyCode } from '@/domain/money';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useCurrencyCode } from '@/hooks/useCurrency';
+import { useSetCurrencyCode } from '@/hooks/useCurrencyPreference';
 import { useSetThemePreference } from '@/hooks/useThemePreference';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
@@ -23,10 +26,20 @@ interface ThemeOption {
   readonly label: string;
 }
 
+interface CurrencyOption {
+  readonly id: CurrencyCode;
+  readonly label: string;
+}
+
 const THEME_OPTIONS: readonly ThemeOption[] = [
   { id: 'dark', label: es.settings.themeDark },
   { id: 'light', label: es.settings.themeLight },
   { id: 'system', label: es.settings.themeSystem },
+];
+
+const CURRENCY_OPTIONS: readonly CurrencyOption[] = [
+  { id: 'NIO', label: es.settings.currencyNio },
+  { id: 'USD', label: es.settings.currencyUsd },
 ];
 
 function ThemeOptionIcon({ id, color }: { readonly id: ThemePreference; readonly color: string }) {
@@ -45,6 +58,8 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { isDark, themePreference } = useAppTheme();
   const setThemePreference = useSetThemePreference();
+  const currencyCode = useCurrencyCode();
+  const setCurrencyCode = useSetCurrencyCode();
   const chevronColor = isDark ? `${COLORS.white}66` : `${COLORS.ink}55`;
 
   return (
@@ -122,18 +137,43 @@ export default function SettingsScreen() {
             <ChevronRight color={chevronColor} size={18} strokeWidth={2} />
           </Card>
 
-          <Card className="flex-row items-start gap-3.5" variant="glass">
-            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-volt/30 dark:bg-volt/15">
-              <Coins color={COLORS.volt} size={18} strokeWidth={1.9} />
+          <Card className="gap-3.5" variant="glass">
+            <View className="flex-row items-start gap-3.5">
+              <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-volt/30 dark:bg-volt/15">
+                <Coins color={COLORS.volt} size={18} strokeWidth={1.9} />
+              </View>
+              <View className="flex-1">
+                <Text variant="subtitle">{es.settings.currencyTitle}</Text>
+                <Text className="mt-0.5" tone="muted" variant="caption">
+                  {es.settings.currencyHint}
+                </Text>
+              </View>
             </View>
-            <View className="flex-1">
-              <Text variant="subtitle">{es.settings.currencyTitle}</Text>
-              <Text className="mt-0.5" tone="positive" variant="body">
-                {es.settings.currencyValue}
-              </Text>
-              <Text className="mt-1" tone="muted" variant="caption">
-                {es.settings.currencyHint}
-              </Text>
+
+            <View className="flex-row rounded-full border border-ink/10 bg-ink/10 p-1 dark:border-white/15 dark:bg-ink/80">
+              {CURRENCY_OPTIONS.map((option) => {
+                const isActive = currencyCode === option.id;
+                return (
+                  <View className="flex-1" key={option.id}>
+                    <SpringPressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      className={`min-h-[42px] w-full items-center justify-center rounded-full px-2 ${isActive ? 'bg-ink dark:bg-white' : 'bg-transparent'}`}
+                      haptic="selection"
+                      onPress={() => setCurrencyCode(option.id)}
+                      scaleTo={0.95}
+                      testID={`currency-option-${option.id}`}
+                    >
+                      <Text
+                        tone={isActive ? (isDark ? 'onAccent' : 'onPrimary') : 'muted'}
+                        variant="caption"
+                      >
+                        {option.label}
+                      </Text>
+                    </SpringPressable>
+                  </View>
+                );
+              })}
             </View>
           </Card>
 

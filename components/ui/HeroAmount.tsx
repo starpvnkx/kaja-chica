@@ -1,6 +1,7 @@
 import { Text as RNText, View } from 'react-native';
 
-import { type Cents, formatMoney } from '@/domain/money';
+import { type Cents, ZERO_CENTS } from '@/domain/money';
+import { useFormatMoney } from '@/hooks/useCurrency';
 
 export type HeroAmountTone = 'default' | 'muted' | 'accent' | 'danger';
 
@@ -65,7 +66,8 @@ export function HeroAmount({
   className = '',
   testID,
 }: HeroAmountProps) {
-  const raw = formattedText ?? (amountCents !== undefined ? formatMoney(amountCents) : 'C$0.00');
+  const format = useFormatMoney();
+  const raw = formattedText ?? format(amountCents ?? ZERO_CENTS);
   const { whole, fraction } = splitFormattedAmount(raw);
   const wholeClass = onDark ? ON_DARK_WHOLE_CLASSES[tone] : ADAPTIVE_WHOLE_CLASSES[tone];
   const fractionClass = onDark ? ON_DARK_FRACTION_CLASSES[tone] : ADAPTIVE_FRACTION_CLASSES[tone];

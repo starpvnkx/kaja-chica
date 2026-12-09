@@ -12,8 +12,10 @@ import {
   type PocketIconId,
   pocketFormSchema,
 } from '@/domain/schemas';
+import { getCurrencySymbol } from '@/domain/money';
 import type { PeriodType } from '@/domain/types';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import { es } from '@/i18n/es';
 import { getPocketColorHex } from '@/lib/pocketIcons';
 import { COLORS } from '@/lib/theme';
@@ -57,6 +59,8 @@ export function PocketForm({
   onDelete,
 }: PocketFormProps) {
   const { isDark } = useAppTheme();
+  const currencySymbol = getCurrencySymbol(useCurrencyCode());
+  const budgetFieldLabel = es.pockets.budgetLabel(currencySymbol);
   const {
     control,
     handleSubmit,
@@ -111,14 +115,14 @@ export function PocketForm({
 
       <View className="gap-2">
         <Text tone="muted" variant="label">
-          {es.pockets.budgetLabel}
+          {budgetFieldLabel}
         </Text>
         <Controller
           control={control}
           name="budgetInput"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextInput
-              accessibilityLabel={es.pockets.budgetLabel}
+              accessibilityLabel={budgetFieldLabel}
               className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${budgetError ? 'border-flame' : 'border-ink/10 dark:border-white/15'}`}
               keyboardType="decimal-pad"
               onBlur={onBlur}

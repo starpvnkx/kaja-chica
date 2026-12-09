@@ -18,9 +18,10 @@ import {
   SpringPressable,
   Text,
 } from '@/components/ui';
-import { ZERO_CENTS, cents, formatMoney } from '@/domain/money';
+import { ZERO_CENTS, cents } from '@/domain/money';
 import type { Transaction } from '@/domain/types';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useFormatMoney } from '@/hooks/useCurrency';
 import { useMoneyCentral } from '@/hooks/useMoneyCentral';
 import { usePockets } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
@@ -30,6 +31,7 @@ import { COLORS } from '@/lib/theme';
 export default function HomeScreen() {
   const router = useRouter();
   const { isDark } = useAppTheme();
+  const formatMoney = useFormatMoney();
   const central = useMoneyCentral();
   const pockets = usePockets();
 

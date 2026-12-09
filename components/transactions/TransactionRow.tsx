@@ -2,9 +2,9 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronRight } from 'lucid
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import { formatMoney } from '@/domain/money';
 import type { Transaction } from '@/domain/types';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useFormatMoney } from '@/hooks/useCurrency';
 import { es } from '@/i18n/es';
 import { formatRelativeDate } from '@/lib/date';
 import { triggerHaptic } from '@/lib/haptics';
@@ -36,6 +36,7 @@ export function TransactionRow({
   testID,
 }: TransactionRowProps) {
   const { isDark } = useAppTheme();
+  const formatMoney = useFormatMoney();
   const isIncomingTransfer =
     transaction.type === 'transfer' &&
     currentPocketId !== undefined &&
@@ -48,10 +49,8 @@ export function TransactionRow({
   const signedAmount = `${isPositive ? '+' : '-'}${formatMoney(transaction.amountCents)}`;
 
   const iconBgClass = isPositive
-    ? 'border-ink bg-ink dark:border-rose/25 dark:bg-rose/15'
-    : isTransfer
-      ? 'border-ink/20 bg-rose/20 dark:border-ink/35 dark:bg-ink/20'
-      : 'border-flame/30 bg-flame/15';
+    ? 'border-ink bg-ink dark:border-volt/30 dark:bg-volt/15'
+    : 'border-ink/10 bg-ink/5 dark:border-white/15 dark:bg-white/10';
 
   return (
     <Pressable
@@ -70,11 +69,11 @@ export function TransactionRow({
     >
       <View className={`h-10 w-10 items-center justify-center rounded-xl border ${iconBgClass}`}>
         {isPositive ? (
-          <ArrowDownLeft color={COLORS.rose} size={18} strokeWidth={2} />
+          <ArrowDownLeft color={COLORS.volt} size={18} strokeWidth={2.2} />
         ) : isTransfer ? (
-          <ArrowLeftRight color={COLORS.ink} size={18} strokeWidth={2} />
+          <ArrowLeftRight color={isDark ? COLORS.white : COLORS.ink} size={18} strokeWidth={2} />
         ) : (
-          <ArrowUpRight color={COLORS.flame} size={18} strokeWidth={2} />
+          <ArrowUpRight color={isDark ? COLORS.white : COLORS.ink} size={18} strokeWidth={2} />
         )}
       </View>
 
@@ -88,7 +87,7 @@ export function TransactionRow({
       </View>
 
       <View className="flex-row items-center gap-1.5">
-        <Text tone={isPositive ? 'accent' : 'default'} variant="amount">
+        <Text tone={isPositive ? 'positive' : 'default'} variant="amount">
           {signedAmount}
         </Text>
         {onPress ? (

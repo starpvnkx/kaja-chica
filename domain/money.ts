@@ -2,9 +2,19 @@ import { DomainError } from './errors';
 
 export type Cents = number & { readonly __brand: 'Cents' };
 
-export const DEFAULT_CURRENCY = 'NIO';
+export type CurrencyCode = 'NIO' | 'USD';
+
+export const DEFAULT_CURRENCY: CurrencyCode = 'NIO';
 export const DEFAULT_LOCALE = 'es-NI';
 export const ZERO_CENTS = 0 as Cents;
+
+export function getLocaleForCurrency(currency: string): string {
+  return currency === 'USD' ? 'en-US' : DEFAULT_LOCALE;
+}
+
+export function getCurrencySymbol(currency: CurrencyCode): string {
+  return currency === 'USD' ? '$' : 'C$';
+}
 
 const AMOUNT_PATTERN = /^(?:\d+(?:[.,]\d{1,2})?|[.,]\d{1,2})$/;
 const MAX_SAFE_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
@@ -56,7 +66,7 @@ export function percentOf(total: Cents, percent: number): Cents {
 export function formatMoney(
   value: Cents,
   currency: string = DEFAULT_CURRENCY,
-  locale: string = DEFAULT_LOCALE,
+  locale: string = getLocaleForCurrency(currency),
 ): string {
   const amount = value === 0 ? 0 : value / 100;
   return new Intl.NumberFormat(locale, {

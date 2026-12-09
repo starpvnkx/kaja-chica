@@ -4,9 +4,10 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { PocketIconGlyph } from '@/components/pockets/PocketIcon';
 import { Button, SpringPressable, Text } from '@/components/ui';
-import { type Cents, ZERO_CENTS, toCents } from '@/domain/money';
+import { type Cents, ZERO_CENTS, getCurrencySymbol, toCents } from '@/domain/money';
 import type { Pocket } from '@/domain/types';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import { es } from '@/i18n/es';
 import { formatShortDay, isSameLocalDay, nowIso, shiftDaysIso } from '@/lib/date';
 import { triggerHaptic } from '@/lib/haptics';
@@ -47,6 +48,8 @@ export function TransferForm({
   onSubmit,
 }: TransferFormProps) {
   const { isDark } = useAppTheme();
+  const currencySymbol = getCurrencySymbol(useCurrencyCode());
+  const amountFieldLabel = es.transfer.amountLabel(currencySymbol);
   const [fromPocketId, setFromPocketId] = useState<string>(pockets[0]?.id ?? '');
   const [toPocketId, setToPocketId] = useState<string>(pockets[1]?.id ?? pockets[0]?.id ?? '');
   const [amountInput, setAmountInput] = useState('');
@@ -130,10 +133,10 @@ export function TransferForm({
     <View className="gap-5">
       <View className="gap-2">
         <Text tone="muted" variant="label">
-          {es.transfer.amountLabel}
+          {amountFieldLabel}
         </Text>
         <TextInput
-          accessibilityLabel={es.transfer.amountLabel}
+          accessibilityLabel={amountFieldLabel}
           className="rounded-[20px] border border-ink/10 bg-white/90 px-4 py-4 text-2xl font-bold text-ink dark:border-white/15 dark:bg-surface/70 dark:text-white"
           keyboardType="decimal-pad"
           onChangeText={setAmountInput}

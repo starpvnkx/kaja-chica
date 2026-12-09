@@ -4,9 +4,17 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { PocketIconGlyph } from '@/components/pockets/PocketIcon';
 import { Button, HeroAmount, NumPad, SpringPressable, Text } from '@/components/ui';
-import { type Cents, ZERO_CENTS, toCents } from '@/domain/money';
+import {
+  type Cents,
+  type CurrencyCode,
+  ZERO_CENTS,
+  getCurrencySymbol,
+  getLocaleForCurrency,
+  toCents,
+} from '@/domain/money';
 import type { Pocket } from '@/domain/types';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import { es } from '@/i18n/es';
 import { formatShortDay, isSameLocalDay, nowIso, shiftDaysIso } from '@/lib/date';
 import { triggerHaptic } from '@/lib/haptics';
@@ -33,16 +41,17 @@ export interface ExpenseEditorProps {
   readonly onDelete?: () => void;
 }
 
-function formatDisplayAmount(raw: string): string {
+function formatDisplayAmount(raw: string, currency: CurrencyCode): string {
+  const symbol = getCurrencySymbol(currency);
   if (raw === '') {
-    return 'C$0.00';
+    return `${symbol}0.00`;
   }
   const [wholeRaw = '0', decimalRaw] = raw.split('.');
-  const wholeFormatted = Number(wholeRaw || '0').toLocaleString('es-NI');
+  const wholeFormatted = Number(wholeRaw || '0').toLocaleString(getLocaleForCurrency(currency));
   if (raw.includes('.')) {
-    return `C$${wholeFormatted}.${decimalRaw ?? ''}`;
+    return `${symbol}${wholeFormatted}.${decimalRaw ?? ''}`;
   }
-  return `C$${wholeFormatted}`;
+  return `${symbol}${wholeFormatted}`;
 }
 
 export function ExpenseEditor({
@@ -58,6 +67,7 @@ export function ExpenseEditor({
   onDelete,
 }: ExpenseEditorProps) {
   const { isDark } = useAppTheme();
+  const currencyCode = useCurrencyCode();
   const [amountInput, setAmountInput] = useState(initialAmount);
   const [selectedPocketId, setSelectedPocketId] = useState<string>(
     initialPocketId ?? pockets[0]?.id ?? '',
@@ -122,7 +132,7 @@ export function ExpenseEditor({
         <View className="items-center py-2">
           <HeroAmount
             centered
-            formattedText={formatDisplayAmount(amountInput)}
+            formattedText={formatDisplayAmount(amountInput, currencyCode)}
             testID="expense-amount-display"
             tone={amountInput === '' ? 'muted' : 'default'}
           />

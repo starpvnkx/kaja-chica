@@ -14,8 +14,9 @@ import {
   SpringPressable,
   Text,
 } from '@/components/ui';
-import { cents, formatMoney } from '@/domain/money';
+import { cents } from '@/domain/money';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useFormatMoney } from '@/hooks/useCurrency';
 import { useArchivePocket, useDeletePocket } from '@/hooks/usePocketActions';
 import { usePocketSummary } from '@/hooks/usePockets';
 import { usePocketTransactions } from '@/hooks/useTransactions';
@@ -26,6 +27,7 @@ import { COLORS } from '@/lib/theme';
 export default function PocketDetailScreen() {
   const router = useRouter();
   const { isDark } = useAppTheme();
+  const formatMoney = useFormatMoney();
   const params = useLocalSearchParams<{ id?: string }>();
   const pocketId = typeof params.id === 'string' ? params.id : undefined;
 

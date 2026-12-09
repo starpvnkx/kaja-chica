@@ -1,8 +1,9 @@
 import { View } from 'react-native';
 
 import { Card, ProgressBar, Text } from '@/components/ui';
-import { ZERO_CENTS, cents, formatMoney } from '@/domain/money';
+import { ZERO_CENTS, cents } from '@/domain/money';
 import type { PeriodType } from '@/domain/types';
+import { useFormatMoney } from '@/hooks/useCurrency';
 import type { PocketSummary } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
 
@@ -27,6 +28,7 @@ function getPeriodLabel(period: PeriodType): string {
 }
 
 export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
+  const formatMoney = useFormatMoney();
   const {
     pocket,
     spentCents,

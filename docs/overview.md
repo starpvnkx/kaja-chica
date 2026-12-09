@@ -64,31 +64,29 @@ El detalle de todas las decisiones técnicas, los patrones de diseño, el modelo
 
 ### Paleta de colores
 
-Tres colores dominantes (**Deep Ink**, **Blueberry** y **Sunglow**), más **White** para el modo claro, **Beer** para advertencias y **Scarlet** / **Mint** al mínimo para alertas críticas y ahorro:
+Identidad **Golden + Black + Crisp White** (sin azul): **Deep Ink** (`#07080B`), **Sunglow** (`#FFD231`) como color primario de marca y **White** (`#F8F9FB`), acompañados por **Beer** (`#FF881A`) para advertencias y **Scarlet** / **Mint** al mínimo para alertas críticas y ahorro:
 
 | Token | Nombre | Hex | Uso |
 |---|---|---|---|
-| `ink` | Deep Ink | `#07080B` | Negro profundo de alto contraste: fondo principal en modo oscuro y texto en modo claro. |
-| `surface` | Dark Surface | `#12141A` | Superficies elevadas y tarjetas neutras en modo oscuro (sin tinte azulado). |
-| `white` | White | `#F7F8FC` | Texto sobre fondos oscuros y lienzo base del modo claro. |
-| `blueberry` | Blueberry | `#4886FF` | Acento dominante #1: acción principal, enlaces, degradado Hero y selección en modo claro. |
-| `sunglow` | Sunglow | `#FFD231` | Acento dominante #2: progreso saludable en modo oscuro, detalles del logo y selección activa dark. |
-| `beer` | Beer | `#FF881A` | Advertencia cálida (50%–90% del presupuesto) y acento secundario. |
-| `scarlet` | Scarlet | `#FF2E4C` | Uso mínimo: alerta crítica (>90% del presupuesto o excedido) y acciones destructivas. |
-| `mint` | Mint | `#22D38A` | Uso mínimo: porción de `carryOver`, ahorro reservado y signo positivo en ingresos. |
+| `ink` | Deep Ink | `#07080B` | Negro profundo OLED: fondo principal dark, Hero Obsidian metalizado, CTA primario light y texto light. |
+| `surface` | Dark Surface | `#121318` | Superficies elevadas y tarjetas neutras en modo oscuro. |
+| `white` | Crisp White | `#F8F9FB` | Lienzo limpio en modo claro, tabs activos dark, texto y acentos editoriales. |
+| `sunglow` | Sunglow Gold | `#FFD231` | **Color primario**: CTA principal dark, botón `+` flotante, acentos del Hero Obsidian, progreso `< 50%` dark y punto del logo. |
+| `beer` | Beer | `#FF881A` | Advertencia cálida (`50%–90%` del presupuesto) y acento secundario. |
+| `scarlet` | Scarlet | `#FF2E4C` | Uso mínimo: alerta crítica (`> 90%` del presupuesto o excedido) y acciones destructivas. |
+| `mint` | Mint | `#22D38A` | Uso mínimo: porción de `carryOver`, ahorro reservado y signo `+` en ingresos. |
 
 Configuración para `tailwind.config.js`:
 
 ```js
 colors: {
-  ink:       '#07080B',
-  surface:   '#12141A',
-  white:     '#F7F8FC',
-  blueberry: '#4886FF',
-  sunglow:   '#FFD231',
-  beer:      '#FF881A',
-  scarlet:   '#FF2E4C',
-  mint:      '#22D38A',
+  ink:     '#07080B',
+  surface: '#121318',
+  white:   '#F8F9FB',
+  sunglow: '#FFD231',
+  beer:    '#FF881A',
+  scarlet: '#FF2E4C',
+  mint:    '#22D38A',
 }
 ```
 

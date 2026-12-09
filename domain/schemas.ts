@@ -23,7 +23,7 @@ export const POCKET_COLOR_TOKENS = ['lime', 'royal', 'coral', 'white'] as const;
 
 export type PocketColorToken = (typeof POCKET_COLOR_TOKENS)[number];
 
-const periodSchema = z.enum(['weekly', 'monthly']);
+const periodSchema = z.enum(['weekly', 'biweekly', 'monthly']);
 
 const budgetCentsSchema = z
   .number()
@@ -121,7 +121,7 @@ export const distributeIncomeSchema = z.object({
         amountCents: nonNegativeAmountCentsSchema,
       }),
     )
-    .min(1, 'EMPTY_ALLOCATIONS'),
+    .default([]),
   occurredAt: isoDateSchema,
   note: optionalNoteSchema,
 });

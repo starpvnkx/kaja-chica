@@ -1,16 +1,20 @@
 import { type Cents, ZERO_CENTS, add, subtract, sum } from './money';
 import type { Transaction } from './types';
 
+export const NEAR_LIMIT_THRESHOLD = 0.8;
+
 export interface PocketProgress {
   readonly spentCents: Cents;
   readonly budgetCents: Cents;
   readonly remainingCents: Cents;
   readonly progress: number;
+  readonly nearLimit: boolean;
   readonly exceeded: boolean;
 }
 
 export interface PeriodBudgetSummary extends PocketProgress {
   readonly carryOverCents: Cents;
+  readonly extraCents: Cents;
   readonly effectiveBudgetCents: Cents;
 }
 
@@ -19,12 +23,14 @@ export function calculatePocketProgress(spentCents: Cents, budgetCents: Cents): 
   const exceeded = spentCents > budgetCents;
   const progress =
     budgetCents === ZERO_CENTS ? (spentCents > ZERO_CENTS ? 1 : 0) : spentCents / budgetCents;
+  const nearLimit = !exceeded && progress >= NEAR_LIMIT_THRESHOLD;
 
   return {
     spentCents,
     budgetCents,
     remainingCents,
     progress,
+    nearLimit,
     exceeded,
   };
 }
@@ -46,15 +52,17 @@ export function calculatePeriodBudget(
   spentInPeriodCents: Cents,
   previousSpentCents: Cents,
   carryOverEnabled: boolean,
+  extraCents: Cents = ZERO_CENTS,
 ): PeriodBudgetSummary {
   const carryOverCents = calculateCarryOver(budgetCents, previousSpentCents, carryOverEnabled);
-  const effectiveBudgetCents = add(budgetCents, carryOverCents);
+  const effectiveBudgetCents = add(add(budgetCents, carryOverCents), extraCents);
   const progressState = calculatePocketProgress(spentInPeriodCents, effectiveBudgetCents);
 
   return {
     ...progressState,
     budgetCents,
     carryOverCents,
+    extraCents,
     effectiveBudgetCents,
   };
 }

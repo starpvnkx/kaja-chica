@@ -42,6 +42,46 @@ const weeklyStrategy: PeriodStrategy = {
   },
 };
 
+const BIWEEKLY_SPLIT_DAY = 16;
+
+const biweeklyStrategy: PeriodStrategy = {
+  current(now: Date): PeriodRange {
+    const year = now.getUTCFullYear();
+    const month = now.getUTCMonth();
+    const day = now.getUTCDate();
+
+    if (day < BIWEEKLY_SPLIT_DAY) {
+      return {
+        start: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
+        end: new Date(Date.UTC(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
+      };
+    }
+
+    return {
+      start: new Date(Date.UTC(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
+      end: new Date(Date.UTC(year, month + 1, 1, 0, 0, 0, 0)),
+    };
+  },
+
+  previous(period: PeriodRange): PeriodRange {
+    const year = period.start.getUTCFullYear();
+    const month = period.start.getUTCMonth();
+    const startDay = period.start.getUTCDate();
+
+    if (startDay < BIWEEKLY_SPLIT_DAY) {
+      return {
+        start: new Date(Date.UTC(year, month - 1, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
+        end: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
+      };
+    }
+
+    return {
+      start: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
+      end: new Date(Date.UTC(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
+    };
+  },
+};
+
 const monthlyStrategy: PeriodStrategy = {
   current(now: Date): PeriodRange {
     const year = now.getUTCFullYear();
@@ -64,6 +104,7 @@ const monthlyStrategy: PeriodStrategy = {
 
 export const periodStrategies: Record<PeriodType, PeriodStrategy> = {
   weekly: weeklyStrategy,
+  biweekly: biweeklyStrategy,
   monthly: monthlyStrategy,
 };
 

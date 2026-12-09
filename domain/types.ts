@@ -1,6 +1,6 @@
 import type { Cents } from './money';
 
-export type PeriodType = 'weekly' | 'monthly';
+export type PeriodType = 'weekly' | 'biweekly' | 'monthly';
 
 export type TransactionType = 'expense' | 'income' | 'transfer';
 
@@ -23,7 +23,7 @@ export interface Transaction {
   readonly id: string;
   readonly type: TransactionType;
   readonly amountCents: Cents;
-  readonly pocketId: string;
+  readonly pocketId: string | null;
   readonly toPocketId: string | null;
   readonly groupId: string | null;
   readonly occurredAt: string;

@@ -64,29 +64,29 @@ El detalle de todas las decisiones técnicas, los patrones de diseño, el modelo
 
 ### Paleta de colores
 
-Identidad **Golden + Black + Crisp White** (sin azul): **Deep Ink** (`#07080B`), **Sunglow** (`#FFD231`) como color primario de marca y **White** (`#F8F9FB`), acompañados por **Beer** (`#FF881A`) para advertencias y **Scarlet** / **Mint** al mínimo para alertas críticas y ahorro:
+Base editorial en **Negro profundo (`#0D0303`) + Blanco glacial (`#EFF8FF`)** con acentos sobrios y dosificados de **Rose (`#FF0055`)** (marca y acción clave) y **Volt (`#BBEF1F`)** (progreso y transacciones positivas), más **Amber (`#F59E0B`)** y **Flame (`#FF4D1A`)** claramente diferenciados del rosado para alertas de presupuesto:
 
 | Token | Nombre | Hex | Uso |
 |---|---|---|---|
-| `ink` | Deep Ink | `#07080B` | Negro profundo OLED: fondo principal dark, Hero Obsidian metalizado, CTA primario light y texto light. |
-| `surface` | Dark Surface | `#121318` | Superficies elevadas y tarjetas neutras en modo oscuro. |
-| `white` | Crisp White | `#F8F9FB` | Lienzo limpio en modo claro, tabs activos dark, texto y acentos editoriales. |
-| `sunglow` | Sunglow Gold | `#FFD231` | **Color primario**: CTA principal dark, botón `+` flotante, acentos del Hero Obsidian, progreso `< 50%` dark y punto del logo. |
-| `beer` | Beer | `#FF881A` | Advertencia cálida (`50%–90%` del presupuesto) y acento secundario. |
-| `scarlet` | Scarlet | `#FF2E4C` | Uso mínimo: alerta crítica (`> 90%` del presupuesto o excedido) y acciones destructivas. |
-| `mint` | Mint | `#22D38A` | Uso mínimo: porción de `carryOver`, ahorro reservado y signo `+` en ingresos. |
+| `ink` | Deep Obsidian | `#0D0303` | Negro profundo: fondo principal dark, Hero Obsidian, CTA primario light y texto light. |
+| `surface` | Dark Surface | `#171112` | Tarjetas y superficies elevadas en modo oscuro. |
+| `white` | Ice White | `#EFF8FF` | Lienzo limpio en modo claro, CTA primario dark, tabs activos dark y texto dark. |
+| `rose` | Neon Rose | `#FF0055` | Acento principal dosificado: punto del logo, botón `+` flotante y destello sutil del Hero. |
+| `volt` | Acid Volt | `#BBEF1F` | Acento esporádico para **transacciones y progreso**: barras saludables `< 50%`, ingresos y `carryOver`. |
+| `amber` | Amber | `#F59E0B` | Advertencia de presupuesto (`50%–90%`). |
+| `flame` | Flame Red-Orange | `#FF4D1A` | Alerta crítica (`> 90%` o excedido) y acciones destructivas — distinguible del rosado `#FF0055`. |
 
 Configuración para `tailwind.config.js`:
 
 ```js
 colors: {
-  ink:     '#07080B',
-  surface: '#121318',
-  white:   '#F8F9FB',
-  sunglow: '#FFD231',
-  beer:    '#FF881A',
-  scarlet: '#FF2E4C',
-  mint:    '#22D38A',
+  ink:     '#0D0303',
+  surface: '#171112',
+  white:   '#EFF8FF',
+  rose:    '#FF0055',
+  volt:    '#BBEF1F',
+  amber:   '#F59E0B',
+  flame:   '#FF4D1A',
 }
 ```
 

@@ -19,21 +19,23 @@ export const POCKET_ICON_IDS = [
 
 export type PocketIconId = (typeof POCKET_ICON_IDS)[number];
 
-export const POCKET_COLOR_TOKENS = ['sunglow', 'white', 'beer', 'ink'] as const;
+export const POCKET_COLOR_TOKENS = ['rose', 'volt', 'white', 'ink'] as const;
 
 export type PocketColorToken = (typeof POCKET_COLOR_TOKENS)[number];
 
 const pocketColorInputSchema = z
-  .enum(['sunglow', 'white', 'beer', 'ink', 'blueberry', 'lime', 'royal', 'coral'])
+  .enum(['rose', 'volt', 'white', 'ink', 'sunglow', 'beer', 'blueberry', 'lime', 'royal', 'coral'])
   .transform((value): PocketColorToken => {
     switch (value) {
+      case 'sunglow':
+      case 'lime':
+        return 'volt';
+      case 'beer':
+      case 'coral':
+        return 'rose';
       case 'blueberry':
       case 'royal':
         return 'ink';
-      case 'coral':
-        return 'beer';
-      case 'lime':
-        return 'sunglow';
       default:
         return value;
     }

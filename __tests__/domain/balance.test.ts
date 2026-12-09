@@ -20,6 +20,7 @@ describe('domain/balance', () => {
         remainingCents: 375000,
         progress: 0.25,
         nearLimit: false,
+        critical: false,
         exceeded: false,
       });
     });
@@ -73,13 +74,28 @@ describe('domain/balance', () => {
       expect(withoutCarry.effectiveBudgetCents).toBe(50000);
     });
 
-    it('keeps nearLimit false below 80% and false once exceeded', () => {
-      const below = calculatePeriodBudget(toCents('500'), toCents('350'), ZERO_CENTS, false);
+    it('uses amber (nearLimit) between 50% and 90% and coral (critical) above 90%', () => {
+      const below = calculatePeriodBudget(toCents('500'), toCents('240'), ZERO_CENTS, false);
       expect(below.nearLimit).toBe(false);
+      expect(below.critical).toBe(false);
       expect(below.exceeded).toBe(false);
+
+      const atFifty = calculatePeriodBudget(toCents('500'), toCents('250'), ZERO_CENTS, false);
+      expect(atFifty.nearLimit).toBe(true);
+      expect(atFifty.critical).toBe(false);
+
+      const atNinety = calculatePeriodBudget(toCents('500'), toCents('450'), ZERO_CENTS, false);
+      expect(atNinety.nearLimit).toBe(true);
+      expect(atNinety.critical).toBe(false);
+
+      const aboveNinety = calculatePeriodBudget(toCents('500'), toCents('460'), ZERO_CENTS, false);
+      expect(aboveNinety.nearLimit).toBe(false);
+      expect(aboveNinety.critical).toBe(true);
+      expect(aboveNinety.exceeded).toBe(false);
 
       const exceeded = calculatePeriodBudget(toCents('500'), toCents('550'), ZERO_CENTS, false);
       expect(exceeded.nearLimit).toBe(false);
+      expect(exceeded.critical).toBe(true);
       expect(exceeded.exceeded).toBe(true);
     });
 

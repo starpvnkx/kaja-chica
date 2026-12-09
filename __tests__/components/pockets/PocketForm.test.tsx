@@ -42,6 +42,23 @@ describe('components/pockets/PocketForm', () => {
       period: 'weekly',
       color: 'royal',
       icon: 'bus',
+      carryOver: false,
+    });
+  });
+
+  it('toggles carryOver and submits updated value', async () => {
+    const onSubmit = jest.fn();
+    const { getByTestId } = await render(<PocketForm mode="create" onSubmit={onSubmit} />);
+
+    await fireEvent.changeText(getByTestId('pocket-name-input'), 'Comida');
+    await fireEvent.changeText(getByTestId('pocket-budget-input'), '2000');
+    await fireEvent(getByTestId('pocket-carry-over-switch'), 'valueChange', true);
+    await fireEvent.press(getByTestId('pocket-submit-button'));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+      name: 'Comida',
+      carryOver: true,
     });
   });
 

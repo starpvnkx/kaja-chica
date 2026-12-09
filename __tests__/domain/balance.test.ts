@@ -99,6 +99,26 @@ describe('domain/balance', () => {
       expect(exceeded.exceeded).toBe(true);
     });
 
+    it('applies net transferDeltaCents to effectiveBudgetCents', () => {
+      const incoming = calculatePeriodBudget(
+        toCents('500'),
+        ZERO_CENTS,
+        ZERO_CENTS,
+        false,
+        toCents('30'),
+      );
+      expect(incoming.effectiveBudgetCents).toBe(53000);
+
+      const outgoing = calculatePeriodBudget(
+        toCents('500'),
+        ZERO_CENTS,
+        ZERO_CENTS,
+        false,
+        cents(-3000),
+      );
+      expect(outgoing.effectiveBudgetCents).toBe(47000);
+    });
+
     it('returns 0 carry-over when disabled or when previous period was overspent', () => {
       expect(calculateCarryOver(toCents('500'), toCents('400'), false)).toBe(0);
       expect(calculateCarryOver(toCents('500'), toCents('650'), true)).toBe(0);

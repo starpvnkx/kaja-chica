@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 
 import { DistributionRuleForm } from '@/components/rules';
-import { IncomeDistributor } from '@/components/transactions';
+import { IncomeDistributor, TransferForm } from '@/components/transactions';
 import { toCents } from '@/domain/money';
 import type { DistributionRuleWithItems, Pocket } from '@/domain/types';
 
@@ -108,6 +108,25 @@ describe('M2 IncomeDistributor & DistributionRuleForm', () => {
         { pocketId: 'p-save', percent: 30 },
         { pocketId: 'p-fun', percent: 20 },
       ],
+    });
+  });
+
+  it('blocks TransferForm when origin equals destination and submits when distinct', async () => {
+    const onSubmit = jest.fn();
+    const { getByTestId } = await render(<TransferForm onSubmit={onSubmit} pockets={POCKETS} />);
+
+    await fireEvent.changeText(getByTestId('transfer-amount-input'), '30');
+    await fireEvent.press(getByTestId('transfer-to-p-food'));
+    await fireEvent.press(getByTestId('transfer-submit-button'));
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await fireEvent.press(getByTestId('transfer-to-p-save'));
+    await fireEvent.press(getByTestId('transfer-submit-button'));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+      amountCents: 3000,
+      fromPocketId: 'p-food',
+      toPocketId: 'p-save',
     });
   });
 });

@@ -7,6 +7,8 @@ import { createDistributionRule } from '@/services/createDistributionRule';
 import { createPocket } from '@/services/createPocket';
 import { deleteDistributionRule } from '@/services/deleteDistributionRule';
 import { distributeIncome } from '@/services/distributeIncome';
+import { transferBetweenPockets } from '@/services/transferBetweenPockets';
+import { undoTransactionGroup } from '@/services/undoTransactionGroup';
 import { updateDistributionRule } from '@/services/updateDistributionRule';
 
 describe('services/income and distribution rules', () => {
@@ -187,6 +189,92 @@ describe('services/income and distribution rules', () => {
           nextId,
         ),
       ).toThrow(new DomainError('POCKET_NOT_FOUND'));
+    });
+  });
+
+  describe('transferBetweenPockets & undoTransactionGroup', () => {
+    it('transfers budget between distinct pockets and keeps total unchanged', () => {
+      const tx = transferBetweenPockets(
+        ctx.db,
+        {
+          amountCents: toCents('30'),
+          fromPocketId: 'p-fun',
+          toPocketId: 'p-food',
+          occurredAt: '2026-12-09T12:00:00.000Z',
+          note: 'Ajuste comida',
+        },
+        nextId,
+      );
+
+      expect(tx.type).toBe('transfer');
+      expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-fun')).toBe(-3000);
+      expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-food')).toBe(3000);
+
+      const rangeRows = transactionRepository
+        .findTransfersInRangeQuery(ctx.db, '2026-12-01T00:00:00.000Z', '2027-01-01T00:00:00.000Z')
+        .all();
+      expect(rangeRows).toHaveLength(1);
+      expect(rangeRows[0]).toEqual({
+        fromPocketId: 'p-fun',
+        toPocketId: 'p-food',
+        amountCents: 3000,
+      });
+    });
+
+    it('rejects same-pocket transfer and missing pockets', () => {
+      expect(() =>
+        transferBetweenPockets(
+          ctx.db,
+          {
+            amountCents: toCents('30'),
+            fromPocketId: 'p-fun',
+            toPocketId: 'p-fun',
+            occurredAt: '2026-12-09T12:00:00.000Z',
+          },
+          nextId,
+        ),
+      ).toThrow(new DomainError('SAME_POCKET_TRANSFER'));
+
+      expect(() =>
+        transferBetweenPockets(
+          ctx.db,
+          {
+            amountCents: toCents('30'),
+            fromPocketId: 'p-fun',
+            toPocketId: 'missing',
+            occurredAt: '2026-12-09T12:00:00.000Z',
+          },
+          nextId,
+        ),
+      ).toThrow(new DomainError('POCKET_NOT_FOUND'));
+    });
+
+    it('undoes all rows sharing a groupId atomically', () => {
+      const { groupId } = distributeIncome(
+        ctx.db,
+        {
+          totalCents: toCents('1000'),
+          allocations: [
+            { pocketId: 'p-food', amountCents: toCents('600') },
+            { pocketId: 'p-save', amountCents: toCents('400') },
+          ],
+          occurredAt: '2026-12-09T12:00:00.000Z',
+        },
+        nextId,
+      );
+
+      const deleted = undoTransactionGroup(ctx.db, groupId);
+      expect(deleted).toHaveLength(2);
+      expect(transactionRepository.findByGroupId(ctx.db, groupId)).toHaveLength(0);
+      expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-food')).toBe(0);
+      expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-save')).toBe(0);
+
+      expect(() => undoTransactionGroup(ctx.db, groupId)).toThrow(
+        new DomainError('TRANSACTION_NOT_FOUND'),
+      );
+      expect(() => undoTransactionGroup(ctx.db, '')).toThrow(
+        new DomainError('TRANSACTION_NOT_FOUND'),
+      );
     });
   });
 });

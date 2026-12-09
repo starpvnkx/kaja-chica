@@ -72,7 +72,7 @@ describe('components/pockets/PocketForm', () => {
           name: 'Comida',
           budgetInput: '4000.00',
           icon: 'utensils',
-          color: 'sunglow',
+          color: 'rose',
           period: 'monthly',
         }}
         mode="edit"

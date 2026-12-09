@@ -10,7 +10,7 @@ const SAMPLE_POCKETS: readonly Pocket[] = [
     id: 'p-food',
     name: 'Comida',
     icon: 'utensils',
-    color: 'sunglow',
+    color: 'volt',
     budgetCents: toCents('4000'),
     period: 'monthly',
     carryOver: false,

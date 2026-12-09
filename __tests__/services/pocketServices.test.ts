@@ -101,12 +101,12 @@ describe('services/pockets', () => {
       id: created.id,
       name: 'Entretenimiento',
       budgetCents: toCents('2000'),
-      color: 'beer',
+      color: 'rose',
     });
 
     expect(updated.name).toBe('Entretenimiento');
     expect(updated.budgetCents).toBe(200000);
-    expect(updated.color).toBe('beer');
+    expect(updated.color).toBe('rose');
 
     expect(() => updatePocket(ctx.db, { id: 'missing', name: 'Otro' })).toThrow(
       new DomainError('POCKET_NOT_FOUND'),

@@ -14,6 +14,7 @@ const domainErrors: Record<DomainErrorCode, string> = {
   INVALID_RULE_NAME: 'Escribe un nombre para la regla (máx. 40 caracteres).',
   INVALID_RULE_PERCENTS: 'Los porcentajes de la regla deben sumar exactamente 100%.',
   RULE_NOT_FOUND: 'No encontramos esa regla de reparto.',
+  SAME_POCKET_TRANSFER: 'El bolsillo de origen y destino deben ser distintos.',
 };
 
 const pocketIcons: Record<PocketIconId, string> = {
@@ -118,6 +119,10 @@ export const es = {
     budgetLabel: 'Presupuesto (C$)',
     budgetPlaceholder: '0.00',
     periodLabel: 'Periodo',
+    carryOverLabel: 'Pasar sobrante al siguiente periodo',
+    carryOverHint: 'Si no gastas todo el presupuesto, el resto se suma al próximo periodo.',
+    transferAction: 'Transferir',
+    transferA11y: 'Transferir entre bolsillos',
     iconLabel: 'Ícono',
     colorLabel: 'Color',
     createSubmit: 'Crear bolsillo',
@@ -172,6 +177,15 @@ export const es = {
       'Este ingreso se suma a tu Central de dinero en Inicio sin alterar el tope de tus bolsillos.',
     notePlaceholder: 'Nota opcional (ej. Quincena, Freelance...)',
     submitAction: 'Guardar ingreso',
+  },
+  transfer: {
+    title: 'Transferir entre bolsillos',
+    fromLabel: 'Desde bolsillo',
+    toLabel: 'Hacia bolsillo',
+    amountLabel: 'Monto a transferir (C$)',
+    notePlaceholder: 'Nota opcional (ej. Ajuste semanal...)',
+    submitAction: 'Confirmar transferencia',
+    needTwoPockets: 'Necesitas al menos 2 bolsillos activos para transferir entre ellos.',
   },
   rules: {
     screenTitle: 'Reglas de reparto',

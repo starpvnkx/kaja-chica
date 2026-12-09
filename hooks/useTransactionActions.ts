@@ -4,11 +4,14 @@ import { db } from '@/db/client';
 import type {
   CreateExpenseInput,
   DistributeIncomeInput,
+  TransferBetweenPocketsInput,
   UpdateTransactionInput,
 } from '@/domain/schemas';
 import { createExpense } from '@/services/createExpense';
 import { deleteTransaction } from '@/services/deleteTransaction';
 import { distributeIncome } from '@/services/distributeIncome';
+import { transferBetweenPockets } from '@/services/transferBetweenPockets';
+import { undoTransactionGroup } from '@/services/undoTransactionGroup';
 import { updateTransaction } from '@/services/updateTransaction';
 
 import { useAction } from './useAction';
@@ -20,6 +23,19 @@ export function useCreateExpense() {
 
 export function useDistributeIncome() {
   const action = useCallback((input: DistributeIncomeInput) => distributeIncome(db, input), []);
+  return useAction(action);
+}
+
+export function useTransferBetweenPockets() {
+  const action = useCallback(
+    (input: TransferBetweenPocketsInput) => transferBetweenPockets(db, input),
+    [],
+  );
+  return useAction(action);
+}
+
+export function useUndoTransactionGroup() {
+  const action = useCallback((groupId: string) => undoTransactionGroup(db, groupId), []);
   return useAction(action);
 }
 

@@ -74,6 +74,28 @@ function toSpentMap(
   return map;
 }
 
+function toTransferDeltaMap(
+  rows: readonly {
+    readonly fromPocketId: string | null;
+    readonly toPocketId: string | null;
+    readonly amountCents: number;
+  }[],
+): Map<string, Cents> {
+  const map = new Map<string, Cents>();
+  for (const row of rows) {
+    const amount = Number(row.amountCents);
+    if (row.fromPocketId) {
+      const prev = map.get(row.fromPocketId) ?? ZERO_CENTS;
+      map.set(row.fromPocketId, cents(prev - amount));
+    }
+    if (row.toPocketId) {
+      const prev = map.get(row.toPocketId) ?? ZERO_CENTS;
+      map.set(row.toPocketId, cents(prev + amount));
+    }
+  }
+  return map;
+}
+
 function selectByPeriod<T>(
   period: PeriodType,
   maps: { readonly weekly: T; readonly biweekly: T; readonly monthly: T },
@@ -161,6 +183,31 @@ export function usePocketSummaries(): PocketsOverview {
     [windows.weeklyPrevious.startIso, windows.weeklyPrevious.endIso],
   );
 
+  const { data: monthlyTransferRows = [] } = useLiveQuery(
+    transactionRepository.findTransfersInRangeQuery(
+      db,
+      windows.monthlyCurrent.startIso,
+      windows.monthlyCurrent.endIso,
+    ),
+    [windows.monthlyCurrent.startIso, windows.monthlyCurrent.endIso],
+  );
+  const { data: biweeklyTransferRows = [] } = useLiveQuery(
+    transactionRepository.findTransfersInRangeQuery(
+      db,
+      windows.biweeklyCurrent.startIso,
+      windows.biweeklyCurrent.endIso,
+    ),
+    [windows.biweeklyCurrent.startIso, windows.biweeklyCurrent.endIso],
+  );
+  const { data: weeklyTransferRows = [] } = useLiveQuery(
+    transactionRepository.findTransfersInRangeQuery(
+      db,
+      windows.weeklyCurrent.startIso,
+      windows.weeklyCurrent.endIso,
+    ),
+    [windows.weeklyCurrent.startIso, windows.weeklyCurrent.endIso],
+  );
+
   return useMemo(() => {
     const balanceByPocket = new Map<string, Cents>();
     for (const row of balanceRows) {
@@ -177,18 +224,26 @@ export function usePocketSummaries(): PocketsOverview {
       biweekly: toSpentMap(biweeklyPrevSpentRows),
       weekly: toSpentMap(weeklyPrevSpentRows),
     };
+    const transferDeltaMaps = {
+      monthly: toTransferDeltaMap(monthlyTransferRows),
+      biweekly: toTransferDeltaMap(biweeklyTransferRows),
+      weekly: toTransferDeltaMap(weeklyTransferRows),
+    };
 
     const summaries: PocketSummary[] = pockets.map((pocket) => {
       const balanceCents = balanceByPocket.get(pocket.id) ?? ZERO_CENTS;
       const spentCents = selectByPeriod(pocket.period, spentMaps).get(pocket.id) ?? ZERO_CENTS;
       const previousSpentCents =
         selectByPeriod(pocket.period, prevSpentMaps).get(pocket.id) ?? ZERO_CENTS;
+      const transferDeltaCents =
+        selectByPeriod(pocket.period, transferDeltaMaps).get(pocket.id) ?? ZERO_CENTS;
 
       const periodState = calculatePeriodBudget(
         pocket.budgetCents,
         spentCents,
         previousSpentCents,
         pocket.carryOver,
+        transferDeltaCents,
       );
 
       return {
@@ -237,6 +292,9 @@ export function usePocketSummaries(): PocketsOverview {
     biweeklyPrevSpentRows,
     weeklySpentRows,
     weeklyPrevSpentRows,
+    monthlyTransferRows,
+    biweeklyTransferRows,
+    weeklyTransferRows,
   ]);
 }
 
@@ -274,6 +332,10 @@ export function usePocketSummary(id: string | undefined): PocketSummary | undefi
     ),
     [previousRange.startIso, previousRange.endIso, id],
   );
+  const { data: transferRows = [] } = useLiveQuery(
+    transactionRepository.findTransfersInRangeQuery(db, currentRange.startIso, currentRange.endIso),
+    [currentRange.startIso, currentRange.endIso, id],
+  );
 
   return useMemo(() => {
     if (!pocket) {
@@ -283,6 +345,7 @@ export function usePocketSummary(id: string | undefined): PocketSummary | undefi
     const balanceRow = balanceRows.find((row) => row.pocketId === pocket.id);
     const spentRow = spentRows.find((row) => row.pocketId === pocket.id);
     const prevSpentRow = prevSpentRows.find((row) => row.pocketId === pocket.id);
+    const transferDeltaCents = toTransferDeltaMap(transferRows).get(pocket.id) ?? ZERO_CENTS;
 
     const balanceCents = balanceRow ? cents(Number(balanceRow.balanceCents)) : ZERO_CENTS;
     const spentCents = spentRow ? cents(Number(spentRow.spentCents)) : ZERO_CENTS;
@@ -293,6 +356,7 @@ export function usePocketSummary(id: string | undefined): PocketSummary | undefi
       spentCents,
       previousSpentCents,
       pocket.carryOver,
+      transferDeltaCents,
     );
 
     return {
@@ -308,5 +372,5 @@ export function usePocketSummary(id: string | undefined): PocketSummary | undefi
       critical: periodState.critical,
       exceeded: periodState.exceeded,
     };
-  }, [pocket, balanceRows, spentRows, prevSpentRows]);
+  }, [pocket, balanceRows, spentRows, prevSpentRows, transferRows]);
 }

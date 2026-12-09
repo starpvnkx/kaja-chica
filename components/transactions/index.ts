@@ -10,3 +10,8 @@ export {
 } from './IncomeDistributor';
 export { TransactionList, type TransactionListProps } from './TransactionList';
 export { TransactionRow, type TransactionRowProps } from './TransactionRow';
+export {
+  TransferForm,
+  type TransferFormProps,
+  type TransferFormSubmitValues,
+} from './TransferForm';

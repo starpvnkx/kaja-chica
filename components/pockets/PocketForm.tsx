@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { TextInput, View } from 'react-native';
+import { Switch, TextInput, View } from 'react-native';
 
-import { Button, SpringPressable, Text } from '@/components/ui';
+import { Button, Card, SpringPressable, Text } from '@/components/ui';
 import type { DomainErrorCode } from '@/domain/errors';
 import {
   POCKET_COLOR_TOKENS,
@@ -69,6 +69,7 @@ export function PocketForm({
       icon: defaultValues?.icon ?? 'utensils',
       color: defaultValues?.color ?? 'lime',
       period: defaultValues?.period ?? 'monthly',
+      carryOver: defaultValues?.carryOver ?? false,
     },
   });
 
@@ -181,6 +182,32 @@ export function PocketForm({
           }}
         />
       </View>
+
+      <Controller
+        control={control}
+        name="carryOver"
+        render={({ field: { onChange, value } }) => (
+          <Card className="flex-row items-center justify-between gap-3" variant="glass">
+            <View className="flex-1">
+              <Text variant="subtitle">{es.pockets.carryOverLabel}</Text>
+              <Text className="mt-0.5" tone="muted" variant="caption">
+                {es.pockets.carryOverHint}
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel={es.pockets.carryOverLabel}
+              onValueChange={onChange}
+              testID="pocket-carry-over-switch"
+              thumbColor={value ? COLORS.white : isDark ? COLORS.white : COLORS.ink}
+              trackColor={{
+                false: isDark ? `${COLORS.white}26` : `${COLORS.ink}22`,
+                true: isDark ? COLORS.emerald : COLORS.royal,
+              }}
+              value={value}
+            />
+          </Card>
+        )}
+      />
 
       <View className="gap-2">
         <Text tone="muted" variant="label">

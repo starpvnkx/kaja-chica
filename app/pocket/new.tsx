@@ -51,6 +51,7 @@ export default function NewOrEditPocketModal() {
         icon: values.icon,
         color: values.color,
         period: values.period,
+        carryOver: values.carryOver,
       });
       if (updated) {
         triggerHaptic('success');
@@ -65,6 +66,7 @@ export default function NewOrEditPocketModal() {
       icon: values.icon,
       color: values.color,
       period: values.period,
+      carryOver: values.carryOver,
     });
     if (created) {
       triggerHaptic('success');
@@ -139,6 +141,7 @@ export default function NewOrEditPocketModal() {
                       icon: existingPocket.icon as PocketIconId,
                       color: existingPocket.color as PocketColorToken,
                       period: existingPocket.period,
+                      carryOver: existingPocket.carryOver,
                     }
                   : undefined
               }

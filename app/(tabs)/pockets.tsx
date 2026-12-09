@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { AlertTriangle, PiggyBank, Plus } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeftRight, PiggyBank, Plus } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -64,20 +64,38 @@ export default function PocketsScreen() {
             <Text accessibilityRole="header" variant="title">
               {es.pockets.screenTitle}
             </Text>
-            <SpringPressable
-              accessibilityLabel={es.pockets.addPocketA11y}
-              accessibilityRole="button"
-              className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3.5 py-2 dark:border-white/15 dark:bg-navy/75"
-              haptic="light"
-              onPress={handleOpenNewPocket}
-              scaleTo={0.94}
-              testID="pockets-add-button"
-            >
-              <Plus color={COLORS.royal} size={16} strokeWidth={2.3} />
-              <Text tone="accent" variant="caption">
-                {es.pockets.addPocketButton}
-              </Text>
-            </SpringPressable>
+            <View className="flex-row items-center gap-2">
+              {summaries.length >= 2 ? (
+                <SpringPressable
+                  accessibilityLabel={es.pockets.transferA11y}
+                  accessibilityRole="button"
+                  className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3 py-2 dark:border-white/15 dark:bg-navy/75"
+                  haptic="light"
+                  onPress={() => router.push('/transfer/new')}
+                  scaleTo={0.94}
+                  testID="pockets-transfer-button"
+                >
+                  <ArrowLeftRight color={COLORS.royal} size={15} strokeWidth={2.2} />
+                  <Text tone="accent" variant="caption">
+                    {es.pockets.transferAction}
+                  </Text>
+                </SpringPressable>
+              ) : null}
+              <SpringPressable
+                accessibilityLabel={es.pockets.addPocketA11y}
+                accessibilityRole="button"
+                className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3.5 py-2 dark:border-white/15 dark:bg-navy/75"
+                haptic="light"
+                onPress={handleOpenNewPocket}
+                scaleTo={0.94}
+                testID="pockets-add-button"
+              >
+                <Plus color={COLORS.royal} size={16} strokeWidth={2.3} />
+                <Text tone="accent" variant="caption">
+                  {es.pockets.addPocketButton}
+                </Text>
+              </SpringPressable>
+            </View>
           </View>
 
           <Card variant="hero">

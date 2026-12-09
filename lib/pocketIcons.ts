@@ -1,16 +1,38 @@
 import type { PocketColorToken } from '@/domain/schemas';
 import { COLORS } from '@/lib/theme';
 
-export function getPocketColorHex(color: string): string {
-  switch (color as PocketColorToken) {
+export function normalizePocketColor(color: string): PocketColorToken {
+  switch (color) {
+    case 'blueberry':
     case 'royal':
-      return COLORS.royal;
-    case 'coral':
-      return COLORS.coral;
+      return 'blueberry';
+    case 'beer':
+      return 'beer';
     case 'white':
-      return COLORS.white;
+      return 'white';
+    case 'sunglow':
     case 'lime':
     default:
-      return COLORS.lime;
+      return 'sunglow';
+  }
+}
+
+export function getPocketColorHex(color: string): string {
+  switch (color) {
+    case 'blueberry':
+    case 'royal':
+      return COLORS.blueberry;
+    case 'beer':
+    case 'amber':
+      return COLORS.beer;
+    case 'scarlet':
+    case 'coral':
+      return COLORS.scarlet;
+    case 'white':
+      return COLORS.white;
+    case 'sunglow':
+    case 'lime':
+    default:
+      return COLORS.sunglow;
   }
 }

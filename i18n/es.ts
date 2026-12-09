@@ -33,9 +33,9 @@ const pocketIcons: Record<PocketIconId, string> = {
 };
 
 const pocketColors: Record<PocketColorToken, string> = {
-  lime: 'Amarillo',
-  royal: 'Azul',
-  coral: 'Escarlata',
+  sunglow: 'Sunglow',
+  blueberry: 'Blueberry',
+  beer: 'Beer',
   white: 'Blanco',
 };
 
@@ -71,6 +71,9 @@ export const es = {
     heroIncomeLabel: 'Ingresos',
     heroExpenseLabel: 'Gastos',
     heroBudgetUsage: (spent: string, budget: string) => `Presupuesto: ${spent} de ${budget}`,
+    quickExpense: 'Gasto',
+    quickIncome: 'Ingreso',
+    quickTransfer: 'Transferir',
     allocationTitle: 'Distribución del mes',
     reservedLabel: 'Reservado en bolsillos',
     unallocatedLabel: 'Libre sin comprometer',

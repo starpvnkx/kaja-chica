@@ -19,9 +19,24 @@ export const POCKET_ICON_IDS = [
 
 export type PocketIconId = (typeof POCKET_ICON_IDS)[number];
 
-export const POCKET_COLOR_TOKENS = ['lime', 'royal', 'coral', 'white'] as const;
+export const POCKET_COLOR_TOKENS = ['sunglow', 'blueberry', 'beer', 'white'] as const;
 
 export type PocketColorToken = (typeof POCKET_COLOR_TOKENS)[number];
+
+const pocketColorInputSchema = z
+  .enum(['sunglow', 'blueberry', 'beer', 'white', 'lime', 'royal', 'coral'])
+  .transform((value): PocketColorToken => {
+    switch (value) {
+      case 'royal':
+        return 'blueberry';
+      case 'coral':
+        return 'beer';
+      case 'lime':
+        return 'sunglow';
+      default:
+        return value;
+    }
+  });
 
 const periodSchema = z.enum(['weekly', 'biweekly', 'monthly']);
 
@@ -62,7 +77,7 @@ const optionalNoteSchema = z
 export const createPocketSchema = z.object({
   name: z.string().trim().min(1, 'INVALID_POCKET_NAME').max(40, 'INVALID_POCKET_NAME'),
   icon: z.enum(POCKET_ICON_IDS),
-  color: z.enum(POCKET_COLOR_TOKENS),
+  color: pocketColorInputSchema,
   budgetCents: budgetCentsSchema,
   period: periodSchema.default('monthly'),
   carryOver: z.boolean().default(false),
@@ -72,7 +87,7 @@ export const updatePocketSchema = z.object({
   id: z.string().min(1, 'POCKET_NOT_FOUND'),
   name: z.string().trim().min(1, 'INVALID_POCKET_NAME').max(40, 'INVALID_POCKET_NAME').optional(),
   icon: z.enum(POCKET_ICON_IDS).optional(),
-  color: z.enum(POCKET_COLOR_TOKENS).optional(),
+  color: pocketColorInputSchema.optional(),
   budgetCents: budgetCentsSchema.optional(),
   period: periodSchema.optional(),
   carryOver: z.boolean().optional(),

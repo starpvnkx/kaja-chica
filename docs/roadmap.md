@@ -225,9 +225,9 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 
 ### DoD de M2
 
-- [ ] Todos los Acceptance Criteria se cumplen.
-- [ ] Tests de `domain/period.ts`, `domain/balance.ts` y `domain/distribution.ts`, incluyendo cambios de mes, años bisiestos y redondeo de centavos.
-- [ ] Todas las escrituras de varias filas usan transacciones.
+- [x] Todos los Acceptance Criteria se cumplen.
+- [x] Tests de `domain/period.ts`, `domain/balance.ts` y `domain/distribution.ts`, incluyendo cambios de mes, años bisiestos y redondeo de centavos.
+- [x] Todas las escrituras de varias filas usan transacciones.
 - [ ] Probado un cambio de periodo real, o simulado cambiando la fecha del teléfono.
 
 ---

@@ -9,6 +9,8 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M2 — Bolsillos inteligentes (en curso)**
+  - **Transferencias entre bolsillos y deshacer agrupado**: `transferBetweenPockets`, `TransferForm`, modal [app/transfer/new.tsx](app/transfer/new.tsx) accesible desde `Bolsillos`, impacto neto en el presupuesto del periodo del bolsillo, y `undoTransactionGroup` por `group_id`.
+  - **Toggle de sobrante (`carryOver`) por bolsillo**: interruptor en `PocketForm` para activar/desactivar que el presupuesto no gastado del periodo anterior se sume al periodo actual.
   - **Central de dinero (`Inicio`) vs. Presupuestos (`Bolsillos`)**: dock inferior simétrico (`Inicio · Bolsillos · (+) · Estadísticas · Ajustes`), pantalla `Inicio` con balance mensual (`Ingresos − Gastos`), libre sin comprometer vs. reservado y actividad reciente del mes, y pestaña `Bolsillos` dedicada a presupuestos.
   - **Ingresos generales y ahorro reservado del periodo anterior**: `pocket_id` nullable en `transactions` (migración `0003`), registro directo de ingresos en `Inicio` (`IncomeDistributor`), y cálculo de `savedFromPreviousCents` (`calculatePeriodSavings`) en `domain/balance.ts` para mostrar el presupuesto no gastado del periodo anterior en `Bolsillos` y estadísticas sin alterar los topes de los bolsillos.
   - **Período quincenal (`biweekly`)** del 1–15 y 16–fin de mes UTC en `domain/period.ts`, `PocketForm`, `PocketCard` y `usePockets`.

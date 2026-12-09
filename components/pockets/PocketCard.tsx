@@ -31,7 +31,6 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
     pocket,
     spentCents,
     carryOverCents,
-    extraCents,
     effectiveBudgetCents,
     remainingCents,
     progress,
@@ -96,22 +95,13 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
           <Text tabular tone={statusTone} variant="caption">
             {statusText}
           </Text>
-          <View className="flex-row flex-wrap items-center gap-1.5">
-            {carryOverCents > ZERO_CENTS ? (
-              <View className="rounded-full border border-emerald/40 bg-emerald/15 px-2 py-0.5">
-                <Text tabular tone="positive" variant="caption">
-                  {es.pockets.carryOverBadge(formatMoney(carryOverCents))}
-                </Text>
-              </View>
-            ) : null}
-            {extraCents > ZERO_CENTS ? (
-              <View className="rounded-full border border-royal/30 bg-royal/15 px-2 py-0.5 dark:border-lime/30 dark:bg-lime/15">
-                <Text tabular tone="accent" variant="caption">
-                  {es.pockets.extraBadge(formatMoney(extraCents))}
-                </Text>
-              </View>
-            ) : null}
-          </View>
+          {carryOverCents > ZERO_CENTS ? (
+            <View className="rounded-full border border-emerald/40 bg-emerald/15 px-2 py-0.5">
+              <Text tabular tone="positive" variant="caption">
+                {es.pockets.carryOverBadge(formatMoney(carryOverCents))}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </View>
     </Card>

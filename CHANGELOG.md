@@ -9,6 +9,10 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M2 — Bolsillos inteligentes (en curso)**
+  - **Central de dinero (`Inicio`) vs. Presupuestos (`Bolsillos`)**: dock inferior simétrico (`Inicio · Bolsillos · (+) · Estadísticas · Ajustes`), pantalla `Inicio` con balance mensual (`Ingresos − Gastos`), libre sin comprometer vs. reservado y actividad reciente del mes, y pestaña `Bolsillos` dedicada a presupuestos.
+  - **Ingresos generales y refuerzos (_overshort_)**: `pocket_id` nullable en `transactions` (migración `0003`), modo **Ingreso general** por defecto en `IncomeDistributor`, y refuerzo opcional a bolsillos (`effectiveBudgetCents = budgetCents + carryOverCents + extraCents`).
+  - **Período quincenal (`biweekly`)** del 1–15 y 16–fin de mes UTC en `domain/period.ts`, `PocketForm`, `PocketCard` y `usePockets`.
+  - **Pulido visual y alertas**: fondo oscuro charcoal (`#16181D`), `royal` y `lime` más luminosos, degradados `heroLight` / `glassLightSheen` adaptados al modo claro, alerta amarilla (`amber`) al acercarse al 80% del presupuesto, porción verde (`emerald`) para `carryOver` y eliminación de la opción duplicada de reglas en `Ajustes`.
   - Motor de períodos (`domain/period.ts`) con patrón _Strategy_ para presupuestos semanales (lunes a domingo UTC) y mensuales (1º al último día del mes UTC), más `getPreviousPeriod`, `isDateInPeriod` y `periodToIsoRange`.
   - Cálculo de `carryOver` entre períodos, presupuesto efectivo y saldo de bolsillo en `domain/balance.ts`, integrado reactivamente en `usePockets` y `PocketCard`.
   - Motor de distribución de ingresos (`domain/distribution.ts`) con estrategias de porcentaje (ajuste de centavos al primer bolsillo con porcentaje positivo), reparto equitativo y manual, respaldado por esquemas Zod en `domain/schemas.ts`.

@@ -50,7 +50,7 @@ export function TransactionRow({
   const iconBgClass = isPositive
     ? 'border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15'
     : isTransfer
-      ? 'border-blueberry/30 bg-blueberry/15 dark:border-blueberry/35 dark:bg-blueberry/20'
+      ? 'border-ink/20 bg-sunglow/20 dark:border-ink/35 dark:bg-ink/20'
       : 'border-scarlet/30 bg-scarlet/15';
 
   return (
@@ -72,7 +72,7 @@ export function TransactionRow({
         {isPositive ? (
           <ArrowDownLeft color={COLORS.sunglow} size={18} strokeWidth={2} />
         ) : isTransfer ? (
-          <ArrowLeftRight color={COLORS.blueberry} size={18} strokeWidth={2} />
+          <ArrowLeftRight color={COLORS.ink} size={18} strokeWidth={2} />
         ) : (
           <ArrowUpRight color={COLORS.scarlet} size={18} strokeWidth={2} />
         )}

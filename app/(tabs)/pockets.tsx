@@ -21,7 +21,7 @@ import { COLORS } from '@/lib/theme';
 export default function PocketsScreen() {
   const router = useRouter();
   const { isDark } = useAppTheme();
-  const accentIconColor = isDark ? COLORS.sunglow : COLORS.blueberry;
+  const accentIconColor = isDark ? COLORS.sunglow : COLORS.ink;
   const {
     summaries,
     totalBudgetCents,
@@ -87,14 +87,14 @@ export default function PocketsScreen() {
               <SpringPressable
                 accessibilityLabel={es.pockets.addPocketA11y}
                 accessibilityRole="button"
-                className="flex-row items-center gap-1.5 rounded-full border border-ink/10 bg-white/90 px-3.5 py-2 dark:border-white/15 dark:bg-surface/75"
+                className="flex-row items-center gap-1.5 rounded-full border border-ink bg-ink px-3.5 py-2 dark:border-white dark:bg-white"
                 haptic="light"
                 onPress={handleOpenNewPocket}
                 scaleTo={0.94}
                 testID="pockets-add-button"
               >
-                <Plus color={accentIconColor} size={16} strokeWidth={2.3} />
-                <Text tone="accent" variant="caption">
+                <Plus color={isDark ? COLORS.ink : COLORS.sunglow} size={16} strokeWidth={2.4} />
+                <Text tone={isDark ? 'onAccent' : 'onPrimary'} variant="caption">
                   {es.pockets.addPocketButton}
                 </Text>
               </SpringPressable>

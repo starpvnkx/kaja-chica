@@ -58,7 +58,7 @@ export function ProgressBar({
       ? 'bg-beer'
       : trackTone === 'hero'
         ? 'bg-sunglow'
-        : 'bg-blueberry dark:bg-sunglow';
+        : 'bg-ink dark:bg-sunglow';
 
   const glowColor = isExceeded
     ? COLORS.scarlet
@@ -66,7 +66,7 @@ export function ProgressBar({
       ? COLORS.beer
       : trackTone === 'hero' || isDark
         ? COLORS.sunglow
-        : COLORS.blueberry;
+        : COLORS.ink;
 
   return (
     <View

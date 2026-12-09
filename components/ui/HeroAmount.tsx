@@ -17,14 +17,14 @@ export interface HeroAmountProps {
 const ADAPTIVE_WHOLE_CLASSES: Record<HeroAmountTone, string> = {
   default: 'text-ink dark:text-white',
   muted: 'text-ink/40 dark:text-white/50',
-  accent: 'text-blueberry dark:text-sunglow',
+  accent: 'text-ink dark:text-sunglow',
   danger: 'text-scarlet',
 };
 
 const ADAPTIVE_FRACTION_CLASSES: Record<HeroAmountTone, string> = {
   default: 'text-ink/50 dark:text-white/60',
   muted: 'text-ink/30 dark:text-white/35',
-  accent: 'text-blueberry/70 dark:text-sunglow/70',
+  accent: 'text-ink/60 dark:text-sunglow/70',
   danger: 'text-scarlet/70',
 };
 

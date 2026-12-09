@@ -137,7 +137,7 @@ export default function PocketDetailScreen() {
             scaleTo={0.92}
             testID="pocket-detail-edit-button"
           >
-            <Pencil color={isDark ? COLORS.sunglow : COLORS.blueberry} size={17} strokeWidth={2} />
+            <Pencil color={isDark ? COLORS.sunglow : COLORS.ink} size={17} strokeWidth={2} />
           </SpringPressable>
         </View>
 
@@ -203,7 +203,9 @@ export default function PocketDetailScreen() {
           <Button
             fullWidth
             label={es.pockets.recordExpenseButton}
-            leftIcon={<Plus color={COLORS.white} size={18} strokeWidth={2.2} />}
+            leftIcon={
+              <Plus color={isDark ? COLORS.ink : COLORS.sunglow} size={18} strokeWidth={2.3} />
+            }
             onPress={() =>
               router.push({ pathname: '/expense/new', params: { pocketId: pocket.id } })
             }

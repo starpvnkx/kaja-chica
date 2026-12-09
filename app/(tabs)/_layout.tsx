@@ -75,7 +75,7 @@ function FloatingTabBar({
           accessibilityLabel={label}
           accessibilityRole="tab"
           accessibilityState={{ selected: isFocused }}
-          className={`min-h-[46px] items-center justify-center rounded-full px-2 py-1.5 ${isFocused ? 'bg-ink dark:bg-sunglow' : 'bg-transparent'}`}
+          className={`min-h-[46px] items-center justify-center rounded-full px-2 py-1.5 ${isFocused ? 'bg-ink dark:bg-white' : 'bg-transparent'}`}
           haptic="selection"
           onPress={handlePress}
           scaleTo={0.94}
@@ -150,23 +150,23 @@ function FloatingTabBar({
                 accessibilityLabel={menuOpen ? es.tabs.quickAddCloseA11y : es.tabs.quickAddA11y}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: menuOpen }}
-                className="h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-blueberry"
+                className="h-12 w-12 items-center justify-center rounded-full border border-ink/15 bg-sunglow dark:border-white/25"
                 haptic="light"
                 onPress={() => setMenuOpen((prev) => !prev)}
                 scaleTo={0.9}
                 style={{
-                  shadowColor: COLORS.blueberry,
+                  shadowColor: COLORS.sunglow,
                   shadowOffset: { width: 0, height: 6 },
-                  shadowOpacity: 0.42,
-                  shadowRadius: 10,
+                  shadowOpacity: 0.45,
+                  shadowRadius: 12,
                   elevation: 8,
                 }}
                 testID="tab-quick-add-button"
               >
                 {menuOpen ? (
-                  <X color={COLORS.white} size={22} strokeWidth={2.4} />
+                  <X color={COLORS.ink} size={22} strokeWidth={2.5} />
                 ) : (
-                  <Plus color={COLORS.white} size={22} strokeWidth={2.4} />
+                  <Plus color={COLORS.ink} size={22} strokeWidth={2.5} />
                 )}
               </SpringPressable>
             </View>

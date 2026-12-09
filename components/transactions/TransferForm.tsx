@@ -154,11 +154,7 @@ export function TransferForm({
 
       <View className="items-center">
         <View className="h-8 w-8 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70">
-          <ArrowLeftRight
-            color={isDark ? COLORS.sunglow : COLORS.blueberry}
-            size={15}
-            strokeWidth={2}
-          />
+          <ArrowLeftRight color={isDark ? COLORS.sunglow : COLORS.ink} size={15} strokeWidth={2} />
         </View>
       </View>
 
@@ -185,11 +181,7 @@ export function TransferForm({
             <ChevronLeft color={fgIconColor} size={18} strokeWidth={2} />
           </Pressable>
           <View className="flex-row items-center gap-1.5 px-2">
-            <Calendar
-              color={isDark ? COLORS.sunglow : COLORS.blueberry}
-              size={14}
-              strokeWidth={2}
-            />
+            <Calendar color={isDark ? COLORS.sunglow : COLORS.ink} size={14} strokeWidth={2} />
             <Text variant="caption">{dateLabel}</Text>
           </View>
           <Pressable

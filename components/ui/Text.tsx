@@ -25,7 +25,7 @@ const VARIANT_CLASSES: Record<TextVariant, string> = {
 const TONE_CLASSES: Record<TextTone, string> = {
   default: 'text-ink dark:text-white',
   muted: 'text-ink/60 dark:text-white/70',
-  accent: 'text-blueberry dark:text-sunglow',
+  accent: 'text-ink dark:text-sunglow',
   danger: 'text-scarlet',
   warning: 'text-beer',
   positive: 'text-mint',

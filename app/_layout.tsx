@@ -26,7 +26,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
       </Text>
       <Pressable
         accessibilityRole="button"
-        className="mt-6 rounded-2xl bg-blueberry px-6 py-3"
+        className="mt-6 rounded-2xl bg-ink px-6 py-3"
         onPress={retry}
       >
         <Text className="text-base font-semibold text-white">{es.errors.retryAction}</Text>

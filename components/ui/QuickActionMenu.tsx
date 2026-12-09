@@ -126,8 +126,8 @@ export function QuickActionMenu({
               scaleTo={0.98}
               testID="quick-action-pocket"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-blueberry/25 bg-blueberry/15 dark:border-blueberry/35 dark:bg-blueberry/20">
-                <FolderPlus color={COLORS.blueberry} size={20} strokeWidth={2} />
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-ink/15 bg-white dark:border-white/20 dark:bg-white/10">
+                <FolderPlus color={isDark ? COLORS.white : COLORS.ink} size={20} strokeWidth={2} />
               </View>
               <View className="flex-1">
                 <Text variant="subtitle">{es.tabs.quickAddPocketTitle}</Text>

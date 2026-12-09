@@ -138,8 +138,8 @@ export default function SettingsScreen() {
           </Card>
 
           <Card className="flex-row items-start gap-3.5" variant="glass">
-            <View className="h-10 w-10 items-center justify-center rounded-xl border border-blueberry/25 bg-blueberry/15 dark:border-blueberry/35 dark:bg-blueberry/20">
-              <ShieldCheck color={COLORS.blueberry} size={18} strokeWidth={1.9} />
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink/15 bg-white dark:border-white/20 dark:bg-white/10">
+              <ShieldCheck color={isDark ? COLORS.white : COLORS.ink} size={18} strokeWidth={1.9} />
             </View>
             <View className="flex-1">
               <Text variant="subtitle">{es.settings.privacyTitle}</Text>

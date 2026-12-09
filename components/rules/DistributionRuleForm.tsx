@@ -118,12 +118,12 @@ export function DistributionRuleForm({
             {es.rules.percentsLabel}
           </Text>
           <View
-            className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${isValidPercent ? 'border-blueberry/30 bg-blueberry/10 dark:border-sunglow/30 dark:bg-sunglow/15' : 'border-scarlet/35 bg-scarlet/15'}`}
+            className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${isValidPercent ? 'border-ink/20 bg-sunglow/15 dark:border-sunglow/30 dark:bg-sunglow/15' : 'border-scarlet/35 bg-scarlet/15'}`}
             testID="rule-total-badge"
           >
             {isValidPercent ? (
               <CheckCircle2
-                color={isDark ? COLORS.sunglow : COLORS.blueberry}
+                color={isDark ? COLORS.sunglow : COLORS.ink}
                 size={13}
                 strokeWidth={2.2}
               />

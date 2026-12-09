@@ -48,7 +48,7 @@ export default function DistributionRulesScreen() {
             scaleTo={0.92}
             testID="rules-add-button"
           >
-            <Plus color={isDark ? COLORS.sunglow : COLORS.blueberry} size={20} strokeWidth={2.2} />
+            <Plus color={isDark ? COLORS.sunglow : COLORS.ink} size={20} strokeWidth={2.2} />
           </SpringPressable>
         </View>
 

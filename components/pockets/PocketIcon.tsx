@@ -61,18 +61,19 @@ export interface PocketIconProps {
 }
 
 const CONTAINER_BG_CLASSES: Record<PocketColorToken | 'scarlet', string> = {
-  sunglow: 'bg-ink border-ink dark:bg-sunglow/15 dark:border-sunglow/25',
-  blueberry: 'bg-blueberry/15 border-blueberry/25 dark:bg-blueberry/20 dark:border-blueberry/35',
+  sunglow: 'bg-ink border-ink dark:bg-sunglow/15 dark:border-sunglow/30',
+  white: 'bg-white border-ink/15 dark:bg-white dark:border-white',
   beer: 'bg-beer/15 border-beer/30 dark:bg-beer/15 dark:border-beer/30',
+  ink: 'bg-ink border-ink dark:bg-surface dark:border-white/25',
   scarlet: 'bg-scarlet/15 border-scarlet/30 dark:bg-scarlet/15 dark:border-scarlet/30',
-  white: 'bg-ink border-ink dark:bg-white/10 dark:border-white/20',
 };
 
 function getContainerBgClass(color: string): string {
   switch (color) {
+    case 'ink':
     case 'blueberry':
     case 'royal':
-      return CONTAINER_BG_CLASSES.blueberry;
+      return CONTAINER_BG_CLASSES.ink;
     case 'beer':
     case 'amber':
       return CONTAINER_BG_CLASSES.beer;

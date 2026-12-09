@@ -27,17 +27,10 @@ export interface ButtonProps {
 }
 
 const CONTAINER_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'border border-white/20 bg-blueberry',
-  secondary: 'border border-ink/15 bg-white/90 dark:border-white/15 dark:bg-surface/75',
+  primary: 'border border-ink bg-ink dark:border-sunglow dark:bg-sunglow',
+  secondary: 'border border-ink/15 bg-white/95 dark:border-white/15 dark:bg-surface/85',
   danger: 'border border-scarlet/35 bg-scarlet/15',
   ghost: 'bg-transparent',
-};
-
-const LABEL_TONES: Record<ButtonVariant, TextTone> = {
-  primary: 'onPrimary',
-  secondary: 'default',
-  danger: 'danger',
-  ghost: 'default',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -60,11 +53,22 @@ export function Button({
 }: ButtonProps) {
   const { isDark } = useAppTheme();
   const isDisabled = disabled || loading;
+  const labelTone: TextTone =
+    variant === 'primary'
+      ? isDark
+        ? 'onAccent'
+        : 'onPrimary'
+      : variant === 'danger'
+        ? 'danger'
+        : 'default';
+
   const spinnerColor =
     variant === 'danger'
       ? COLORS.scarlet
       : variant === 'primary'
-        ? COLORS.white
+        ? isDark
+          ? COLORS.ink
+          : COLORS.sunglow
         : isDark
           ? COLORS.white
           : COLORS.ink;
@@ -82,9 +86,9 @@ export function Button({
       style={
         variant === 'primary' && !isDisabled
           ? {
-              shadowColor: COLORS.blueberry,
+              shadowColor: isDark ? COLORS.sunglow : COLORS.ink,
               shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.35,
+              shadowOpacity: isDark ? 0.3 : 0.22,
               shadowRadius: 12,
               elevation: 6,
             }
@@ -97,7 +101,7 @@ export function Button({
       ) : (
         <View className="flex-row items-center justify-center gap-2">
           {leftIcon}
-          <Text tone={LABEL_TONES[variant]} variant="subtitle">
+          <Text tone={labelTone} variant="subtitle">
             {label}
           </Text>
         </View>

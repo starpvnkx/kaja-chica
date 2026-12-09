@@ -71,11 +71,11 @@ export default function HomeScreen() {
         }
       >
         <View
-          className={`h-8 w-8 items-center justify-center rounded-full ${isIncome ? 'bg-blueberry/15 dark:bg-sunglow/15' : 'bg-ink/5 dark:bg-white/10'}`}
+          className={`h-8 w-8 items-center justify-center rounded-full ${isIncome ? 'bg-sunglow/25 dark:bg-sunglow/15' : 'bg-ink/5 dark:bg-white/10'}`}
         >
           {isIncome ? (
             <ArrowDownLeft
-              color={isDark ? COLORS.sunglow : COLORS.blueberry}
+              color={isDark ? COLORS.sunglow : COLORS.ink}
               size={15}
               strokeWidth={2.2}
             />
@@ -106,7 +106,7 @@ export default function HomeScreen() {
           <View className="flex-row items-center justify-between">
             <Text accessibilityRole="header" variant="title">
               {es.app.brandName}
-              <Text tone="accent" variant="title">
+              <Text className="text-beer dark:text-sunglow" variant="title">
                 {es.app.brandDot}
               </Text>
             </Text>
@@ -176,30 +176,36 @@ export default function HomeScreen() {
             <View className="flex-1">
               <SpringPressable
                 accessibilityRole="button"
-                className="flex-row items-center justify-center gap-1.5 rounded-full border border-ink/10 bg-white/95 py-2.5 dark:border-white/10 dark:bg-surface"
+                className="flex-row items-center justify-center gap-1.5 rounded-full border border-sunglow/60 bg-sunglow py-2.5 dark:border-sunglow/35 dark:bg-sunglow/15"
                 haptic="light"
                 onPress={() => router.push('/income/new')}
                 scaleTo={0.96}
                 testID="home-quick-income"
               >
                 <ArrowDownLeft
-                  color={isDark ? COLORS.sunglow : COLORS.blueberry}
+                  color={isDark ? COLORS.sunglow : COLORS.ink}
                   size={15}
-                  strokeWidth={2.2}
+                  strokeWidth={2.3}
                 />
-                <Text variant="caption">{es.home.quickIncome}</Text>
+                <Text tone={isDark ? 'accent' : 'onAccent'} variant="caption">
+                  {es.home.quickIncome}
+                </Text>
               </SpringPressable>
             </View>
             <View className="flex-1">
               <SpringPressable
                 accessibilityRole="button"
-                className="flex-row items-center justify-center gap-1.5 rounded-full border border-ink/10 bg-white/95 py-2.5 dark:border-white/10 dark:bg-surface"
+                className="flex-row items-center justify-center gap-1.5 rounded-full border border-ink/10 bg-white/95 py-2.5 dark:border-white/15 dark:bg-surface"
                 haptic="light"
                 onPress={() => router.push('/transfer/new')}
                 scaleTo={0.96}
                 testID="home-quick-transfer"
               >
-                <ArrowLeftRight color={COLORS.blueberry} size={15} strokeWidth={2.2} />
+                <ArrowLeftRight
+                  color={isDark ? COLORS.white : COLORS.ink}
+                  size={15}
+                  strokeWidth={2.2}
+                />
                 <Text variant="caption">{es.home.quickTransfer}</Text>
               </SpringPressable>
             </View>
@@ -213,11 +219,7 @@ export default function HomeScreen() {
           >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <Wallet
-                  color={isDark ? COLORS.sunglow : COLORS.blueberry}
-                  size={16}
-                  strokeWidth={2}
-                />
+                <Wallet color={isDark ? COLORS.sunglow : COLORS.ink} size={16} strokeWidth={2} />
                 <Text variant="subtitle">{es.home.allocationTitle}</Text>
               </View>
               <View className="flex-row items-center gap-1">
@@ -225,7 +227,7 @@ export default function HomeScreen() {
                   {es.home.viewPocketsAction}
                 </Text>
                 <ChevronRight
-                  color={isDark ? COLORS.sunglow : COLORS.blueberry}
+                  color={isDark ? COLORS.sunglow : COLORS.ink}
                   size={15}
                   strokeWidth={2}
                 />

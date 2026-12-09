@@ -198,11 +198,7 @@ export function ExpenseEditor({
               <ChevronLeft color={fgIconColor} size={18} strokeWidth={2} />
             </Pressable>
             <View className="flex-row items-center gap-1.5 px-2">
-              <Calendar
-                color={isDark ? COLORS.sunglow : COLORS.blueberry}
-                size={14}
-                strokeWidth={2}
-              />
+              <Calendar color={isDark ? COLORS.sunglow : COLORS.ink} size={14} strokeWidth={2} />
               <Text testID="expense-date-label" variant="caption">
                 {dateLabel}
               </Text>

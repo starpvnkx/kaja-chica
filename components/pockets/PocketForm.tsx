@@ -32,9 +32,9 @@ export interface PocketFormProps {
 
 const COLOR_SWATCH_CLASSES: Record<PocketColorToken, string> = {
   sunglow: 'bg-sunglow border border-ink/15 dark:border-transparent',
-  blueberry: 'bg-blueberry',
-  beer: 'bg-beer',
   white: 'bg-white border border-ink/20 dark:border-transparent',
+  beer: 'bg-beer',
+  ink: 'bg-ink border border-ink/20 dark:border-white/30',
 };
 
 function translateValidationError(code: string | undefined): string | undefined {
@@ -201,7 +201,7 @@ export function PocketForm({
               thumbColor={value ? COLORS.white : isDark ? COLORS.white : COLORS.ink}
               trackColor={{
                 false: isDark ? `${COLORS.white}26` : `${COLORS.ink}22`,
-                true: COLORS.blueberry,
+                true: isDark ? COLORS.sunglow : COLORS.ink,
               }}
               value={value}
             />

@@ -23,6 +23,7 @@ export interface PocketSummary {
   readonly remainingCents: Cents;
   readonly progress: number;
   readonly nearLimit: boolean;
+  readonly critical: boolean;
   readonly exceeded: boolean;
 }
 
@@ -34,6 +35,7 @@ export interface PocketsOverview {
   readonly totalRemainingCents: Cents;
   readonly totalProgress: number;
   readonly totalNearLimit: boolean;
+  readonly totalCritical: boolean;
   readonly totalExceeded: boolean;
   readonly exceededCount: number;
   readonly nearLimitCount: number;
@@ -199,6 +201,7 @@ export function usePocketSummaries(): PocketsOverview {
         remainingCents: periodState.remainingCents,
         progress: periodState.progress,
         nearLimit: periodState.nearLimit,
+        critical: periodState.critical,
         exceeded: periodState.exceeded,
       };
     });
@@ -220,6 +223,7 @@ export function usePocketSummaries(): PocketsOverview {
       totalRemainingCents: totalProgressState.remainingCents,
       totalProgress: totalProgressState.progress,
       totalNearLimit: totalProgressState.nearLimit,
+      totalCritical: totalProgressState.critical,
       totalExceeded: totalProgressState.exceeded,
       exceededCount,
       nearLimitCount,
@@ -301,6 +305,7 @@ export function usePocketSummary(id: string | undefined): PocketSummary | undefi
       remainingCents: periodState.remainingCents,
       progress: periodState.progress,
       nearLimit: periodState.nearLimit,
+      critical: periodState.critical,
       exceeded: periodState.exceeded,
     };
   }, [pocket, balanceRows, spentRows, prevSpentRows]);

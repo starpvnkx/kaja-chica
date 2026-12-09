@@ -27,6 +27,7 @@ export default function PocketsScreen() {
     totalRemainingCents,
     totalProgress,
     totalNearLimit,
+    totalCritical,
     totalExceeded,
     exceededCount,
     nearLimitCount,
@@ -94,7 +95,7 @@ export default function PocketsScreen() {
             </Text>
             <View className="mt-4">
               <ProgressBar
-                exceeded={totalExceeded}
+                exceeded={totalCritical}
                 progress={totalProgress}
                 size="md"
                 trackTone="hero"

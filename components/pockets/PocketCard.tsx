@@ -35,13 +35,14 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
     remainingCents,
     progress,
     nearLimit,
+    critical,
     exceeded,
   } = summary;
   const periodLabel = getPeriodLabel(pocket.period);
 
   const statusText = exceeded
     ? es.pockets.exceededBy(formatMoney(cents(Math.abs(remainingCents))))
-    : nearLimit
+    : nearLimit || critical
       ? es.pockets.nearLimitRemaining(formatMoney(remainingCents))
       : es.pockets.remaining(formatMoney(remainingCents));
 
@@ -50,8 +51,8 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
       ? carryOverCents / effectiveBudgetCents
       : 0;
 
-  const iconColor = exceeded ? 'coral' : pocket.color;
-  const statusTone = exceeded ? 'danger' : nearLimit ? 'warning' : 'accent';
+  const iconColor = critical ? 'coral' : pocket.color;
+  const statusTone = critical ? 'danger' : nearLimit ? 'warning' : 'accent';
 
   return (
     <Card
@@ -67,7 +68,7 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
             <Text className="shrink" numberOfLines={1} variant="subtitle">
               {pocket.name}
             </Text>
-            <Text tone={exceeded ? 'danger' : nearLimit ? 'warning' : 'default'} variant="amount">
+            <Text tone={critical ? 'danger' : nearLimit ? 'warning' : 'default'} variant="amount">
               {formatMoney(spentCents)}
             </Text>
           </View>
@@ -86,7 +87,7 @@ export function PocketCard({ summary, onPress, testID }: PocketCardProps) {
         <ProgressBar
           accessibilityLabel={pocket.name}
           carryOverRatio={carryOverRatio}
-          exceeded={exceeded}
+          exceeded={critical}
           progress={progress}
           size="md"
           warning={nearLimit}

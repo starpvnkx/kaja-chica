@@ -18,6 +18,7 @@ export interface MoneyCentralOverview {
   readonly totalSpentCents: Cents;
   readonly totalProgress: number;
   readonly totalNearLimit: boolean;
+  readonly totalCritical: boolean;
   readonly totalExceeded: boolean;
   readonly exceededCount: number;
   readonly nearLimitCount: number;
@@ -38,7 +39,7 @@ export function useMoneyCentral(): MoneyCentralOverview {
       db,
       monthlyRange.startIso,
       monthlyRange.endIso,
-      12,
+      50,
     ),
     [monthlyRange.startIso, monthlyRange.endIso],
   );
@@ -59,6 +60,7 @@ export function useMoneyCentral(): MoneyCentralOverview {
       totalSpentCents: pocketsOverview.totalSpentCents,
       totalProgress: pocketsOverview.totalProgress,
       totalNearLimit: pocketsOverview.totalNearLimit,
+      totalCritical: pocketsOverview.totalCritical,
       totalExceeded: pocketsOverview.totalExceeded,
       exceededCount: pocketsOverview.exceededCount,
       nearLimitCount: pocketsOverview.nearLimitCount,

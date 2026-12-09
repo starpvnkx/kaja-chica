@@ -65,6 +65,7 @@ export default function PocketDetailScreen() {
     remainingCents,
     progress,
     nearLimit,
+    critical,
     exceeded,
   } = summary;
   const periodLabel =
@@ -167,7 +168,7 @@ export default function PocketDetailScreen() {
 
             <View className="mt-4">
               <ProgressBar
-                exceeded={exceeded}
+                exceeded={critical}
                 progress={progress}
                 size="md"
                 trackTone="hero"

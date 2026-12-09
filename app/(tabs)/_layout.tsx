@@ -64,7 +64,7 @@ function FloatingTabBar({
     const iconColor = isFocused
       ? isDark
         ? COLORS.ink
-        : COLORS.sunglow
+        : COLORS.white
       : isDark
         ? `${COLORS.white}B3`
         : `${COLORS.ink}8C`;
@@ -150,12 +150,12 @@ function FloatingTabBar({
                 accessibilityLabel={menuOpen ? es.tabs.quickAddCloseA11y : es.tabs.quickAddA11y}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: menuOpen }}
-                className="h-12 w-12 items-center justify-center rounded-full border border-ink/15 bg-sunglow dark:border-white/25"
+                className="h-12 w-12 items-center justify-center rounded-full border border-ink/15 bg-rose dark:border-white/25"
                 haptic="light"
                 onPress={() => setMenuOpen((prev) => !prev)}
                 scaleTo={0.9}
                 style={{
-                  shadowColor: COLORS.sunglow,
+                  shadowColor: COLORS.rose,
                   shadowOffset: { width: 0, height: 6 },
                   shadowOpacity: 0.45,
                   shadowRadius: 12,
@@ -164,9 +164,9 @@ function FloatingTabBar({
                 testID="tab-quick-add-button"
               >
                 {menuOpen ? (
-                  <X color={COLORS.ink} size={22} strokeWidth={2.5} />
+                  <X color={COLORS.white} size={22} strokeWidth={2.5} />
                 ) : (
-                  <Plus color={COLORS.ink} size={22} strokeWidth={2.5} />
+                  <Plus color={COLORS.white} size={22} strokeWidth={2.5} />
                 )}
               </SpringPressable>
             </View>

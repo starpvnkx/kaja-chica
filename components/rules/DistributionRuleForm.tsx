@@ -92,7 +92,7 @@ export function DistributionRuleForm({
         </Text>
         <TextInput
           accessibilityLabel={es.rules.nameLabel}
-          className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${nameError ? 'border-scarlet' : 'border-ink/10 dark:border-white/15'}`}
+          className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${nameError ? 'border-flame' : 'border-ink/10 dark:border-white/15'}`}
           maxLength={40}
           onChangeText={(value) => {
             setName(value);
@@ -118,15 +118,11 @@ export function DistributionRuleForm({
             {es.rules.percentsLabel}
           </Text>
           <View
-            className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${isValidPercent ? 'border-ink/20 bg-sunglow/15 dark:border-sunglow/30 dark:bg-sunglow/15' : 'border-scarlet/35 bg-scarlet/15'}`}
+            className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${isValidPercent ? 'border-ink/20 bg-rose/15 dark:border-rose/30 dark:bg-rose/15' : 'border-flame/35 bg-flame/15'}`}
             testID="rule-total-badge"
           >
             {isValidPercent ? (
-              <CheckCircle2
-                color={isDark ? COLORS.sunglow : COLORS.ink}
-                size={13}
-                strokeWidth={2.2}
-              />
+              <CheckCircle2 color={isDark ? COLORS.rose : COLORS.ink} size={13} strokeWidth={2.2} />
             ) : null}
             <Text tabular tone={isValidPercent ? 'accent' : 'danger'} variant="caption">
               {`${es.rules.totalLabel(totalPercent)} · ${
@@ -177,7 +173,7 @@ export function DistributionRuleForm({
       </View>
 
       {submitError ? (
-        <View className="rounded-2xl border border-scarlet/30 bg-scarlet/15 px-4 py-3">
+        <View className="rounded-2xl border border-flame/30 bg-flame/15 px-4 py-3">
           <Text tone="danger" variant="caption">
             {submitError}
           </Text>

@@ -16,8 +16,8 @@ export default function StatsScreen() {
         </Text>
         <View className="mt-5">
           <Card className="items-center py-8" variant="glass">
-            <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15">
-              <BarChart3 color={COLORS.sunglow} size={22} strokeWidth={1.8} />
+            <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-rose/25 dark:bg-rose/15">
+              <BarChart3 color={COLORS.rose} size={22} strokeWidth={1.8} />
             </View>
             <Text className="text-center" tone="muted" variant="body">
               {es.placeholders.statsDescription}

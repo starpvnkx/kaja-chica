@@ -106,7 +106,7 @@ export function TransferForm({
           <SpringPressable
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
-            className={`min-h-[42px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-ink bg-ink dark:border-sunglow dark:bg-sunglow' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70'}`}
+            className={`min-h-[42px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-ink bg-ink dark:border-rose dark:bg-rose' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70'}`}
             haptic="selection"
             key={`${prefix}-${pocket.id}`}
             onPress={() => onSelect(pocket.id)}
@@ -154,7 +154,7 @@ export function TransferForm({
 
       <View className="items-center">
         <View className="h-8 w-8 items-center justify-center rounded-full border border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70">
-          <ArrowLeftRight color={isDark ? COLORS.sunglow : COLORS.ink} size={15} strokeWidth={2} />
+          <ArrowLeftRight color={isDark ? COLORS.rose : COLORS.ink} size={15} strokeWidth={2} />
         </View>
       </View>
 
@@ -181,7 +181,7 @@ export function TransferForm({
             <ChevronLeft color={fgIconColor} size={18} strokeWidth={2} />
           </Pressable>
           <View className="flex-row items-center gap-1.5 px-2">
-            <Calendar color={isDark ? COLORS.sunglow : COLORS.ink} size={14} strokeWidth={2} />
+            <Calendar color={isDark ? COLORS.rose : COLORS.ink} size={14} strokeWidth={2} />
             <Text variant="caption">{dateLabel}</Text>
           </View>
           <Pressable
@@ -208,7 +208,7 @@ export function TransferForm({
       </View>
 
       {submitError ? (
-        <View className="rounded-2xl border border-scarlet/30 bg-scarlet/15 px-4 py-3">
+        <View className="rounded-2xl border border-flame/30 bg-flame/15 px-4 py-3">
           <Text tone="danger" variant="caption">
             {submitError}
           </Text>

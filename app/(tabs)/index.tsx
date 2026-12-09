@@ -71,14 +71,10 @@ export default function HomeScreen() {
         }
       >
         <View
-          className={`h-8 w-8 items-center justify-center rounded-full ${isIncome ? 'bg-sunglow/25 dark:bg-sunglow/15' : 'bg-ink/5 dark:bg-white/10'}`}
+          className={`h-8 w-8 items-center justify-center rounded-full ${isIncome ? 'bg-ink dark:bg-volt/15' : 'bg-ink/5 dark:bg-white/10'}`}
         >
           {isIncome ? (
-            <ArrowDownLeft
-              color={isDark ? COLORS.sunglow : COLORS.ink}
-              size={15}
-              strokeWidth={2.2}
-            />
+            <ArrowDownLeft color={COLORS.volt} size={15} strokeWidth={2.3} />
           ) : (
             <ArrowUpRight color={isDark ? COLORS.white : COLORS.ink} size={15} strokeWidth={2.2} />
           )}
@@ -106,7 +102,7 @@ export default function HomeScreen() {
           <View className="flex-row items-center justify-between">
             <Text accessibilityRole="header" variant="title">
               {es.app.brandName}
-              <Text className="text-beer dark:text-sunglow" variant="title">
+              <Text className="text-rose" variant="title">
                 {es.app.brandDot}
               </Text>
             </Text>
@@ -128,7 +124,7 @@ export default function HomeScreen() {
                 <Text className="text-white/75" variant="caption">
                   {es.home.heroIncomeLabel}
                 </Text>
-                <Text className="mt-0.5 text-sunglow" tabular variant="subtitle">
+                <Text className="mt-0.5 text-volt" tabular variant="subtitle">
                   {`+${formatMoney(central.monthlyIncomeCents)}`}
                 </Text>
               </View>
@@ -169,27 +165,23 @@ export default function HomeScreen() {
                 scaleTo={0.96}
                 testID="home-quick-expense"
               >
-                <ArrowUpRight color={COLORS.beer} size={15} strokeWidth={2.2} />
+                <ArrowUpRight color={COLORS.rose} size={15} strokeWidth={2.2} />
                 <Text variant="caption">{es.home.quickExpense}</Text>
               </SpringPressable>
             </View>
             <View className="flex-1">
               <SpringPressable
                 accessibilityRole="button"
-                className="flex-row items-center justify-center gap-1.5 rounded-full border border-sunglow/60 bg-sunglow py-2.5 dark:border-sunglow/35 dark:bg-sunglow/15"
+                className="flex-row items-center justify-center gap-1.5 rounded-full border border-ink/10 bg-white/95 py-2.5 dark:border-white/10 dark:bg-surface"
                 haptic="light"
                 onPress={() => router.push('/income/new')}
                 scaleTo={0.96}
                 testID="home-quick-income"
               >
-                <ArrowDownLeft
-                  color={isDark ? COLORS.sunglow : COLORS.ink}
-                  size={15}
-                  strokeWidth={2.3}
-                />
-                <Text tone={isDark ? 'accent' : 'onAccent'} variant="caption">
-                  {es.home.quickIncome}
-                </Text>
+                <View className="h-4 w-4 items-center justify-center rounded-full bg-ink dark:bg-volt/20">
+                  <ArrowDownLeft color={COLORS.volt} size={11} strokeWidth={2.6} />
+                </View>
+                <Text variant="caption">{es.home.quickIncome}</Text>
               </SpringPressable>
             </View>
             <View className="flex-1">
@@ -219,18 +211,14 @@ export default function HomeScreen() {
           >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <Wallet color={isDark ? COLORS.sunglow : COLORS.ink} size={16} strokeWidth={2} />
+                <Wallet color={isDark ? COLORS.rose : COLORS.ink} size={16} strokeWidth={2} />
                 <Text variant="subtitle">{es.home.allocationTitle}</Text>
               </View>
               <View className="flex-row items-center gap-1">
                 <Text tone="accent" variant="caption">
                   {es.home.viewPocketsAction}
                 </Text>
-                <ChevronRight
-                  color={isDark ? COLORS.sunglow : COLORS.ink}
-                  size={15}
-                  strokeWidth={2}
-                />
+                <ChevronRight color={isDark ? COLORS.rose : COLORS.ink} size={15} strokeWidth={2} />
               </View>
             </View>
 
@@ -265,16 +253,16 @@ export default function HomeScreen() {
 
           {central.exceededCount > 0 ? (
             <SpringPressable
-              className="flex-row items-center gap-3 rounded-[18px] border border-scarlet/35 bg-scarlet/15 px-4 py-2.5"
+              className="flex-row items-center gap-3 rounded-[18px] border border-flame/35 bg-flame/15 px-4 py-2.5"
               haptic="light"
               onPress={() => router.push('/(tabs)/pockets')}
               scaleTo={0.98}
             >
-              <AlertTriangle color={COLORS.scarlet} size={16} strokeWidth={2} />
+              <AlertTriangle color={COLORS.flame} size={16} strokeWidth={2} />
               <Text className="flex-1" tone="danger" variant="caption">
                 {exceededBannerText}
               </Text>
-              <ChevronRight color={COLORS.scarlet} size={15} strokeWidth={2} />
+              <ChevronRight color={COLORS.flame} size={15} strokeWidth={2} />
             </SpringPressable>
           ) : null}
 

@@ -21,7 +21,7 @@ import { COLORS } from '@/lib/theme';
 export default function PocketsScreen() {
   const router = useRouter();
   const { isDark } = useAppTheme();
-  const accentIconColor = isDark ? COLORS.sunglow : COLORS.ink;
+  const accentIconColor = isDark ? COLORS.rose : COLORS.ink;
   const {
     summaries,
     totalBudgetCents,
@@ -93,7 +93,7 @@ export default function PocketsScreen() {
                 scaleTo={0.94}
                 testID="pockets-add-button"
               >
-                <Plus color={isDark ? COLORS.ink : COLORS.sunglow} size={16} strokeWidth={2.4} />
+                <Plus color={isDark ? COLORS.ink : COLORS.white} size={16} strokeWidth={2.4} />
                 <Text tone={isDark ? 'onAccent' : 'onPrimary'} variant="caption">
                   {es.pockets.addPocketButton}
                 </Text>
@@ -126,8 +126,8 @@ export default function PocketsScreen() {
           </Card>
 
           {exceededCount > 0 ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-scarlet/35 bg-scarlet/15 px-4 py-3.5">
-              <AlertTriangle color={COLORS.scarlet} size={18} strokeWidth={2} />
+            <View className="flex-row items-center gap-3 rounded-[20px] border border-flame/35 bg-flame/15 px-4 py-3.5">
+              <AlertTriangle color={COLORS.flame} size={18} strokeWidth={2} />
               <Text className="flex-1" tone="danger" variant="caption">
                 {exceededBannerText}
               </Text>
@@ -135,8 +135,8 @@ export default function PocketsScreen() {
           ) : null}
 
           {nearLimitCount > 0 ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-beer/40 bg-beer/15 px-4 py-3.5">
-              <AlertTriangle color={COLORS.beer} size={18} strokeWidth={2} />
+            <View className="flex-row items-center gap-3 rounded-[20px] border border-amber/40 bg-amber/15 px-4 py-3.5">
+              <AlertTriangle color={COLORS.amber} size={18} strokeWidth={2} />
               <Text className="flex-1" tone="warning" variant="caption">
                 {nearLimitBannerText}
               </Text>
@@ -144,8 +144,8 @@ export default function PocketsScreen() {
           ) : null}
 
           {totalSavedFromPreviousCents > ZERO_CENTS ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-mint/40 bg-mint/15 px-4 py-3.5">
-              <PiggyBank color={COLORS.mint} size={18} strokeWidth={2} />
+            <View className="flex-row items-center gap-3 rounded-[20px] border border-volt/40 bg-volt/15 px-4 py-3.5">
+              <PiggyBank color={COLORS.volt} size={18} strokeWidth={2} />
               <Text className="flex-1" tabular tone="positive" variant="caption">
                 {es.pockets.previousSavedBanner(formatMoney(totalSavedFromPreviousCents))}
               </Text>

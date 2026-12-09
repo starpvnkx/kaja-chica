@@ -117,7 +117,7 @@ export function IncomeDistributor({
             <ChevronLeft color={fgIconColor} size={18} strokeWidth={2} />
           </Pressable>
           <View className="flex-row items-center gap-1.5 px-2">
-            <Calendar color={isDark ? COLORS.sunglow : COLORS.ink} size={14} strokeWidth={2} />
+            <Calendar color={isDark ? COLORS.rose : COLORS.ink} size={14} strokeWidth={2} />
             <Text variant="caption">{dateLabel}</Text>
           </View>
           <Pressable
@@ -144,7 +144,7 @@ export function IncomeDistributor({
       </View>
 
       {submitError ? (
-        <View className="rounded-2xl border border-scarlet/30 bg-scarlet/15 px-4 py-3">
+        <View className="rounded-2xl border border-flame/30 bg-flame/15 px-4 py-3">
           <Text tone="danger" variant="caption">
             {submitError}
           </Text>

@@ -152,7 +152,7 @@ export function ExpenseEditor({
               const iconColor = isSelected
                 ? isDark
                   ? COLORS.ink
-                  : COLORS.sunglow
+                  : COLORS.rose
                 : isDark
                   ? getPocketColorHex(pocket.color)
                   : COLORS.ink;
@@ -161,7 +161,7 @@ export function ExpenseEditor({
                 <SpringPressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
-                  className={`min-h-[44px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-ink bg-ink dark:border-sunglow dark:bg-sunglow' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70'}`}
+                  className={`min-h-[44px] flex-row items-center gap-2 rounded-full border px-3.5 py-2 ${isSelected ? 'border-ink bg-ink dark:border-rose dark:bg-rose' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/70'}`}
                   haptic="selection"
                   key={pocket.id}
                   onPress={() => {
@@ -198,7 +198,7 @@ export function ExpenseEditor({
               <ChevronLeft color={fgIconColor} size={18} strokeWidth={2} />
             </Pressable>
             <View className="flex-row items-center gap-1.5 px-2">
-              <Calendar color={isDark ? COLORS.sunglow : COLORS.ink} size={14} strokeWidth={2} />
+              <Calendar color={isDark ? COLORS.rose : COLORS.ink} size={14} strokeWidth={2} />
               <Text testID="expense-date-label" variant="caption">
                 {dateLabel}
               </Text>

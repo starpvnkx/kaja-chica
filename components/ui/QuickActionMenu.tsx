@@ -82,8 +82,8 @@ export function QuickActionMenu({
               scaleTo={0.98}
               testID="quick-action-expense"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-beer/30 bg-beer/15">
-                <ArrowUpRight color={COLORS.beer} size={20} strokeWidth={2.2} />
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-rose/30 bg-rose/15">
+                <ArrowUpRight color={COLORS.rose} size={20} strokeWidth={2.2} />
               </View>
               <View className="flex-1">
                 <Text variant="subtitle">{es.tabs.quickAddExpenseTitle}</Text>
@@ -104,8 +104,8 @@ export function QuickActionMenu({
               scaleTo={0.98}
               testID="quick-action-income"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-sunglow/25 dark:bg-sunglow/15">
-                <ArrowDownLeft color={COLORS.sunglow} size={20} strokeWidth={2.2} />
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-volt/30 dark:bg-volt/15">
+                <ArrowDownLeft color={COLORS.volt} size={20} strokeWidth={2.2} />
               </View>
               <View className="flex-1">
                 <Text variant="subtitle">{es.tabs.quickAddIncomeTitle}</Text>

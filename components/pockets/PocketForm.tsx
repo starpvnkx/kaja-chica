@@ -31,9 +31,9 @@ export interface PocketFormProps {
 }
 
 const COLOR_SWATCH_CLASSES: Record<PocketColorToken, string> = {
-  sunglow: 'bg-sunglow border border-ink/15 dark:border-transparent',
+  rose: 'bg-rose',
+  volt: 'bg-volt border border-ink/15 dark:border-transparent',
   white: 'bg-white border border-ink/20 dark:border-transparent',
-  beer: 'bg-beer',
   ink: 'bg-ink border border-ink/20 dark:border-white/30',
 };
 
@@ -67,7 +67,7 @@ export function PocketForm({
       name: defaultValues?.name ?? '',
       budgetInput: defaultValues?.budgetInput ?? '',
       icon: defaultValues?.icon ?? 'utensils',
-      color: defaultValues?.color ?? 'sunglow',
+      color: defaultValues?.color ?? 'rose',
       period: defaultValues?.period ?? 'monthly',
       carryOver: defaultValues?.carryOver ?? false,
     },
@@ -90,7 +90,7 @@ export function PocketForm({
           render={({ field: { onChange, onBlur, value } }) => (
             <TextInput
               accessibilityLabel={es.pockets.nameLabel}
-              className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${nameError ? 'border-scarlet' : 'border-ink/10 dark:border-white/15'}`}
+              className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${nameError ? 'border-flame' : 'border-ink/10 dark:border-white/15'}`}
               maxLength={40}
               onBlur={onBlur}
               onChangeText={onChange}
@@ -119,7 +119,7 @@ export function PocketForm({
           render={({ field: { onChange, onBlur, value } }) => (
             <TextInput
               accessibilityLabel={es.pockets.budgetLabel}
-              className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${budgetError ? 'border-scarlet' : 'border-ink/10 dark:border-white/15'}`}
+              className={`rounded-[18px] border bg-white/90 px-4 py-3.5 text-base text-ink dark:bg-surface/70 dark:text-white ${budgetError ? 'border-flame' : 'border-ink/10 dark:border-white/15'}`}
               keyboardType="decimal-pad"
               onBlur={onBlur}
               onChangeText={onChange}
@@ -161,7 +161,7 @@ export function PocketForm({
                       <SpringPressable
                         accessibilityRole="button"
                         accessibilityState={{ selected: isActive }}
-                        className={`min-h-[42px] w-full items-center justify-center rounded-full ${isActive ? 'bg-ink dark:bg-sunglow' : 'bg-transparent'}`}
+                        className={`min-h-[42px] w-full items-center justify-center rounded-full ${isActive ? 'bg-ink dark:bg-rose' : 'bg-transparent'}`}
                         haptic="selection"
                         onPress={() => onChange(item.id)}
                         scaleTo={0.96}
@@ -201,7 +201,7 @@ export function PocketForm({
               thumbColor={value ? COLORS.white : isDark ? COLORS.white : COLORS.ink}
               trackColor={{
                 false: isDark ? `${COLORS.white}26` : `${COLORS.ink}22`,
-                true: isDark ? COLORS.sunglow : COLORS.ink,
+                true: isDark ? COLORS.rose : COLORS.ink,
               }}
               value={value}
             />
@@ -263,7 +263,7 @@ export function PocketForm({
                     accessibilityLabel={es.pockets.icons[iconId]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
-                    className={`h-12 w-12 items-center justify-center rounded-[16px] border ${isSelected ? 'border-ink bg-ink dark:border-sunglow dark:bg-surface' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/60'}`}
+                    className={`h-12 w-12 items-center justify-center rounded-[16px] border ${isSelected ? 'border-ink bg-ink dark:border-rose dark:bg-surface' : 'border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/60'}`}
                     haptic="selection"
                     key={iconId}
                     onPress={() => onChange(iconId)}
@@ -280,7 +280,7 @@ export function PocketForm({
       </View>
 
       {submitError ? (
-        <View className="rounded-2xl border border-scarlet/30 bg-scarlet/15 px-4 py-3">
+        <View className="rounded-2xl border border-flame/30 bg-flame/15 px-4 py-3">
           <Text tone="danger" variant="caption">
             {submitError}
           </Text>

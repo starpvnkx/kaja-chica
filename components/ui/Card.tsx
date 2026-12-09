@@ -38,13 +38,13 @@ export function Card({
   if (variant === 'hero') {
     content = (
       <View
-        className="relative overflow-hidden rounded-[28px] border border-sunglow/35 dark:border-sunglow/25"
+        className="relative overflow-hidden rounded-[28px] border border-white/15"
         style={
           !isDark
             ? {
                 shadowColor: COLORS.ink,
                 shadowOffset: { width: 0, height: 12 },
-                shadowOpacity: 0.26,
+                shadowOpacity: 0.28,
                 shadowRadius: 20,
                 elevation: 10,
               }
@@ -58,14 +58,14 @@ export function Card({
           style={StyleSheet.absoluteFill}
         />
         <View
-          className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-sunglow/20"
+          className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-rose/25"
           pointerEvents="none"
         />
         <View
-          className="absolute -bottom-12 -left-10 h-28 w-28 rounded-full bg-white/10"
+          className="absolute -bottom-12 -left-10 h-28 w-28 rounded-full bg-volt/15"
           pointerEvents="none"
         />
-        <View className="absolute inset-x-8 top-0 h-px bg-sunglow/55" pointerEvents="none" />
+        <View className="absolute inset-x-8 top-0 h-px bg-rose/50" pointerEvents="none" />
         <View className={`p-5 ${className}`.trim()}>{children}</View>
       </View>
     );

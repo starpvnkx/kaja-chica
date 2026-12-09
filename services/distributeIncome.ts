@@ -39,6 +39,26 @@ export function distributeIncome(
   }
 
   const data = parsed.data;
+  if (data.allocations.length === 0) {
+    return db.transaction((tx) => {
+      const groupId = generateId();
+      const created = transactionRepository.insert(tx, {
+        id: generateId(),
+        type: 'income',
+        amountCents: data.totalCents,
+        pocketId: null,
+        groupId,
+        occurredAt: data.occurredAt,
+        note: data.note ?? null,
+      });
+
+      return {
+        groupId,
+        transactions: [created],
+      };
+    });
+  }
+
   const allocations = manualDistributionStrategy.allocate(data.totalCents, data.allocations);
 
   return db.transaction((tx) => {

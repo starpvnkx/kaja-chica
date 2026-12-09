@@ -1,7 +1,8 @@
 import { type Cents, ZERO_CENTS, add, subtract, sum } from './money';
 import type { Transaction } from './types';
 
-export const NEAR_LIMIT_THRESHOLD = 0.8;
+export const WARNING_THRESHOLD = 0.5;
+export const CRITICAL_THRESHOLD = 0.9;
 
 export interface PocketProgress {
   readonly spentCents: Cents;
@@ -9,6 +10,7 @@ export interface PocketProgress {
   readonly remainingCents: Cents;
   readonly progress: number;
   readonly nearLimit: boolean;
+  readonly critical: boolean;
   readonly exceeded: boolean;
 }
 
@@ -23,7 +25,8 @@ export function calculatePocketProgress(spentCents: Cents, budgetCents: Cents): 
   const exceeded = spentCents > budgetCents;
   const progress =
     budgetCents === ZERO_CENTS ? (spentCents > ZERO_CENTS ? 1 : 0) : spentCents / budgetCents;
-  const nearLimit = !exceeded && progress >= NEAR_LIMIT_THRESHOLD;
+  const critical = exceeded || progress > CRITICAL_THRESHOLD;
+  const nearLimit = !critical && progress >= WARNING_THRESHOLD;
 
   return {
     spentCents,
@@ -31,6 +34,7 @@ export function calculatePocketProgress(spentCents: Cents, budgetCents: Cents): 
     remainingCents,
     progress,
     nearLimit,
+    critical,
     exceeded,
   };
 }

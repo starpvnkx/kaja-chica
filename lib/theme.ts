@@ -3,7 +3,7 @@ export const COLORS = {
   navy: '#20242E',
   royal: '#4C6FFF',
   lime: '#D5F97A',
-  amber: '#FBBF24',
+  amber: '#F5A623',
   emerald: '#34D399',
   white: '#F7F8FC',
   coral: '#FF6B6B',

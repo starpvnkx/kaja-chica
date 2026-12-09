@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { AlertTriangle, ArrowLeftRight, PiggyBank, Plus } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeftRight, Plus } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,8 +12,8 @@ import {
   SpringPressable,
   Text,
 } from '@/components/ui';
-import { ZERO_CENTS, formatMoney } from '@/domain/money';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useFormatMoney } from '@/hooks/useCurrency';
 import { usePocketSummaries } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
@@ -21,12 +21,12 @@ import { COLORS } from '@/lib/theme';
 export default function PocketsScreen() {
   const router = useRouter();
   const { isDark } = useAppTheme();
+  const formatMoney = useFormatMoney();
   const accentIconColor = isDark ? COLORS.rose : COLORS.ink;
   const {
     summaries,
     totalBudgetCents,
     totalSpentCents,
-    totalSavedFromPreviousCents,
     totalRemainingCents,
     totalProgress,
     totalNearLimit,
@@ -139,15 +139,6 @@ export default function PocketsScreen() {
               <AlertTriangle color={COLORS.amber} size={18} strokeWidth={2} />
               <Text className="flex-1" tone="warning" variant="caption">
                 {nearLimitBannerText}
-              </Text>
-            </View>
-          ) : null}
-
-          {totalSavedFromPreviousCents > ZERO_CENTS ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-volt/40 bg-volt/15 px-4 py-3.5">
-              <PiggyBank color={COLORS.volt} size={18} strokeWidth={2} />
-              <Text className="flex-1" tabular tone="positive" variant="caption">
-                {es.pockets.previousSavedBanner(formatMoney(totalSavedFromPreviousCents))}
               </Text>
             </View>
           ) : null}

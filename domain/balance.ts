@@ -14,7 +14,7 @@ export interface PocketProgress {
 
 export interface PeriodBudgetSummary extends PocketProgress {
   readonly carryOverCents: Cents;
-  readonly extraCents: Cents;
+  readonly savedFromPreviousCents: Cents;
   readonly effectiveBudgetCents: Cents;
 }
 
@@ -35,6 +35,11 @@ export function calculatePocketProgress(spentCents: Cents, budgetCents: Cents): 
   };
 }
 
+export function calculatePeriodSavings(budgetCents: Cents, previousSpentCents: Cents): Cents {
+  const unused = subtract(budgetCents, previousSpentCents);
+  return unused > ZERO_CENTS ? unused : ZERO_CENTS;
+}
+
 export function calculateCarryOver(
   budgetCents: Cents,
   previousSpentCents: Cents,
@@ -43,8 +48,7 @@ export function calculateCarryOver(
   if (!carryOverEnabled) {
     return ZERO_CENTS;
   }
-  const unused = subtract(budgetCents, previousSpentCents);
-  return unused > ZERO_CENTS ? unused : ZERO_CENTS;
+  return calculatePeriodSavings(budgetCents, previousSpentCents);
 }
 
 export function calculatePeriodBudget(
@@ -52,17 +56,17 @@ export function calculatePeriodBudget(
   spentInPeriodCents: Cents,
   previousSpentCents: Cents,
   carryOverEnabled: boolean,
-  extraCents: Cents = ZERO_CENTS,
 ): PeriodBudgetSummary {
-  const carryOverCents = calculateCarryOver(budgetCents, previousSpentCents, carryOverEnabled);
-  const effectiveBudgetCents = add(add(budgetCents, carryOverCents), extraCents);
+  const savedFromPreviousCents = calculatePeriodSavings(budgetCents, previousSpentCents);
+  const carryOverCents = carryOverEnabled ? savedFromPreviousCents : ZERO_CENTS;
+  const effectiveBudgetCents = add(budgetCents, carryOverCents);
   const progressState = calculatePocketProgress(spentInPeriodCents, effectiveBudgetCents);
 
   return {
     ...progressState,
     budgetCents,
     carryOverCents,
-    extraCents,
+    savedFromPreviousCents,
     effectiveBudgetCents,
   };
 }

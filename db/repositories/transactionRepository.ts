@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
 import { type NewTransactionRow, pockets, transactions } from '@/db/schema';
@@ -28,6 +28,19 @@ export interface PocketSpentRow {
 export interface PocketIncomeRow {
   readonly pocketId: string | null;
   readonly incomeCents: Cents;
+}
+
+export interface PocketSpendingRow {
+  readonly pocketId: string | null;
+  readonly pocketName: string | null;
+  readonly pocketIcon: string | null;
+  readonly pocketColor: string | null;
+  readonly spentCents: Cents;
+}
+
+export interface MonthlySpendingRow {
+  readonly month: string;
+  readonly spentCents: Cents;
 }
 
 export interface InsertTransactionInput {
@@ -244,6 +257,53 @@ export const transactionRepository = {
       .orderBy(desc(transactions.occurredAt), desc(transactions.createdAt))
       .limit(limit),
 
+  findSpendingByPocketInRangeQuery: (db: Db, startIso: string, endIso: string) => {
+    const spentExpr = sql<number>`COALESCE(SUM(${transactions.amountCents}), 0)`;
+
+    return db
+      .select({
+        pocketId: transactions.pocketId,
+        pocketName: pockets.name,
+        pocketIcon: pockets.icon,
+        pocketColor: pockets.color,
+        spentCents: spentExpr,
+      })
+      .from(transactions)
+      .leftJoin(pockets, eq(transactions.pocketId, pockets.id))
+      .where(
+        and(
+          isNull(transactions.deletedAt),
+          eq(transactions.type, 'expense'),
+          gte(transactions.occurredAt, startIso),
+          lt(transactions.occurredAt, endIso),
+        ),
+      )
+      .groupBy(transactions.pocketId, pockets.name, pockets.icon, pockets.color)
+      .orderBy(desc(spentExpr));
+  },
+
+  findMonthlySpendingSeriesQuery: (db: Db, startIso: string, endIso: string) => {
+    const monthExpr = sql<string>`strftime('%Y-%m', ${transactions.occurredAt})`;
+    const spentExpr = sql<number>`COALESCE(SUM(${transactions.amountCents}), 0)`;
+
+    return db
+      .select({
+        month: monthExpr,
+        spentCents: spentExpr,
+      })
+      .from(transactions)
+      .where(
+        and(
+          isNull(transactions.deletedAt),
+          eq(transactions.type, 'expense'),
+          gte(transactions.occurredAt, startIso),
+          lt(transactions.occurredAt, endIso),
+        ),
+      )
+      .groupBy(monthExpr)
+      .orderBy(asc(monthExpr));
+  },
+
   findById: (db: Db, id: string): Transaction | undefined =>
     transactionRepository.findByIdQuery(db, id).get(),
 
@@ -402,6 +462,27 @@ export const transactionRepository = {
       .all()
       .map((row) => ({
         pocketId: row.pocketId,
+        spentCents: cents(Number(row.spentCents)),
+      })),
+
+  getSpendingByPocketInRange: (db: Db, startIso: string, endIso: string): PocketSpendingRow[] =>
+    transactionRepository
+      .findSpendingByPocketInRangeQuery(db, startIso, endIso)
+      .all()
+      .map((row) => ({
+        pocketId: row.pocketId,
+        pocketName: row.pocketName,
+        pocketIcon: row.pocketIcon,
+        pocketColor: row.pocketColor,
+        spentCents: cents(Number(row.spentCents)),
+      })),
+
+  getMonthlySpendingSeries: (db: Db, startIso: string, endIso: string): MonthlySpendingRow[] =>
+    transactionRepository
+      .findMonthlySpendingSeriesQuery(db, startIso, endIso)
+      .all()
+      .map((row) => ({
+        month: row.month,
         spentCents: cents(Number(row.spentCents)),
       })),
 };

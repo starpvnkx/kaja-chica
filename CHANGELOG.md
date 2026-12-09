@@ -8,7 +8,13 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### Added
 
-- **M2 — Bolsillos inteligentes (en curso)**
+- **M3 — Estadísticas y gráficas (en curso · pasos 1–3)**
+  - **Selector de moneda `NIO` (`C$`) / `USD` (`$`)**: persistido en SQLite mediante `settingsStore`, conmutador en `Ajustes` y formato reactivo en toda la app (`useCurrency`, `useFormatMoney`, formularios y pantallas).
+  - **Consultas SQL agregadas (`transactionRepository`)**: `findSpendingByPocketInRangeQuery` (ordenadas de mayor a menor gasto) y `findMonthlySpendingSeriesQuery` (serie mensual agrupada por `YYYY-MM`), más hook reactivo `hooks/useStats.ts`.
+  - **Componentes de gráficas Neon Luxe (`components/charts/`)**: `DonutChart` y `PocketSpendingBars` en SVG (`react-native-svg`) usando exclusivamente colores de la paleta oficial (`rose`, `white`/`ink`, `volt`, `amber`, `flame`) con selección interactiva al tocar para inspeccionar el monto exacto y porcentaje.
+  - **Pantalla de Estadísticas (`app/(tabs)/stats.tsx`)**: selector de periodo (`Este mes` / `Esta semana`), tarjeta exclusiva de resumen del periodo anterior (_Gastado_ y _Ahorrado / Sobrante_, removiendo el aviso previo de `Bolsillos`), gráfica circular y barras ordenadas por bolsillo, y estado vacío guiado cuando no hay gastos.
+  - **Pruebas M3 y moneda**: tests unitarios de `USD`/`getCurrencySymbol` (100% cobertura en `domain/`), persistencia de moneda en `settingsStore`, agregaciones SQLite en `transactionRepository` y componentes `StatsCharts` con RNTL.
+- **M2 — Bolsillos inteligentes (completado)**
   - **Paleta definitiva Neon Luxe editorial**: base en negro profundo (`ink #0D0303`, `surface #171112`) y blanco glacial (`white #EFF8FF`) con acentos dosificados en **Neon Rose** (`rose #FF0055` para punto del logo, botón `+` flotante y glow del Hero) y **Acid Volt** (`volt #BBEF1F` esporádico para transacciones positivas y progreso), más alertas diferenciadas **Amber** (`#F59E0B` en 50%–90%) y **Flame** (`#FF4D1A` en >90% / excedido) en toda la app, docs y Google Slides.
   - **Transferencias entre bolsillos y deshacer agrupado**: `transferBetweenPockets`, `TransferForm`, modal [app/transfer/new.tsx](app/transfer/new.tsx) accesible desde `Bolsillos`, impacto neto en el presupuesto del periodo del bolsillo, y `undoTransactionGroup` por `group_id`.
   - **Toggle de sobrante (`carryOver`) por bolsillo**: interruptor en `PocketForm` para activar/desactivar que el presupuesto no gastado del periodo anterior se sume al periodo actual.

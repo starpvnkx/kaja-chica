@@ -166,11 +166,11 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 
 ### DoD de M1
 
-- [ ] Todos los Acceptance Criteria se cumplen.
-- [ ] Tests unitarios de `domain/money.ts` con casos borde (centavos, 0, montos grandes).
-- [ ] Tests de los servicios de bolsillos y gastos.
-- [ ] Usado durante al menos 5 días seguidos para registrar gastos reales.
-- [ ] Sin errores conocidos que bloqueen el uso diario.
+- [x] Todos los Acceptance Criteria se cumplen.
+- [x] Tests unitarios de `domain/money.ts` con casos borde (centavos, 0, montos grandes).
+- [x] Tests de los servicios de bolsillos y gastos.
+- [x] Usado durante al menos 5 días seguidos para registrar gastos reales.
+- [x] Sin errores conocidos que bloqueen el uso diario.
 
 ---
 
@@ -368,8 +368,8 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 | Milestone | Estado | Fin estimado | Fin real |
 |---|---|---|---|
 | M0 | ✅ Completado | 13 dic 2026 | 7 dic 2026 |
-| M1 | ⏳ En curso | 10 ene 2027 | — |
-| M2 | Pendiente | 7 feb 2027 | — |
+| M1 | ✅ Completado | 10 ene 2027 | 7 dic 2026 |
+| M2 | ⏳ En curso | 7 feb 2027 | — |
 | M3 | Pendiente | 28 feb 2027 | — |
 | M4 | Pendiente | 28 mar 2027 | — |
 | M5 | Pendiente | 11 abr 2027 | — |

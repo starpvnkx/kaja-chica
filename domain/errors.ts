@@ -5,7 +5,12 @@ export type DomainErrorCode =
   | 'INVALID_BUDGET'
   | 'INVALID_DATE'
   | 'POCKET_NOT_FOUND'
-  | 'TRANSACTION_NOT_FOUND';
+  | 'TRANSACTION_NOT_FOUND'
+  | 'DISTRIBUTION_MISMATCH'
+  | 'EMPTY_ALLOCATIONS'
+  | 'INVALID_RULE_NAME'
+  | 'INVALID_RULE_PERCENTS'
+  | 'RULE_NOT_FOUND';
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;

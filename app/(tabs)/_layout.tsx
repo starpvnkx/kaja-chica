@@ -1,5 +1,5 @@
 import { Tabs, useRouter } from 'expo-router';
-import { BarChart3, Plus, Settings, Wallet, X } from 'lucide-react-native';
+import { BarChart3, Home, Plus, Settings, Wallet, X } from 'lucide-react-native';
 import { type ComponentProps, useState } from 'react';
 import { View } from 'react-native';
 
@@ -12,13 +12,15 @@ type FloatingTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['t
 
 function TabGlyph({ routeName, color }: { readonly routeName: string; readonly color: string }) {
   switch (routeName) {
+    case 'pockets':
+      return <Wallet color={color} size={19} strokeWidth={2} />;
     case 'stats':
       return <BarChart3 color={color} size={19} strokeWidth={2} />;
     case 'settings':
       return <Settings color={color} size={19} strokeWidth={2} />;
     case 'index':
     default:
-      return <Wallet color={color} size={19} strokeWidth={2} />;
+      return <Home color={color} size={19} strokeWidth={2} />;
   }
 }
 
@@ -34,8 +36,12 @@ function FloatingTabBar({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const bottomOffset = Math.max(insets.bottom, 12) + 6;
-  const leftRoutes = state.routes.filter((route) => route.name === 'index');
-  const rightRoutes = state.routes.filter((route) => route.name !== 'index');
+  const leftRoutes = state.routes.filter(
+    (route) => route.name === 'index' || route.name === 'pockets',
+  );
+  const rightRoutes = state.routes.filter(
+    (route) => route.name !== 'index' && route.name !== 'pockets',
+  );
 
   const renderTabButton = (route: (typeof state.routes)[number]) => {
     const routeIndex = state.routes.findIndex((item) => item.key === route.key);
@@ -94,6 +100,11 @@ function FloatingTabBar({
     router.push('/expense/new');
   };
 
+  const handleOpenIncome = () => {
+    setMenuOpen(false);
+    router.push('/income/new');
+  };
+
   const handleOpenPocket = () => {
     setMenuOpen(false);
     router.push('/pocket/new');
@@ -105,6 +116,7 @@ function FloatingTabBar({
         bottomOffset={bottomOffset + 76}
         onClose={() => setMenuOpen(false)}
         onSelectExpense={handleOpenExpense}
+        onSelectIncome={handleOpenIncome}
         onSelectPocket={handleOpenPocket}
         visible={menuOpen}
       />
@@ -186,6 +198,12 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: es.tabs.home,
+        }}
+      />
+      <Tabs.Screen
+        name="pockets"
+        options={{
+          title: es.tabs.pockets,
         }}
       />
       <Tabs.Screen

@@ -11,6 +11,8 @@ export type ProgressBarTrackTone = 'dark' | 'hero';
 export interface ProgressBarProps {
   readonly progress: number;
   readonly exceeded?: boolean;
+  readonly warning?: boolean;
+  readonly carryOverRatio?: number;
   readonly size?: ProgressBarSize;
   readonly trackTone?: ProgressBarTrackTone;
   readonly className?: string;
@@ -31,6 +33,8 @@ const TRACK_CLASSES: Record<ProgressBarTrackTone, string> = {
 export function ProgressBar({
   progress,
   exceeded,
+  warning = false,
+  carryOverRatio = 0,
   size = 'md',
   trackTone = 'dark',
   className = '',
@@ -40,29 +44,45 @@ export function ProgressBar({
   const { isDark } = useAppTheme();
   const safeProgress = Number.isFinite(progress) ? Math.max(0, progress) : 0;
   const isExceeded = exceeded ?? safeProgress > 1;
+  const isWarning = !isExceeded && warning;
   const rawPercent = Math.round(safeProgress * 100);
   const clampedPercent = Math.min(100, rawPercent);
+  const safeCarryRatio = Number.isFinite(carryOverRatio)
+    ? Math.min(1, Math.max(0, carryOverRatio))
+    : 0;
+  const carryPercent = Math.round(safeCarryRatio * 100);
 
   const fillColorClass = isExceeded
     ? 'bg-coral'
-    : trackTone === 'hero'
-      ? 'bg-lime'
-      : 'bg-royal dark:bg-lime';
+    : isWarning
+      ? 'bg-amber'
+      : trackTone === 'hero'
+        ? 'bg-lime'
+        : 'bg-royal dark:bg-lime';
 
   const glowColor = isExceeded
     ? COLORS.coral
-    : trackTone === 'hero' || isDark
-      ? COLORS.lime
-      : COLORS.royal;
+    : isWarning
+      ? COLORS.amber
+      : trackTone === 'hero' || isDark
+        ? COLORS.lime
+        : COLORS.royal;
 
   return (
     <View
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: rawPercent }}
-      className={`w-full overflow-hidden rounded-full ${SIZE_CLASSES[size]} ${TRACK_CLASSES[trackTone]} ${className}`.trim()}
+      className={`relative w-full overflow-hidden rounded-full ${SIZE_CLASSES[size]} ${TRACK_CLASSES[trackTone]} ${className}`.trim()}
       testID={testID}
     >
+      {carryPercent > 0 ? (
+        <View
+          className="absolute bottom-0 right-0 top-0 rounded-r-full bg-emerald/45 dark:bg-emerald/40"
+          style={{ width: `${carryPercent}%` }}
+          testID={testID ? `${testID}-carry-over` : 'progress-bar-carry-over'}
+        />
+      ) : null}
       <View
         className={`h-full rounded-full ${fillColorClass}`}
         style={{

@@ -1,4 +1,13 @@
-import { Coins, Moon, ShieldCheck, Smartphone, Sun } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import {
+  ChevronRight,
+  Coins,
+  Moon,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  Sun,
+} from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -33,8 +42,10 @@ function ThemeOptionIcon({ id, color }: { readonly id: ThemePreference; readonly
 }
 
 export default function SettingsScreen() {
+  const router = useRouter();
   const { isDark, themePreference } = useAppTheme();
   const setThemePreference = useSetThemePreference();
+  const chevronColor = isDark ? `${COLORS.white}66` : `${COLORS.ink}55`;
 
   return (
     <View className="flex-1 bg-white dark:bg-ink">
@@ -91,6 +102,24 @@ export default function SettingsScreen() {
                 );
               })}
             </View>
+          </Card>
+
+          <Card
+            className="flex-row items-center gap-3.5"
+            onPress={() => router.push('/rules')}
+            testID="settings-rules-card"
+            variant="glass"
+          >
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
+              <SlidersHorizontal color={COLORS.lime} size={18} strokeWidth={1.9} />
+            </View>
+            <View className="flex-1">
+              <Text variant="subtitle">{es.settings.rulesTitle}</Text>
+              <Text className="mt-0.5" tone="muted" variant="caption">
+                {es.settings.rulesDescription}
+              </Text>
+            </View>
+            <ChevronRight color={chevronColor} size={18} strokeWidth={2} />
           </Card>
 
           <Card className="flex-row items-start gap-3.5" variant="glass">

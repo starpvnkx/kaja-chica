@@ -1,49 +1,101 @@
 import { useRouter } from 'expo-router';
-import { AlertTriangle } from 'lucide-react-native';
-import { ScrollView, View } from 'react-native';
+import {
+  AlertTriangle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronRight,
+  Wallet,
+} from 'lucide-react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PocketList } from '@/components/pockets';
-import { AmbientBackground, Card, HeroAmount, ProgressBar, Text } from '@/components/ui';
-import { formatMoney } from '@/domain/money';
-import { usePocketSummaries } from '@/hooks/usePockets';
+import {
+  AmbientBackground,
+  Card,
+  HeroAmount,
+  ProgressBar,
+  SpringPressable,
+  Text,
+} from '@/components/ui';
+import { ZERO_CENTS, cents, formatMoney } from '@/domain/money';
+import type { Transaction } from '@/domain/types';
+import { useMoneyCentral } from '@/hooks/useMoneyCentral';
+import { usePockets } from '@/hooks/usePockets';
 import { es } from '@/i18n/es';
+import { formatShortDay } from '@/lib/date';
 import { COLORS } from '@/lib/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const {
-    summaries,
-    totalBudgetCents,
-    totalSpentCents,
-    totalRemainingCents,
-    totalProgress,
-    totalExceeded,
-    exceededCount,
-  } = usePocketSummaries();
+  const central = useMoneyCentral();
+  const pockets = usePockets();
 
-  const handleOpenNewPocket = () => {
-    router.push('/pocket/new');
-  };
-
-  const handleOpenPocket = (id: string) => {
-    router.push({ pathname: '/pocket/[id]', params: { id } });
-  };
+  const pocketNameById = new Map(pockets.map((p) => [p.id, p.name]));
+  const isOverBudgeted = central.unallocatedCents < ZERO_CENTS;
 
   const exceededBannerText =
-    exceededCount === 1
+    central.exceededCount === 1
       ? es.home.exceededBannerSingular
-      : es.home.exceededBannerPlural(exceededCount);
+      : es.home.exceededBannerPlural(central.exceededCount);
+
+  const renderTransactionItem = ({
+    item: tx,
+    index,
+  }: {
+    readonly item: Transaction;
+    readonly index: number;
+  }) => {
+    const isIncome = tx.type === 'income';
+    const categoryLabel = tx.pocketId
+      ? (pocketNameById.get(tx.pocketId) ?? es.home.generalLabel)
+      : es.home.generalLabel;
+    const title =
+      tx.note ?? (isIncome ? es.expenses.defaultIncomeLabel : es.expenses.defaultExpenseLabel);
+    const isLast = index === central.recentTransactions.length - 1;
+
+    return (
+      <Pressable
+        className={`flex-row items-center gap-3 py-3 active:opacity-70 ${isLast ? '' : 'border-b border-ink/10 dark:border-white/10'}`}
+        disabled={!tx.pocketId}
+        onPress={
+          tx.pocketId
+            ? () =>
+                router.push({
+                  pathname: '/pocket/[id]',
+                  params: { id: tx.pocketId as string },
+                })
+            : undefined
+        }
+      >
+        <View
+          className={`h-8 w-8 items-center justify-center rounded-full ${isIncome ? 'bg-emerald/15' : 'bg-coral/15'}`}
+        >
+          {isIncome ? (
+            <ArrowDownLeft color={COLORS.emerald} size={15} strokeWidth={2.2} />
+          ) : (
+            <ArrowUpRight color={COLORS.coral} size={15} strokeWidth={2.2} />
+          )}
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} variant="body">
+            {title}
+          </Text>
+          <Text numberOfLines={1} tone="muted" variant="caption">
+            {`${categoryLabel} · ${formatShortDay(tx.occurredAt, es.dates)}`}
+          </Text>
+        </View>
+        <Text tabular tone={isIncome ? 'positive' : 'default'} variant="amount">
+          {`${isIncome ? '+' : '-'}${formatMoney(tx.amountCents)}`}
+        </Text>
+      </Pressable>
+    );
+  };
 
   return (
     <View className="flex-1 bg-white dark:bg-ink">
       <AmbientBackground />
       <SafeAreaView className="flex-1" edges={['top']}>
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="gap-5 px-5 pb-28 pt-3"
-          showsVerticalScrollIndicator={false}
-        >
+        <View className="flex-1 gap-4 px-5 pt-3">
           <View className="flex-row items-center justify-between">
             <Text accessibilityRole="header" variant="title">
               {es.app.brandName}
@@ -58,54 +110,136 @@ export default function HomeScreen() {
               {es.home.heroLabel}
             </Text>
             <HeroAmount
-              amountCents={totalRemainingCents}
-              className="mt-1.5"
+              amountCents={central.monthlyBalanceCents}
+              className="mt-1"
               onDark
-              tone={totalExceeded ? 'danger' : 'default'}
+              tone={central.monthlyBalanceCents < ZERO_CENTS ? 'danger' : 'default'}
             />
-            <Text className="mt-1 text-white/75" tabular tone="onPrimary" variant="caption">
-              {es.home.heroSpentOf(formatMoney(totalSpentCents), formatMoney(totalBudgetCents))}
-            </Text>
-            <View className="mt-4">
+
+            <View className="mt-3.5 flex-row gap-3 border-t border-white/15 pt-3">
+              <View className="flex-1">
+                <Text className="text-white/70" variant="caption">
+                  {es.home.heroIncomeLabel}
+                </Text>
+                <Text className="mt-0.5 text-lime" tabular variant="subtitle">
+                  {`+${formatMoney(central.monthlyIncomeCents)}`}
+                </Text>
+              </View>
+              <View className="flex-1">
+                <Text className="text-white/70" variant="caption">
+                  {es.home.heroExpenseLabel}
+                </Text>
+                <Text className="mt-0.5" tabular tone="onPrimary" variant="subtitle">
+                  {`-${formatMoney(central.monthlyExpenseCents)}`}
+                </Text>
+              </View>
+            </View>
+
+            <View className="mt-3.5 gap-1.5">
+              <Text className="text-white/75" tabular tone="onPrimary" variant="caption">
+                {es.home.heroBudgetUsage(
+                  formatMoney(central.totalSpentCents),
+                  formatMoney(central.totalBudgetCents),
+                )}
+              </Text>
               <ProgressBar
-                exceeded={totalExceeded}
-                progress={totalProgress}
+                exceeded={central.totalCritical}
+                progress={central.totalProgress}
                 size="md"
                 trackTone="hero"
+                warning={central.totalNearLimit}
               />
             </View>
           </Card>
 
-          {exceededCount > 0 ? (
-            <View className="flex-row items-center gap-3 rounded-[20px] border border-coral/35 bg-coral/15 px-4 py-3.5">
-              <AlertTriangle color={COLORS.coral} size={18} strokeWidth={2} />
+          <Card
+            className="gap-2.5"
+            onPress={() => router.push('/(tabs)/pockets')}
+            testID="home-allocation-card"
+            variant="glass"
+          >
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2">
+                <Wallet color={COLORS.royal} size={16} strokeWidth={2} />
+                <Text variant="subtitle">{es.home.allocationTitle}</Text>
+              </View>
+              <View className="flex-row items-center gap-1">
+                <Text tone="accent" variant="caption">
+                  {es.home.viewPocketsAction}
+                </Text>
+                <ChevronRight color={COLORS.royal} size={15} strokeWidth={2} />
+              </View>
+            </View>
+
+            <View className="flex-row gap-2.5">
+              <View className="flex-1 rounded-xl border border-ink/10 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-ink/40">
+                <Text tone="muted" variant="caption">
+                  {es.home.reservedLabel}
+                </Text>
+                <Text className="mt-0.5" tabular variant="subtitle">
+                  {formatMoney(central.totalBudgetCents)}
+                </Text>
+              </View>
+              <View className="flex-1 rounded-xl border border-ink/10 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-ink/40">
+                <Text tone={isOverBudgeted ? 'danger' : 'muted'} variant="caption">
+                  {isOverBudgeted ? es.home.overBudgetedLabel : es.home.unallocatedLabel}
+                </Text>
+                <Text
+                  className="mt-0.5"
+                  tabular
+                  tone={isOverBudgeted ? 'danger' : 'positive'}
+                  variant="subtitle"
+                >
+                  {formatMoney(
+                    isOverBudgeted
+                      ? cents(Math.abs(central.unallocatedCents))
+                      : central.unallocatedCents,
+                  )}
+                </Text>
+              </View>
+            </View>
+          </Card>
+
+          {central.exceededCount > 0 ? (
+            <SpringPressable
+              className="flex-row items-center gap-3 rounded-[18px] border border-coral/35 bg-coral/15 px-4 py-2.5"
+              haptic="light"
+              onPress={() => router.push('/(tabs)/pockets')}
+              scaleTo={0.98}
+            >
+              <AlertTriangle color={COLORS.coral} size={16} strokeWidth={2} />
               <Text className="flex-1" tone="danger" variant="caption">
                 {exceededBannerText}
               </Text>
-            </View>
+              <ChevronRight color={COLORS.coral} size={15} strokeWidth={2} />
+            </SpringPressable>
           ) : null}
 
-          <View className="gap-3">
-            <View className="flex-row items-center justify-between">
-              <Text tone="muted" variant="label">
-                {es.home.pocketsSectionTitle}
-              </Text>
-              {summaries.length > 0 ? (
-                <View className="rounded-full border border-ink/10 bg-white/90 px-2.5 py-0.5 dark:border-white/15 dark:bg-navy/70">
-                  <Text tabular tone="accent" variant="caption">
-                    {summaries.length}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
+          <View className="flex-1 gap-2">
+            <Text tone="muted" variant="label">
+              {es.home.recentTitle}
+            </Text>
 
-            <PocketList
-              onPressCreate={handleOpenNewPocket}
-              onPressPocket={handleOpenPocket}
-              summaries={summaries}
-            />
+            {central.recentTransactions.length === 0 ? (
+              <View className="items-center py-6">
+                <Text variant="subtitle">{es.home.recentEmptyTitle}</Text>
+                <Text className="mt-1 text-center" tone="muted" variant="caption">
+                  {es.home.recentEmptyDescription}
+                </Text>
+              </View>
+            ) : (
+              <FlatList
+                className="flex-1"
+                contentContainerStyle={{ paddingBottom: 108 }}
+                data={central.recentTransactions}
+                keyExtractor={(item) => item.id}
+                renderItem={renderTransactionItem}
+                showsVerticalScrollIndicator={false}
+                testID="home-recent-list"
+              />
+            )}
           </View>
-        </ScrollView>
+        </View>
       </SafeAreaView>
     </View>
   );

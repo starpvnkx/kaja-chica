@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronRight, FolderPlus } from 'lucide-react-native';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, FolderPlus } from 'lucide-react-native';
 import { Modal, Pressable, View } from 'react-native';
 
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -14,6 +14,7 @@ export interface QuickActionMenuProps {
   readonly bottomOffset: number;
   readonly onClose: () => void;
   readonly onSelectExpense: () => void;
+  readonly onSelectIncome: () => void;
   readonly onSelectPocket: () => void;
 }
 
@@ -22,6 +23,7 @@ export function QuickActionMenu({
   bottomOffset,
   onClose,
   onSelectExpense,
+  onSelectIncome,
   onSelectPocket,
 }: QuickActionMenuProps) {
   const { isDark } = useAppTheme();
@@ -98,12 +100,34 @@ export function QuickActionMenu({
               accessibilityRole="button"
               className="flex-row items-center gap-3.5 px-4 py-3.5"
               haptic="light"
+              onPress={onSelectIncome}
+              scaleTo={0.98}
+              testID="quick-action-income"
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
+                <ArrowDownLeft color={COLORS.lime} size={20} strokeWidth={2.2} />
+              </View>
+              <View className="flex-1">
+                <Text variant="subtitle">{es.tabs.quickAddIncomeTitle}</Text>
+                <Text className="mt-0.5" tone="muted" variant="caption">
+                  {es.tabs.quickAddIncomeSubtitle}
+                </Text>
+              </View>
+              <ChevronRight color={chevronColor} size={18} strokeWidth={2} />
+            </SpringPressable>
+
+            <View className="ml-[72px] h-px bg-ink/10 dark:bg-white/10" />
+
+            <SpringPressable
+              accessibilityRole="button"
+              className="flex-row items-center gap-3.5 px-4 py-3.5"
+              haptic="light"
               onPress={onSelectPocket}
               scaleTo={0.98}
               testID="quick-action-pocket"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-ink bg-ink dark:border-lime/25 dark:bg-lime/15">
-                <FolderPlus color={COLORS.lime} size={20} strokeWidth={2} />
+              <View className="h-11 w-11 items-center justify-center rounded-2xl border border-royal/25 bg-royal/15 dark:border-royal/35 dark:bg-royal/20">
+                <FolderPlus color={COLORS.royal} size={20} strokeWidth={2} />
               </View>
               <View className="flex-1">
                 <Text variant="subtitle">{es.tabs.quickAddPocketTitle}</Text>

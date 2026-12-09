@@ -133,12 +133,12 @@ El proceso detallado de cada milestone, con sus Acceptance Criteria, su Definiti
 
 ### Milestone 1: MVP
 
-- [ ] Crear, editar, archivar y borrar bolsillos (nombre, ícono, color y presupuesto).
-- [ ] Registro rápido de gastos (monto, luego bolsillo, luego guardar).
-- [ ] Pantalla principal con el total y la lista de bolsillos con barra de progreso.
-- [ ] Detalle de cada bolsillo con su historial de movimientos.
-- [ ] Editar y borrar movimientos.
-- [ ] Utilidades de dinero: conversión a centavos y formato de moneda.
+- [x] Crear, editar, archivar y borrar bolsillos (nombre, ícono, color y presupuesto).
+- [x] Registro rápido de gastos (monto, luego bolsillo, luego guardar).
+- [x] Pantalla principal con el total y la lista de bolsillos con barra de progreso.
+- [x] Detalle de cada bolsillo con su historial de movimientos.
+- [x] Editar y borrar movimientos.
+- [x] Utilidades de dinero: conversión a centavos y formato de moneda.
 
 **Listo cuando:** se puede usar en el día a día para registrar gastos por bolsillo.
 

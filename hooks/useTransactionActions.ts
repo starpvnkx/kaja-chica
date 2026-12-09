@@ -1,15 +1,25 @@
 import { useCallback } from 'react';
 
 import { db } from '@/db/client';
-import type { CreateExpenseInput, UpdateTransactionInput } from '@/domain/schemas';
+import type {
+  CreateExpenseInput,
+  DistributeIncomeInput,
+  UpdateTransactionInput,
+} from '@/domain/schemas';
 import { createExpense } from '@/services/createExpense';
 import { deleteTransaction } from '@/services/deleteTransaction';
+import { distributeIncome } from '@/services/distributeIncome';
 import { updateTransaction } from '@/services/updateTransaction';
 
 import { useAction } from './useAction';
 
 export function useCreateExpense() {
   const action = useCallback((input: CreateExpenseInput) => createExpense(db, input), []);
+  return useAction(action);
+}
+
+export function useDistributeIncome() {
+  const action = useCallback((input: DistributeIncomeInput) => distributeIncome(db, input), []);
   return useAction(action);
 }
 

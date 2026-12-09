@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
 import { type NewTransactionRow, pockets, transactions } from '@/db/schema';
@@ -21,15 +21,20 @@ export interface PocketBalanceRow {
 }
 
 export interface PocketSpentRow {
-  readonly pocketId: string;
+  readonly pocketId: string | null;
   readonly spentCents: Cents;
+}
+
+export interface PocketIncomeRow {
+  readonly pocketId: string | null;
+  readonly incomeCents: Cents;
 }
 
 export interface InsertTransactionInput {
   readonly id: string;
   readonly type: TransactionType;
   readonly amountCents: Cents;
-  readonly pocketId: string;
+  readonly pocketId: string | null;
   readonly toPocketId?: string | null;
   readonly groupId?: string | null;
   readonly occurredAt: string;
@@ -40,7 +45,7 @@ export interface InsertTransactionInput {
 
 export interface UpdateTransactionInput {
   readonly amountCents?: Cents;
-  readonly pocketId?: string;
+  readonly pocketId?: string | null;
   readonly toPocketId?: string | null;
   readonly occurredAt?: string;
   readonly note?: string | null;
@@ -157,6 +162,7 @@ export const transactionRepository = {
       .where(
         and(
           isNull(transactions.deletedAt),
+          isNotNull(transactions.pocketId),
           eq(transactions.type, 'expense'),
           gte(transactions.occurredAt, startIso),
           lt(transactions.occurredAt, endIso),
@@ -164,6 +170,60 @@ export const transactionRepository = {
       )
       .groupBy(transactions.pocketId);
   },
+
+  findPocketIncomeInRangeQuery: (db: Db, startIso: string, endIso: string) => {
+    const incomeExpr = sql<number>`COALESCE(SUM(${transactions.amountCents}), 0)`;
+
+    return db
+      .select({
+        pocketId: transactions.pocketId,
+        incomeCents: incomeExpr,
+      })
+      .from(transactions)
+      .where(
+        and(
+          isNull(transactions.deletedAt),
+          isNotNull(transactions.pocketId),
+          eq(transactions.type, 'income'),
+          gte(transactions.occurredAt, startIso),
+          lt(transactions.occurredAt, endIso),
+        ),
+      )
+      .groupBy(transactions.pocketId);
+  },
+
+  findPeriodTotalsQuery: (db: Db, startIso: string, endIso: string) => {
+    const incomeExpr = sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} = 'income' THEN ${transactions.amountCents} ELSE 0 END), 0)`;
+    const expenseExpr = sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} = 'expense' THEN ${transactions.amountCents} ELSE 0 END), 0)`;
+
+    return db
+      .select({
+        incomeCents: incomeExpr,
+        expenseCents: expenseExpr,
+      })
+      .from(transactions)
+      .where(
+        and(
+          isNull(transactions.deletedAt),
+          gte(transactions.occurredAt, startIso),
+          lt(transactions.occurredAt, endIso),
+        ),
+      );
+  },
+
+  findRecentInRangeQuery: (db: Db, startIso: string, endIso: string, limit = 10) =>
+    db
+      .select()
+      .from(transactions)
+      .where(
+        and(
+          isNull(transactions.deletedAt),
+          gte(transactions.occurredAt, startIso),
+          lt(transactions.occurredAt, endIso),
+        ),
+      )
+      .orderBy(desc(transactions.occurredAt), desc(transactions.createdAt))
+      .limit(limit),
 
   findById: (db: Db, id: string): Transaction | undefined =>
     transactionRepository.findByIdQuery(db, id).get(),

@@ -1,6 +1,6 @@
 import type { Cents } from './money';
 
-export type PeriodType = 'weekly' | 'monthly';
+export type PeriodType = 'weekly' | 'biweekly' | 'monthly';
 
 export type TransactionType = 'expense' | 'income' | 'transfer';
 
@@ -23,7 +23,7 @@ export interface Transaction {
   readonly id: string;
   readonly type: TransactionType;
   readonly amountCents: Cents;
-  readonly pocketId: string;
+  readonly pocketId: string | null;
   readonly toPocketId: string | null;
   readonly groupId: string | null;
   readonly occurredAt: string;
@@ -31,4 +31,22 @@ export interface Transaction {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly deletedAt: string | null;
+}
+
+export interface DistributionRule {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly deletedAt: string | null;
+}
+
+export interface DistributionRuleItem {
+  readonly ruleId: string;
+  readonly pocketId: string;
+  readonly percent: number;
+}
+
+export interface DistributionRuleWithItems extends DistributionRule {
+  readonly items: readonly DistributionRuleItem[];
 }

@@ -8,7 +8,18 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### Added
 
-- **M1 — MVP (en curso)**
+- **M2 — Bolsillos inteligentes (en curso)**
+  - **Central de dinero (`Inicio`) vs. Presupuestos (`Bolsillos`)**: dock inferior simétrico (`Inicio · Bolsillos · (+) · Estadísticas · Ajustes`), pantalla `Inicio` con balance mensual (`Ingresos − Gastos`), libre sin comprometer vs. reservado y actividad reciente del mes, y pestaña `Bolsillos` dedicada a presupuestos.
+  - **Ingresos generales y ahorro reservado del periodo anterior**: `pocket_id` nullable en `transactions` (migración `0003`), registro directo de ingresos en `Inicio` (`IncomeDistributor`), y cálculo de `savedFromPreviousCents` (`calculatePeriodSavings`) en `domain/balance.ts` para mostrar el presupuesto no gastado del periodo anterior en `Bolsillos` y estadísticas sin alterar los topes de los bolsillos.
+  - **Período quincenal (`biweekly`)** del 1–15 y 16–fin de mes UTC en `domain/period.ts`, `PocketForm`, `PocketCard` y `usePockets`.
+  - **Pulido visual y alertas**: fondo oscuro charcoal (`#16181D`), `royal` y `lime` más luminosos, degradados `heroLight` / `glassLightSheen` adaptados al modo claro, alerta ámbar-naranja (`amber` `#F5A623`) entre el 50% y el 90% del presupuesto, alerta crítica `coral` al superar el 90%, porción verde (`emerald`) para `carryOver`, lista `FlatList` minimalista scrolleable en `Inicio` y eliminación de la opción duplicada de reglas en `Ajustes`.
+  - Motor de períodos (`domain/period.ts`) con patrón _Strategy_ para presupuestos semanales (lunes a domingo UTC) y mensuales (1º al último día del mes UTC), más `getPreviousPeriod`, `isDateInPeriod` y `periodToIsoRange`.
+  - Cálculo de `carryOver` entre períodos, presupuesto efectivo y saldo de bolsillo en `domain/balance.ts`, integrado reactivamente en `usePockets` y `PocketCard`.
+  - Motor de distribución de ingresos (`domain/distribution.ts`) con estrategias de porcentaje (ajuste de centavos al primer bolsillo con porcentaje positivo), reparto equitativo y manual, respaldado por esquemas Zod en `domain/schemas.ts`.
+  - Esquema SQLite (`distribution_rules` y `distribution_rule_items`), migración Drizzle `0002` y repositorio `distributionRuleRepository`.
+  - Registro de ingresos con reparto entre bolsillos (`services/distributeIncome.ts`, `IncomeDistributor`, `app/income/new.tsx`, opción **Nuevo ingreso** en `QuickActionMenu`) y CRUD de reglas de reparto guardadas (`services/*DistributionRule.ts`, `DistributionRuleForm`, `app/rules/index.tsx`, `app/rules/new.tsx`, acceso desde `Ajustes`).
+  - Suite de pruebas unitarias (100% de cobertura en `domain/`), integración SQLite en memoria y componentes RNTL para períodos, reparto de ingresos y reglas guardadas.
+- **M1 — MVP (completado)**
   - Botón `+` central en el dock inferior flotante que abre un mini menú _Liquid Glass_ (`QuickActionMenu`) para elegir entre **Nuevo gasto** o **Nuevo bolsillo** desde cualquier pestaña.
   - Modo Claro / Oscuro / Sistema (`darkMode: 'class'` en NativeWind, `settingsRepository`, `settingsStore` con Zustand persistido en SQLite y selector _Apariencia_ en `Ajustes`) + `GlassBackdrop` multiplataforma que elimina las advertencias de `BlurView` (`dimezisBlurView`) en Android.
   - Pulido visual estilo iOS (_Liquid Glass_): dock inferior flotante tipo píldora con `expo-blur`, glassmorfismo real con bordes especulares y fondo ambiental (`AmbientBackground`), montos hero con decimales atenuados (`HeroAmount`), encabezados tipo iOS Sheet con _grab handle_ (`SheetHeader`), _Segmented Control_ en `PocketForm`, lista _inset-grouped_ en `TransactionList`, físicas _spring_ (`SpringPressable`) y respuesta háptica (`expo-haptics`).

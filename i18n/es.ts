@@ -33,10 +33,10 @@ const pocketIcons: Record<PocketIconId, string> = {
 };
 
 const pocketColors: Record<PocketColorToken, string> = {
-  sunglow: 'Sunglow',
-  blueberry: 'Blueberry',
-  beer: 'Beer',
+  sunglow: 'Dorado',
   white: 'Blanco',
+  beer: 'Ámbar',
+  ink: 'Obsidian',
 };
 
 export const es = {

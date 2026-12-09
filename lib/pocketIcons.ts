@@ -3,10 +3,12 @@ import { COLORS } from '@/lib/theme';
 
 export function normalizePocketColor(color: string): PocketColorToken {
   switch (color) {
+    case 'ink':
     case 'blueberry':
     case 'royal':
-      return 'blueberry';
+      return 'ink';
     case 'beer':
+    case 'coral':
       return 'beer';
     case 'white':
       return 'white';
@@ -19,9 +21,10 @@ export function normalizePocketColor(color: string): PocketColorToken {
 
 export function getPocketColorHex(color: string): string {
   switch (color) {
+    case 'ink':
     case 'blueberry':
     case 'royal':
-      return COLORS.blueberry;
+      return COLORS.white;
     case 'beer':
     case 'amber':
       return COLORS.beer;
@@ -29,7 +32,7 @@ export function getPocketColorHex(color: string): string {
     case 'coral':
       return COLORS.scarlet;
     case 'white':
-      return COLORS.white;
+      return COLORS.ink;
     case 'sunglow':
     case 'lime':
     default:

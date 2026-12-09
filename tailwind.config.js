@@ -7,12 +7,11 @@ module.exports = {
     extend: {
       colors: {
         ink: '#07080B',
-        surface: '#12141A',
-        blueberry: '#4886FF',
+        surface: '#121318',
         sunglow: '#FFD231',
         beer: '#FF881A',
         mint: '#22D38A',
-        white: '#F7F8FC',
+        white: '#F8F9FB',
         scarlet: '#FF2E4C',
       },
     },

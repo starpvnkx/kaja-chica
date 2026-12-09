@@ -33,9 +33,9 @@ const pocketIcons: Record<PocketIconId, string> = {
 };
 
 const pocketColors: Record<PocketColorToken, string> = {
-  lime: 'Lima',
+  lime: 'Amarillo',
   royal: 'Azul',
-  coral: 'Coral',
+  coral: 'Escarlata',
   white: 'Blanco',
 };
 

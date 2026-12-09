@@ -1,17 +1,17 @@
 export const COLORS = {
-  ink: '#16181D',
-  navy: '#20242E',
-  royal: '#4C6FFF',
-  lime: '#D5F97A',
-  amber: '#F5A623',
-  emerald: '#34D399',
+  ink: '#080A0F',
+  navy: '#131720',
+  royal: '#4886FF',
+  lime: '#FFD231',
+  amber: '#FF881A',
+  emerald: '#22D38A',
   white: '#F7F8FC',
-  coral: '#FF6B6B',
+  coral: '#FF2E4C',
 } as const;
 
 export const GRADIENTS = {
-  hero: [COLORS.royal, '#263469', COLORS.ink] as const,
-  heroLight: ['#5B7BFF', COLORS.royal, '#2945C8'] as const,
-  glassDarkSheen: ['rgba(247, 248, 252, 0.08)', 'rgba(32, 36, 46, 0.24)'] as const,
-  glassLightSheen: ['rgba(255, 255, 255, 0.96)', 'rgba(230, 237, 255, 0.72)'] as const,
+  hero: [COLORS.royal, '#1C3570', COLORS.ink] as const,
+  heroLight: ['#639BFF', COLORS.royal, '#2560E0'] as const,
+  glassDarkSheen: ['rgba(247, 248, 252, 0.06)', 'rgba(19, 23, 32, 0.30)'] as const,
+  glassLightSheen: ['rgba(255, 255, 255, 0.98)', 'rgba(232, 240, 255, 0.78)'] as const,
 } as const;

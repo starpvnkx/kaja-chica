@@ -6,14 +6,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: '#16181D',
-        navy: '#20242E',
-        royal: '#4C6FFF',
-        lime: '#D5F97A',
-        amber: '#F5A623',
-        emerald: '#34D399',
+        ink: '#080A0F',
+        navy: '#131720',
+        royal: '#4886FF',
+        lime: '#FFD231',
+        amber: '#FF881A',
+        emerald: '#22D38A',
         white: '#F7F8FC',
-        coral: '#FF6B6B',
+        coral: '#FF2E4C',
       },
     },
   },

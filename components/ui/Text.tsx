@@ -2,7 +2,8 @@ import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
 export type TextVariant = 'hero' | 'title' | 'subtitle' | 'body' | 'caption' | 'label' | 'amount';
 
-export type TextTone = 'default' | 'muted' | 'accent' | 'danger' | 'onPrimary' | 'onAccent';
+export type TextTone =
+  'default' | 'muted' | 'accent' | 'danger' | 'warning' | 'positive' | 'onPrimary' | 'onAccent';
 
 export interface TextProps extends RNTextProps {
   readonly variant?: TextVariant;
@@ -26,6 +27,8 @@ const TONE_CLASSES: Record<TextTone, string> = {
   muted: 'text-ink/60 dark:text-white/70',
   accent: 'text-royal dark:text-lime',
   danger: 'text-coral',
+  warning: 'text-ink dark:text-amber',
+  positive: 'text-ink dark:text-emerald',
   onPrimary: 'text-white',
   onAccent: 'text-ink',
 };

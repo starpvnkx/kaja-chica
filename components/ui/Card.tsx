@@ -52,7 +52,7 @@ export function Card({
         }
       >
         <LinearGradient
-          colors={[...GRADIENTS.hero]}
+          colors={isDark ? [...GRADIENTS.hero] : [...GRADIENTS.heroLight]}
           end={{ x: 1, y: 1 }}
           start={{ x: 0, y: 0 }}
           style={StyleSheet.absoluteFill}

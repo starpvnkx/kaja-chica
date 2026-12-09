@@ -66,6 +66,28 @@ describe('services/income and distribution rules', () => {
       expect(transactionRepository.getPocketBalanceCents(ctx.db, 'p-fun')).toBe(20000);
     });
 
+    it('records a general income directly into Money Central when allocations are empty', () => {
+      const result = distributeIncome(
+        ctx.db,
+        {
+          totalCents: toCents('2500'),
+          allocations: [],
+          occurredAt: '2026-12-08T09:00:00.000Z',
+          note: 'Salario',
+        },
+        nextId,
+      );
+
+      expect(result.transactions).toHaveLength(1);
+      expect(result.transactions[0]?.pocketId).toBeNull();
+      expect(result.transactions[0]?.amountCents).toBe(250000);
+
+      const totals = transactionRepository
+        .findPeriodTotalsQuery(ctx.db, '2026-12-01T00:00:00.000Z', '2027-01-01T00:00:00.000Z')
+        .get();
+      expect(Number(totals?.incomeCents ?? 0)).toBe(250000);
+    });
+
     it('rejects mismatched allocations or unknown pocket without partial writes', () => {
       expect(() =>
         distributeIncome(

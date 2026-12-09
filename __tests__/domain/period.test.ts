@@ -73,6 +73,36 @@ describe('domain/period', () => {
     });
   });
 
+  describe('biweekly strategy (1-15 and 16-end of month)', () => {
+    it('handles first half (days 1-15) and previous second half across month/year', () => {
+      const firstHalf = getCurrentPeriod('biweekly', new Date('2027-01-10T12:00:00.000Z'));
+      expect(periodToIsoRange(firstHalf)).toEqual({
+        startIso: '2027-01-01T00:00:00.000Z',
+        endIso: '2027-01-16T00:00:00.000Z',
+      });
+
+      const prevHalf = getPreviousPeriod('biweekly', firstHalf);
+      expect(periodToIsoRange(prevHalf)).toEqual({
+        startIso: '2026-12-16T00:00:00.000Z',
+        endIso: '2027-01-01T00:00:00.000Z',
+      });
+    });
+
+    it('handles second half (days 16-end) including leap-year February', () => {
+      const secondHalf = getCurrentPeriod('biweekly', new Date('2028-02-29T20:00:00.000Z'));
+      expect(periodToIsoRange(secondHalf)).toEqual({
+        startIso: '2028-02-16T00:00:00.000Z',
+        endIso: '2028-03-01T00:00:00.000Z',
+      });
+
+      const prevHalf = getPreviousPeriod('biweekly', secondHalf);
+      expect(periodToIsoRange(prevHalf)).toEqual({
+        startIso: '2028-02-01T00:00:00.000Z',
+        endIso: '2028-02-16T00:00:00.000Z',
+      });
+    });
+  });
+
   describe('isDateInPeriod & default now', () => {
     it('treats start as inclusive and end as exclusive', () => {
       const range = getCurrentPeriod('monthly', new Date('2026-12-10T00:00:00.000Z'));

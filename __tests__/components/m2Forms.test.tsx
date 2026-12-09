@@ -66,12 +66,29 @@ const RULES: readonly DistributionRuleWithItems[] = [
 ];
 
 describe('M2 IncomeDistributor & DistributionRuleForm', () => {
+  it('saves general income directly without pocket allocations', async () => {
+    const onSubmit = jest.fn();
+    const { getByTestId } = await render(
+      <IncomeDistributor onSubmit={onSubmit} pockets={POCKETS} rules={RULES} />,
+    );
+
+    await fireEvent.changeText(getByTestId('income-total-input'), '1500');
+    await fireEvent.press(getByTestId('income-submit-button'));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+      totalCents: 150000,
+      allocations: [],
+    });
+  });
+
   it('blocks manual income save until allocations equal total exactly', async () => {
     const onSubmit = jest.fn();
     const { getByTestId } = await render(
       <IncomeDistributor onSubmit={onSubmit} pockets={POCKETS} rules={RULES} />,
     );
 
+    await fireEvent.press(getByTestId('income-mode-manual'));
     await fireEvent.changeText(getByTestId('income-total-input'), '1000');
     await fireEvent.changeText(getByTestId('income-manual-input-p-food'), '600');
     await fireEvent.press(getByTestId('income-submit-button'));

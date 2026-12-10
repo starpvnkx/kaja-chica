@@ -1,10 +1,12 @@
+import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Pencil, Plus } from 'lucide-react-native';
-import { Alert, ScrollView, View } from 'react-native';
+import { useCallback } from 'react';
+import { Alert, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PocketIcon } from '@/components/pockets';
-import { TransactionList } from '@/components/transactions';
+import { TransactionRow } from '@/components/transactions';
 import {
   AmbientBackground,
   Button,
@@ -15,11 +17,12 @@ import {
   Text,
 } from '@/components/ui';
 import { cents } from '@/domain/money';
+import type { Transaction } from '@/domain/types';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatMoney } from '@/hooks/useCurrency';
 import { useArchivePocket, useDeletePocket } from '@/hooks/usePocketActions';
 import { usePocketSummary } from '@/hooks/usePockets';
-import { usePocketTransactions } from '@/hooks/useTransactions';
+import { usePaginatedPocketTransactions } from '@/hooks/useTransactions';
 import { es } from '@/i18n/es';
 import { triggerHaptic } from '@/lib/haptics';
 import { COLORS } from '@/lib/theme';
@@ -32,9 +35,25 @@ export default function PocketDetailScreen() {
   const pocketId = typeof params.id === 'string' ? params.id : undefined;
 
   const summary = usePocketSummary(pocketId);
-  const transactions = usePocketTransactions(pocketId);
+  const { transactions, hasMore, loadMore } = usePaginatedPocketTransactions(pocketId);
   const archiveAction = useArchivePocket();
   const deleteAction = useDeletePocket();
+
+  const renderTransactionItem = useCallback(
+    ({ item, index }: { item: Transaction; index: number }) => (
+      <View className="border-x border-ink/10 bg-white/90 dark:border-white/15 dark:bg-surface/65">
+        {index > 0 ? <View className="ml-[68px] h-px bg-ink/10 dark:bg-white/10" /> : null}
+        <TransactionRow
+          currentPocketId={pocketId}
+          onPress={(transactionId) =>
+            router.push({ pathname: '/expense/new', params: { id: transactionId } })
+          }
+          transaction={item}
+        />
+      </View>
+    ),
+    [pocketId, router],
+  );
 
   if (!summary) {
     return (
@@ -143,109 +162,121 @@ export default function PocketDetailScreen() {
           </SpringPressable>
         </View>
 
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="gap-5 px-5 pb-8 pt-2"
-          showsVerticalScrollIndicator={false}
-        >
-          <Card variant="hero">
-            <View className="flex-row items-center gap-3">
-              <PocketIcon color={critical ? 'flame' : pocket.color} icon={pocket.icon} />
-              <View>
-                <Text className="text-white/80" tone="onPrimary" variant="label">
-                  {exceeded ? es.pockets.detailExceededLabel : es.pockets.detailRemainingLabel}
+        <FlashList
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32 }}
+          data={transactions}
+          keyExtractor={(item) => item.id}
+          ListEmptyComponent={
+            <Card className="items-center py-8" testID="transactions-empty-state" variant="glass">
+              <Text className="text-center" tone="muted" variant="body">
+                {es.pockets.detailHistoryEmpty}
+              </Text>
+            </Card>
+          }
+          ListFooterComponent={
+            <View className="gap-3 pt-5">
+              {hasMore ? (
+                <Text className="text-center" tone="muted" variant="caption">
+                  {es.history.loadingMore}
                 </Text>
-                <Text className="text-white/70" tone="onPrimary" variant="caption">
-                  {periodLabel}
-                </Text>
-              </View>
-            </View>
-
-            <HeroAmount
-              amountCents={exceeded ? cents(Math.abs(remainingCents)) : remainingCents}
-              className="mt-4"
-              onDark
-              tone={exceeded ? 'danger' : 'default'}
-            />
-
-            <View className="mt-4">
-              <ProgressBar
-                exceeded={critical}
-                progress={progress}
-                size="md"
-                trackTone="hero"
-                warning={nearLimit}
+              ) : null}
+              <Button
+                fullWidth
+                label={es.pockets.archiveAction}
+                loading={archiveAction.isPending}
+                onPress={handleArchive}
+                variant="secondary"
+              />
+              <Button
+                fullWidth
+                label={es.pockets.deleteAction}
+                loading={deleteAction.isPending}
+                onPress={handleDelete}
+                variant="danger"
               />
             </View>
-          </Card>
+          }
+          ListHeaderComponent={
+            <View className="gap-5 pb-3">
+              <Card variant="hero">
+                <View className="flex-row items-center gap-3">
+                  <PocketIcon color={critical ? 'flame' : pocket.color} icon={pocket.icon} />
+                  <View>
+                    <Text className="text-white/80" tone="onPrimary" variant="label">
+                      {exceeded ? es.pockets.detailExceededLabel : es.pockets.detailRemainingLabel}
+                    </Text>
+                    <Text className="text-white/70" tone="onPrimary" variant="caption">
+                      {periodLabel}
+                    </Text>
+                  </View>
+                </View>
 
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <Card variant="glass">
-                <Text tone="muted" variant="caption">
-                  {es.pockets.detailBudgetLabel}
-                </Text>
-                <Text className="mt-1" variant="amount">
-                  {formatMoney(effectiveBudgetCents)}
-                </Text>
+                <HeroAmount
+                  amountCents={exceeded ? cents(Math.abs(remainingCents)) : remainingCents}
+                  className="mt-4"
+                  onDark
+                  tone={exceeded ? 'danger' : 'default'}
+                />
+
+                <View className="mt-4">
+                  <ProgressBar
+                    exceeded={critical}
+                    progress={progress}
+                    size="md"
+                    trackTone="hero"
+                    warning={nearLimit}
+                  />
+                </View>
               </Card>
+
+              <View className="flex-row gap-3">
+                <View className="flex-1">
+                  <Card variant="glass">
+                    <Text tone="muted" variant="caption">
+                      {es.pockets.detailBudgetLabel}
+                    </Text>
+                    <Text className="mt-1" variant="amount">
+                      {formatMoney(effectiveBudgetCents)}
+                    </Text>
+                  </Card>
+                </View>
+                <View className="flex-1">
+                  <Card variant="glass">
+                    <Text tone="muted" variant="caption">
+                      {es.pockets.detailSpentLabel}
+                    </Text>
+                    <Text className="mt-1" tone={exceeded ? 'danger' : 'accent'} variant="amount">
+                      {formatMoney(spentCents)}
+                    </Text>
+                  </Card>
+                </View>
+              </View>
+
+              <Button
+                fullWidth
+                label={es.pockets.recordExpenseButton}
+                leftIcon={
+                  <Plus color={isDark ? COLORS.ink : COLORS.white} size={18} strokeWidth={2.3} />
+                }
+                onPress={() =>
+                  router.push({ pathname: '/expense/new', params: { pocketId: pocket.id } })
+                }
+                size="lg"
+                testID="pocket-detail-record-expense-button"
+                variant="primary"
+              />
+
+              <Text tone="muted" variant="label">
+                {es.pockets.detailHistoryTitle}
+              </Text>
             </View>
-            <View className="flex-1">
-              <Card variant="glass">
-                <Text tone="muted" variant="caption">
-                  {es.pockets.detailSpentLabel}
-                </Text>
-                <Text className="mt-1" tone={exceeded ? 'danger' : 'accent'} variant="amount">
-                  {formatMoney(spentCents)}
-                </Text>
-              </Card>
-            </View>
-          </View>
-
-          <Button
-            fullWidth
-            label={es.pockets.recordExpenseButton}
-            leftIcon={
-              <Plus color={isDark ? COLORS.ink : COLORS.white} size={18} strokeWidth={2.3} />
-            }
-            onPress={() =>
-              router.push({ pathname: '/expense/new', params: { pocketId: pocket.id } })
-            }
-            size="lg"
-            testID="pocket-detail-record-expense-button"
-            variant="primary"
-          />
-
-          <View className="gap-3">
-            <Text tone="muted" variant="label">
-              {es.pockets.detailHistoryTitle}
-            </Text>
-            <TransactionList
-              currentPocketId={pocket.id}
-              onPressTransaction={(transactionId) =>
-                router.push({ pathname: '/expense/new', params: { id: transactionId } })
-              }
-              transactions={transactions}
-            />
-          </View>
-
-          <View className="gap-3 pt-2">
-            <Button
-              fullWidth
-              label={es.pockets.archiveAction}
-              loading={archiveAction.isPending}
-              onPress={handleArchive}
-              variant="secondary"
-            />
-            <Button
-              fullWidth
-              label={es.pockets.deleteAction}
-              loading={deleteAction.isPending}
-              onPress={handleDelete}
-              variant="danger"
-            />
-          </View>
-        </ScrollView>
+          }
+          onEndReached={hasMore ? loadMore : undefined}
+          onEndReachedThreshold={0.5}
+          renderItem={renderTransactionItem}
+          showsVerticalScrollIndicator={false}
+          testID="pocket-detail-flash-list"
+        />
       </SafeAreaView>
     </View>
   );

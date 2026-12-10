@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, isNull, lt, lte, or, sql } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
 import { type NewTransactionRow, pockets, transactions } from '@/db/schema';
@@ -9,6 +9,16 @@ import { nowIso } from '@/lib/date';
 export interface PaginationOptions {
   readonly limit?: number;
   readonly offset?: number;
+}
+
+export interface TransactionFilter {
+  readonly search?: string;
+  readonly pocketId?: string | null;
+  readonly startIso?: string;
+  readonly endIso?: string;
+  readonly minAmountCents?: Cents;
+  readonly maxAmountCents?: Cents;
+  readonly type?: TransactionType;
 }
 
 export interface FindBalancesOptions {
@@ -65,6 +75,54 @@ export interface UpdateTransactionInput {
   readonly updatedAt?: string;
 }
 
+function buildTransactionFilterConditions(filter: TransactionFilter) {
+  const conditions = [isNull(transactions.deletedAt)];
+
+  const normalizedSearch = filter.search?.trim().toLowerCase();
+  if (normalizedSearch && normalizedSearch.length > 0) {
+    const escaped = normalizedSearch.replace(/[\\%_]/g, '\\$&');
+    conditions.push(
+      sql`LOWER(COALESCE(${transactions.note}, '')) LIKE ${`%${escaped}%`} ESCAPE '\\'`,
+    );
+  }
+
+  if (filter.pocketId !== undefined) {
+    if (filter.pocketId === null) {
+      conditions.push(isNull(transactions.pocketId));
+    } else {
+      const pocketCondition = or(
+        eq(transactions.pocketId, filter.pocketId),
+        eq(transactions.toPocketId, filter.pocketId),
+      );
+      if (pocketCondition) {
+        conditions.push(pocketCondition);
+      }
+    }
+  }
+
+  if (filter.startIso) {
+    conditions.push(gte(transactions.occurredAt, filter.startIso));
+  }
+
+  if (filter.endIso) {
+    conditions.push(lt(transactions.occurredAt, filter.endIso));
+  }
+
+  if (filter.minAmountCents !== undefined) {
+    conditions.push(gte(transactions.amountCents, filter.minAmountCents));
+  }
+
+  if (filter.maxAmountCents !== undefined) {
+    conditions.push(lte(transactions.amountCents, filter.maxAmountCents));
+  }
+
+  if (filter.type) {
+    conditions.push(eq(transactions.type, filter.type));
+  }
+
+  return and(...conditions);
+}
+
 export const transactionRepository = {
   findByIdQuery: (db: Db, id: string) =>
     db
@@ -115,6 +173,33 @@ export const transactionRepository = {
     }
     return baseQuery;
   },
+
+  findFilteredQuery: (db: Db, filter: TransactionFilter = {}, options: PaginationOptions = {}) => {
+    const baseQuery = db
+      .select()
+      .from(transactions)
+      .where(buildTransactionFilterConditions(filter))
+      .orderBy(desc(transactions.occurredAt), desc(transactions.createdAt));
+
+    if (options.limit !== undefined && options.offset !== undefined) {
+      return baseQuery.limit(options.limit).offset(options.offset);
+    }
+    if (options.limit !== undefined) {
+      return baseQuery.limit(options.limit);
+    }
+    if (options.offset !== undefined) {
+      return baseQuery.offset(options.offset);
+    }
+    return baseQuery;
+  },
+
+  countFilteredQuery: (db: Db, filter: TransactionFilter = {}) =>
+    db
+      .select({
+        count: sql<number>`COUNT(*)`,
+      })
+      .from(transactions)
+      .where(buildTransactionFilterConditions(filter)),
 
   findByGroupIdQuery: (db: Db, groupId: string) =>
     db
@@ -312,6 +397,15 @@ export const transactionRepository = {
 
   findByGroupId: (db: Db, groupId: string): Transaction[] =>
     transactionRepository.findByGroupIdQuery(db, groupId).all(),
+
+  findFiltered: (
+    db: Db,
+    filter: TransactionFilter = {},
+    options: PaginationOptions = {},
+  ): Transaction[] => transactionRepository.findFilteredQuery(db, filter, options).all(),
+
+  countFiltered: (db: Db, filter: TransactionFilter = {}): number =>
+    Number(transactionRepository.countFilteredQuery(db, filter).get()?.count ?? 0),
 
   insert: (db: Db, input: InsertTransactionInput): Transaction => {
     const now = nowIso();

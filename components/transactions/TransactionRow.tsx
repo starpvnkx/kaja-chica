@@ -13,6 +13,7 @@ import { COLORS } from '@/lib/theme';
 export interface TransactionRowProps {
   readonly transaction: Transaction;
   readonly currentPocketId?: string;
+  readonly subtitlePrefix?: string;
   readonly onPress?: (transactionId: string) => void;
   readonly testID?: string;
 }
@@ -32,6 +33,7 @@ function getDefaultTitle(transaction: Transaction): string {
 export function TransactionRow({
   transaction,
   currentPocketId,
+  subtitlePrefix,
   onPress,
   testID,
 }: TransactionRowProps) {
@@ -46,6 +48,7 @@ export function TransactionRow({
 
   const title = transaction.note ?? getDefaultTitle(transaction);
   const dateLabel = formatRelativeDate(transaction.occurredAt, es.dates);
+  const subtitle = subtitlePrefix ? `${subtitlePrefix} · ${dateLabel}` : dateLabel;
   const signedAmount = `${isPositive ? '+' : '-'}${formatMoney(transaction.amountCents)}`;
 
   const iconBgClass = isPositive
@@ -81,8 +84,8 @@ export function TransactionRow({
         <Text numberOfLines={1} variant="subtitle">
           {title}
         </Text>
-        <Text className="mt-0.5" tone="muted" variant="caption">
-          {dateLabel}
+        <Text className="mt-0.5" numberOfLines={1} tone="muted" variant="caption">
+          {subtitle}
         </Text>
       </View>
 

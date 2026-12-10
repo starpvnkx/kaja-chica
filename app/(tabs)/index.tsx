@@ -269,9 +269,24 @@ export default function HomeScreen() {
           ) : null}
 
           <View className="flex-1 gap-1.5">
-            <Text tone="muted" variant="label">
-              {es.home.recentTitle}
-            </Text>
+            <View className="flex-row items-center justify-between">
+              <Text tone="muted" variant="label">
+                {es.home.recentTitle}
+              </Text>
+              <SpringPressable
+                accessibilityRole="button"
+                className="flex-row items-center gap-0.5 py-0.5"
+                haptic="light"
+                onPress={() => router.push('/history')}
+                scaleTo={0.95}
+                testID="home-view-history-button"
+              >
+                <Text tone="accent" variant="caption">
+                  {es.home.viewHistoryAction}
+                </Text>
+                <ChevronRight color={COLORS.rose} size={14} strokeWidth={2.2} />
+              </SpringPressable>
+            </View>
 
             {central.recentTransactions.length === 0 ? (
               <View className="items-center py-6">

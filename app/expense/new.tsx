@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ExpenseEditor, type ExpenseEditorSubmitValues } from '@/components/transactions';
 import { AmbientBackground, Button, Card, SheetHeader, Text } from '@/components/ui';
+import { convertFromBaseNio, convertToBaseNio } from '@/domain/money';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import { usePockets } from '@/hooks/usePockets';
 import {
   useCreateExpense,
@@ -26,6 +28,7 @@ export default function NewOrEditExpenseModal() {
   const presetPocketId =
     typeof params.pocketId === 'string' && params.pocketId.length > 0 ? params.pocketId : undefined;
 
+  const currencyCode = useCurrencyCode();
   const pockets = usePockets();
   const existingTransaction = useTransaction(editId);
   const createAction = useCreateExpense();
@@ -33,14 +36,22 @@ export default function NewOrEditExpenseModal() {
   const deleteAction = useDeleteTransaction();
 
   const isEdit = Boolean(editId && existingTransaction);
+  const initialDisplayCents = existingTransaction
+    ? convertFromBaseNio(existingTransaction.amountCents, currencyCode)
+    : undefined;
   const isSubmitting = createAction.isPending || updateAction.isPending || deleteAction.isPending;
   const submitError = createAction.error ?? updateAction.error ?? deleteAction.error;
 
   const handleSubmit = async (values: ExpenseEditorSubmitValues) => {
     if (isEdit && existingTransaction) {
+      const nextAmountCents =
+        values.amountCents === initialDisplayCents
+          ? existingTransaction.amountCents
+          : convertToBaseNio(values.amountCents, currencyCode);
+
       const updated = await updateAction.run({
         id: existingTransaction.id,
-        amountCents: values.amountCents,
+        amountCents: nextAmountCents,
         pocketId: values.pocketId,
         occurredAt: values.occurredAt,
         note: values.note,
@@ -53,7 +64,7 @@ export default function NewOrEditExpenseModal() {
     }
 
     const created = await createAction.run({
-      amountCents: values.amountCents,
+      amountCents: convertToBaseNio(values.amountCents, currencyCode),
       pocketId: values.pocketId,
       occurredAt: values.occurredAt,
       note: values.note,
@@ -118,13 +129,13 @@ export default function NewOrEditExpenseModal() {
           >
             <ExpenseEditor
               initialAmount={
-                existingTransaction ? centsToRawInput(existingTransaction.amountCents) : ''
+                initialDisplayCents !== undefined ? centsToRawInput(initialDisplayCents) : ''
               }
               initialNote={existingTransaction?.note ?? ''}
               initialOccurredAt={existingTransaction?.occurredAt}
               initialPocketId={existingTransaction?.pocketId ?? presetPocketId ?? pockets[0]?.id}
               isSubmitting={isSubmitting}
-              key={existingTransaction?.id ?? presetPocketId ?? 'create-expense'}
+              key={`${existingTransaction?.id ?? presetPocketId ?? 'create-expense'}-${currencyCode}`}
               mode={isEdit ? 'edit' : 'create'}
               onDelete={isEdit ? handleDelete : undefined}
               onSubmit={handleSubmit}

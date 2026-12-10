@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IncomeDistributor, type IncomeDistributorSubmitValues } from '@/components/transactions';
 import { AmbientBackground, SheetHeader } from '@/components/ui';
+import { convertToBaseNio } from '@/domain/money';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import { useDistributionRules } from '@/hooks/useDistributionRules';
 import { usePockets } from '@/hooks/usePockets';
 import { useDistributeIncome } from '@/hooks/useTransactionActions';
@@ -12,14 +14,18 @@ import { triggerHaptic } from '@/lib/haptics';
 
 export default function NewIncomeModal() {
   const router = useRouter();
+  const currencyCode = useCurrencyCode();
   const pockets = usePockets();
   const rules = useDistributionRules();
   const distributeAction = useDistributeIncome();
 
   const handleSubmit = async (values: IncomeDistributorSubmitValues) => {
     const result = await distributeAction.run({
-      totalCents: values.totalCents,
-      allocations: [...values.allocations],
+      totalCents: convertToBaseNio(values.totalCents, currencyCode),
+      allocations: values.allocations.map((item) => ({
+        pocketId: item.pocketId,
+        amountCents: convertToBaseNio(item.amountCents, currencyCode),
+      })),
       occurredAt: values.occurredAt,
       note: values.note,
     });

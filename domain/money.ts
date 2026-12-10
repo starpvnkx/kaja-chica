@@ -7,6 +7,10 @@ export type CurrencyCode = 'NIO' | 'USD';
 export const DEFAULT_CURRENCY: CurrencyCode = 'NIO';
 export const DEFAULT_LOCALE = 'es-NI';
 export const ZERO_CENTS = 0 as Cents;
+export const NIO_PER_USD = 36.62;
+
+const NIO_PER_USD_NUMERATOR = 3662n;
+const NIO_PER_USD_DENOMINATOR = 100n;
 
 export function getLocaleForCurrency(currency: string): string {
   return currency === 'USD' ? 'en-US' : DEFAULT_LOCALE;
@@ -63,6 +67,36 @@ export function percentOf(total: Cents, percent: number): Cents {
   return cents(Math.floor((total * percent) / 100));
 }
 
+export function convertFromBaseNio(nioCents: Cents, currency: CurrencyCode): Cents {
+  if (currency === 'NIO' || nioCents === ZERO_CENTS) {
+    return nioCents;
+  }
+
+  const sign = nioCents < 0 ? -1 : 1;
+  const abs = BigInt(Math.abs(nioCents));
+  const converted =
+    (abs * NIO_PER_USD_DENOMINATOR + NIO_PER_USD_NUMERATOR / 2n) / NIO_PER_USD_NUMERATOR;
+
+  return cents(sign * Number(converted));
+}
+
+export function convertToBaseNio(displayCents: Cents, currency: CurrencyCode): Cents {
+  if (currency === 'NIO' || displayCents === ZERO_CENTS) {
+    return displayCents;
+  }
+
+  const sign = displayCents < 0 ? -1 : 1;
+  const abs = BigInt(Math.abs(displayCents));
+  const converted =
+    (abs * NIO_PER_USD_NUMERATOR + NIO_PER_USD_DENOMINATOR / 2n) / NIO_PER_USD_DENOMINATOR;
+
+  if (converted > MAX_SAFE_CENTS) {
+    throw new DomainError('INVALID_AMOUNT');
+  }
+
+  return cents(sign * Number(converted));
+}
+
 export function formatMoney(
   value: Cents,
   currency: string = DEFAULT_CURRENCY,
@@ -73,4 +107,12 @@ export function formatMoney(
     style: 'currency',
     currency,
   }).format(amount);
+}
+
+export function formatBaseMoney(
+  nioCents: Cents,
+  currency: CurrencyCode = DEFAULT_CURRENCY,
+  locale: string = getLocaleForCurrency(currency),
+): string {
+  return formatMoney(convertFromBaseNio(nioCents, currency), currency, locale);
 }

@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TransferForm, type TransferFormSubmitValues } from '@/components/transactions';
 import { AmbientBackground, Button, Card, SheetHeader, Text } from '@/components/ui';
+import { convertToBaseNio } from '@/domain/money';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import { usePockets } from '@/hooks/usePockets';
 import { useTransferBetweenPockets } from '@/hooks/useTransactionActions';
 import { es } from '@/i18n/es';
@@ -11,12 +13,13 @@ import { triggerHaptic } from '@/lib/haptics';
 
 export default function NewTransferModal() {
   const router = useRouter();
+  const currencyCode = useCurrencyCode();
   const pockets = usePockets();
   const transferAction = useTransferBetweenPockets();
 
   const handleSubmit = async (values: TransferFormSubmitValues) => {
     const result = await transferAction.run({
-      amountCents: values.amountCents,
+      amountCents: convertToBaseNio(values.amountCents, currencyCode),
       fromPocketId: values.fromPocketId,
       toPocketId: values.toPocketId,
       occurredAt: values.occurredAt,

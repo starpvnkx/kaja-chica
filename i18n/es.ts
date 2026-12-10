@@ -252,7 +252,7 @@ export const es = {
     currencyUsd: 'Dólares ($)',
     currencyValue: 'Córdobas nicaragüenses (C$ · NIO)',
     currencyHint:
-      'Cambia cómo se muestran tus montos (C$ o $). Los valores se guardan en centavos para mantener precisión exacta.',
+      'Cambia cómo se muestran tus montos (1 USD = C$36.62). Tus registros se guardan en córdobas con precisión exacta en centavos.',
     privacyTitle: 'Privacidad',
     privacyDescription:
       'Tus datos viven únicamente en tu teléfono (SQLite local). Sin cuentas ni rastreo.',

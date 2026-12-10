@@ -4,8 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PocketForm } from '@/components/pockets';
 import { AmbientBackground, SheetHeader } from '@/components/ui';
-import { toCents } from '@/domain/money';
+import { convertFromBaseNio, convertToBaseNio, toCents } from '@/domain/money';
 import type { PocketFormValues, PocketIconId } from '@/domain/schemas';
+import { useCurrencyCode } from '@/hooks/useCurrency';
 import {
   useArchivePocket,
   useCreatePocket,
@@ -26,6 +27,7 @@ export default function NewOrEditPocketModal() {
   const params = useLocalSearchParams<{ id?: string }>();
   const editId = typeof params.id === 'string' && params.id.length > 0 ? params.id : undefined;
 
+  const currencyCode = useCurrencyCode();
   const existingPocket = usePocket(editId);
   const createAction = useCreatePocket();
   const updateAction = useUpdatePocket();
@@ -33,6 +35,9 @@ export default function NewOrEditPocketModal() {
   const deleteAction = useDeletePocket();
 
   const isEdit = Boolean(editId && existingPocket);
+  const initialDisplayBudgetCents = existingPocket
+    ? convertFromBaseNio(existingPocket.budgetCents, currencyCode)
+    : undefined;
   const isSubmitting =
     createAction.isPending ||
     updateAction.isPending ||
@@ -42,7 +47,11 @@ export default function NewOrEditPocketModal() {
     createAction.error ?? updateAction.error ?? archiveAction.error ?? deleteAction.error;
 
   const handleSubmit = async (values: PocketFormValues) => {
-    const budgetCents = toCents(values.budgetInput);
+    const enteredDisplayCents = toCents(values.budgetInput);
+    const budgetCents =
+      isEdit && existingPocket && enteredDisplayCents === initialDisplayBudgetCents
+        ? existingPocket.budgetCents
+        : convertToBaseNio(enteredDisplayCents, currencyCode);
 
     if (isEdit && existingPocket) {
       const updated = await updateAction.run({
@@ -135,10 +144,10 @@ export default function NewOrEditPocketModal() {
           >
             <PocketForm
               defaultValues={
-                existingPocket
+                existingPocket && initialDisplayBudgetCents !== undefined
                   ? {
                       name: existingPocket.name,
-                      budgetInput: centsToInput(existingPocket.budgetCents),
+                      budgetInput: centsToInput(initialDisplayBudgetCents),
                       icon: existingPocket.icon as PocketIconId,
                       color: normalizePocketColor(existingPocket.color),
                       period: existingPocket.period,
@@ -147,7 +156,7 @@ export default function NewOrEditPocketModal() {
                   : undefined
               }
               isSubmitting={isSubmitting}
-              key={existingPocket?.id ?? 'create'}
+              key={`${existingPocket?.id ?? 'create'}-${currencyCode}`}
               mode={isEdit ? 'edit' : 'create'}
               onArchive={isEdit ? handleArchive : undefined}
               onDelete={isEdit ? handleDelete : undefined}

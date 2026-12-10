@@ -3,25 +3,31 @@ import {
   ChevronRight,
   Coins,
   Download,
+  Fingerprint,
   Moon,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sun,
+  Trash2,
 } from 'lucide-react-native';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmbientBackground, Card, SpringPressable, Text } from '@/components/ui';
+import { db } from '@/db/client';
 import type { CurrencyCode } from '@/domain/money';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useBiometricAvailability, useBiometricLockPreference } from '@/hooks/useBiometrics';
 import { useCurrencyCode } from '@/hooks/useCurrency';
 import { useSetCurrencyCode } from '@/hooks/useCurrencyPreference';
 import { useExportCsv } from '@/hooks/useExportCsv';
 import { useSetThemePreference } from '@/hooks/useThemePreference';
 import { es } from '@/i18n/es';
+import { triggerHaptic } from '@/lib/haptics';
 import { COLORS } from '@/lib/theme';
-import type { ThemePreference } from '@/stores/settingsStore';
+import { resetLocalData } from '@/services/resetLocalData';
+import { type ThemePreference, useSettingsStore } from '@/stores/settingsStore';
 
 interface ThemeOption {
   readonly id: ThemePreference;
@@ -63,7 +69,29 @@ export default function SettingsScreen() {
   const currencyCode = useCurrencyCode();
   const setCurrencyCode = useSetCurrencyCode();
   const { exportCsv, isExporting } = useExportCsv();
+  const { isAvailable: isBiometricAvailable } = useBiometricAvailability();
+  const {
+    biometricLockEnabled,
+    isUpdating: isUpdatingBiometric,
+    toggleBiometricLock,
+  } = useBiometricLockPreference();
+  const hydrateSettings = useSettingsStore((state) => state.hydrate);
   const chevronColor = isDark ? `${COLORS.white}66` : `${COLORS.ink}55`;
+
+  const handleResetLocalData = () => {
+    Alert.alert(es.settings.resetDataConfirmTitle, es.settings.resetDataConfirmMessage, [
+      { text: es.pockets.cancelAction, style: 'cancel' },
+      {
+        text: es.settings.resetDataConfirmAction,
+        style: 'destructive',
+        onPress: () => {
+          resetLocalData(db, { resetOnboarding: true });
+          hydrateSettings(db);
+          triggerHaptic('success');
+        },
+      },
+    ]);
+  };
 
   return (
     <View className="flex-1 bg-white dark:bg-ink">
@@ -206,6 +234,38 @@ export default function SettingsScreen() {
             <ChevronRight color={chevronColor} size={18} strokeWidth={2} />
           </Card>
 
+          {isBiometricAvailable ? (
+            <Card
+              className="flex-row items-center justify-between gap-3.5"
+              testID="settings-biometric-card"
+              variant="glass"
+            >
+              <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-rose/30 dark:bg-rose/15">
+                <Fingerprint color={COLORS.rose} size={18} strokeWidth={1.9} />
+              </View>
+              <View className="flex-1">
+                <Text variant="subtitle">{es.settings.biometricTitle}</Text>
+                <Text className="mt-0.5" tone="muted" variant="caption">
+                  {es.settings.biometricDescription}
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel={es.settings.biometricTitle}
+                disabled={isUpdatingBiometric}
+                onValueChange={(value) => void toggleBiometricLock(value)}
+                testID="settings-biometric-switch"
+                thumbColor={
+                  biometricLockEnabled ? COLORS.white : isDark ? COLORS.white : COLORS.ink
+                }
+                trackColor={{
+                  false: isDark ? `${COLORS.white}26` : `${COLORS.ink}22`,
+                  true: isDark ? COLORS.rose : COLORS.ink,
+                }}
+                value={biometricLockEnabled}
+              />
+            </Card>
+          ) : null}
+
           <Card className="flex-row items-start gap-3.5" variant="glass">
             <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink/15 bg-white dark:border-white/20 dark:bg-white/10">
               <ShieldCheck color={isDark ? COLORS.white : COLORS.ink} size={18} strokeWidth={1.9} />
@@ -216,6 +276,26 @@ export default function SettingsScreen() {
                 {es.settings.privacyDescription}
               </Text>
             </View>
+          </Card>
+
+          <Card
+            className="flex-row items-center gap-3.5"
+            onPress={handleResetLocalData}
+            testID="settings-reset-data-card"
+            variant="glass"
+          >
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-flame/35 bg-flame/15">
+              <Trash2 color={COLORS.flame} size={18} strokeWidth={1.9} />
+            </View>
+            <View className="flex-1">
+              <Text tone="danger" variant="subtitle">
+                {es.settings.resetDataTitle}
+              </Text>
+              <Text className="mt-0.5" tone="muted" variant="caption">
+                {es.settings.resetDataDescription}
+              </Text>
+            </View>
+            <ChevronRight color={COLORS.flame} size={18} strokeWidth={2} />
           </Card>
         </ScrollView>
       </SafeAreaView>

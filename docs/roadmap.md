@@ -269,10 +269,10 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 
 ### DoD de M3
 
-- [ ] Todos los Acceptance Criteria se cumplen.
-- [ ] Las sumas de las gráficas coinciden con los saldos de Inicio.
-- [ ] Probado con un conjunto de datos de prueba de al menos 1,000 movimientos.
-- [ ] Las gráficas solo usan colores de la paleta.
+- [x] Todos los Acceptance Criteria se cumplen.
+- [x] Las sumas de las gráficas coinciden con los saldos de Inicio.
+- [x] Probado con un conjunto de datos de prueba de al menos 1,000 movimientos.
+- [x] Las gráficas solo usan colores de la paleta.
 
 ---
 

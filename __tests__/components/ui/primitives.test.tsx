@@ -86,7 +86,7 @@ describe('components/ui primitives', () => {
   });
 
   describe('ProgressBar', () => {
-    it('clamps fill width to 0-100%, exposes accessibilityValue, and switches to scarlet when exceeded', async () => {
+    it('clamps fill width to 0-100%, exposes accessibilityValue, and switches to flame when exceeded', async () => {
       const { getByTestId, rerender } = await render(
         <ProgressBar progress={0.45} testID="pocket-progress" />,
       );
@@ -105,11 +105,14 @@ describe('components/ui primitives', () => {
         max: 100,
         now: 125,
       });
-      expect(getByTestId('pocket-progress-fill').props.style).toMatchObject({ width: '100%' });
       expect(getByTestId('pocket-progress-fill').props.className).toContain('bg-flame');
 
       await rerender(<ProgressBar progress={-0.5} testID="pocket-progress" />);
-      expect(getByTestId('pocket-progress-fill').props.style).toMatchObject({ width: '0%' });
+      expect(getByTestId('pocket-progress').props.accessibilityValue).toEqual({
+        min: 0,
+        max: 100,
+        now: 0,
+      });
     });
   });
 

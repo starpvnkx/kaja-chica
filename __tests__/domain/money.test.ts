@@ -2,9 +2,13 @@ import { DomainError } from '@/domain/errors';
 import {
   DEFAULT_CURRENCY,
   DEFAULT_LOCALE,
+  NIO_PER_USD,
   ZERO_CENTS,
   add,
   cents,
+  convertFromBaseNio,
+  convertToBaseNio,
+  formatBaseMoney,
   formatMoney,
   getCurrencySymbol,
   getLocaleForCurrency,
@@ -150,6 +154,37 @@ describe('domain/money', () => {
       expect(getLocaleForCurrency('NIO')).toBe('es-NI');
       expect(getCurrencySymbol('USD')).toBe('$');
       expect(getCurrencySymbol('NIO')).toBe('C$');
+    });
+  });
+
+  describe('NIO / USD exchange conversion (1 USD = 36.62 NIO)', () => {
+    it('converts base NIO cents to USD and back using 36.62 NIO per USD', () => {
+      expect(NIO_PER_USD).toBe(36.62);
+      expect(convertFromBaseNio(ZERO_CENTS, 'USD')).toBe(0);
+      expect(convertFromBaseNio(toCents('9000'), 'NIO')).toBe(900000);
+      expect(convertFromBaseNio(toCents('36.62'), 'USD')).toBe(100);
+      expect(convertFromBaseNio(toCents('9000'), 'USD')).toBe(24577);
+      expect(convertFromBaseNio(cents(-900000), 'USD')).toBe(-24577);
+
+      expect(convertToBaseNio(ZERO_CENTS, 'USD')).toBe(0);
+      expect(convertToBaseNio(toCents('9000'), 'NIO')).toBe(900000);
+      expect(convertToBaseNio(toCents('1'), 'USD')).toBe(3662);
+      expect(convertToBaseNio(toCents('100'), 'USD')).toBe(366200);
+      expect(convertToBaseNio(cents(-100), 'USD')).toBe(-3662);
+    });
+
+    it('throws INVALID_AMOUNT if USD to NIO conversion overflows MAX_SAFE_INTEGER', () => {
+      expect(() => convertToBaseNio(cents(Number.MAX_SAFE_INTEGER), 'USD')).toThrow(
+        'INVALID_AMOUNT',
+      );
+    });
+
+    it('formats base NIO amounts converted into the active display currency', () => {
+      expect(formatBaseMoney(toCents('9000'))).toBe('C$9,000.00');
+      expect(formatBaseMoney(toCents('9000'), 'NIO')).toBe('C$9,000.00');
+      expect(formatBaseMoney(toCents('9000'), 'USD')).toBe('$245.77');
+      expect(formatBaseMoney(toCents('36.62'), 'USD')).toBe('$1.00');
+      expect(formatBaseMoney(cents(-900000), 'USD')).toBe('-$245.77');
     });
   });
 });

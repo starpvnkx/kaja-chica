@@ -9,7 +9,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ### Added
 
 - **M3 — Estadísticas y gráficas (en curso · pasos 1–3)**
-  - **Selector de moneda `NIO` (`C$`) / `USD` (`$`)**: persistido en SQLite mediante `settingsStore`, conmutador en `Ajustes` y formato reactivo en toda la app (`useCurrency`, `useFormatMoney`, formularios y pantallas).
+  - **Selector de moneda `NIO` (`C$`) / `USD` (`$`) con tasa `1 USD = C$36.62`**: persistido en SQLite mediante `settingsStore`, conmutador en `Ajustes`, conversión exacta en centavos enteros (`convertFromBaseNio` / `convertToBaseNio` / `formatBaseMoney`) para visualización y formularios (`useCurrency`, `useFormatMoney`).
   - **Consultas SQL agregadas (`transactionRepository`)**: `findSpendingByPocketInRangeQuery` (ordenadas de mayor a menor gasto) y `findMonthlySpendingSeriesQuery` (serie mensual agrupada por `YYYY-MM`), más hook reactivo `hooks/useStats.ts`.
   - **Componentes de gráficas Neon Luxe (`components/charts/`)**: `DonutChart` y `PocketSpendingBars` en SVG (`react-native-svg`) usando exclusivamente colores de la paleta oficial (`rose`, `white`/`ink`, `volt`, `amber`, `flame`) con selección interactiva al tocar para inspeccionar el monto exacto y porcentaje.
   - **Pantalla de Estadísticas (`app/(tabs)/stats.tsx`)**: selector de periodo (`Este mes` / `Esta semana`), tarjeta exclusiva de resumen del periodo anterior (_Gastado_ y _Ahorrado / Sobrante_, removiendo el aviso previo de `Bolsillos`), gráfica circular y barras ordenadas por bolsillo, y estado vacío guiado cuando no hay gastos.

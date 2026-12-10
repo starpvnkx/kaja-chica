@@ -78,14 +78,15 @@ describe('components/charts', () => {
     expect(onSelect).toHaveBeenCalledWith(null);
   });
 
-  it('allows tapping a bar in PocketSpendingBars to reveal exact amount and respects USD currency', async () => {
+  it('allows tapping a bar in PocketSpendingBars to reveal exact amount and respects USD conversion', async () => {
     useSettingsStore.setState({ currencyCode: 'USD' });
     const onSelect = jest.fn();
     const { getByTestId, queryByTestId, rerender } = await render(
       <PocketSpendingBars items={sampleBarItems} onSelect={onSelect} selectedId={null} />,
     );
 
-    expect(getByTestId('stats-bar-amount-p-food').props.children).toBe('$1,200.00');
+    // 1,200 NIO / 36.62 = $32.77
+    expect(getByTestId('stats-bar-amount-p-food').props.children).toBe('$32.77');
     expect(queryByTestId('stats-selected-detail')).toBeNull();
 
     await fireEvent.press(getByTestId('stats-bar-p-food'));
@@ -95,6 +96,6 @@ describe('components/charts', () => {
       <PocketSpendingBars items={sampleBarItems} onSelect={onSelect} selectedId="p-food" />,
     );
 
-    expect(getByTestId('stats-selected-amount').props.children).toBe('$1,200.00');
+    expect(getByTestId('stats-selected-amount').props.children).toBe('$32.77');
   });
 });

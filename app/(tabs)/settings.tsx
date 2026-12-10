@@ -2,13 +2,14 @@ import { useRouter } from 'expo-router';
 import {
   ChevronRight,
   Coins,
+  Download,
   Moon,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sun,
 } from 'lucide-react-native';
-import { ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmbientBackground, Card, SpringPressable, Text } from '@/components/ui';
@@ -16,6 +17,7 @@ import type { CurrencyCode } from '@/domain/money';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useCurrencyCode } from '@/hooks/useCurrency';
 import { useSetCurrencyCode } from '@/hooks/useCurrencyPreference';
+import { useExportCsv } from '@/hooks/useExportCsv';
 import { useSetThemePreference } from '@/hooks/useThemePreference';
 import { es } from '@/i18n/es';
 import { COLORS } from '@/lib/theme';
@@ -60,6 +62,7 @@ export default function SettingsScreen() {
   const setThemePreference = useSetThemePreference();
   const currencyCode = useCurrencyCode();
   const setCurrencyCode = useSetCurrencyCode();
+  const { exportCsv, isExporting } = useExportCsv();
   const chevronColor = isDark ? `${COLORS.white}66` : `${COLORS.ink}55`;
 
   return (
@@ -175,6 +178,32 @@ export default function SettingsScreen() {
                 );
               })}
             </View>
+          </Card>
+
+          <Card
+            className="flex-row items-center gap-3.5"
+            onPress={() => {
+              if (!isExporting) {
+                void exportCsv();
+              }
+            }}
+            testID="settings-export-csv-card"
+            variant="glass"
+          >
+            <View className="h-10 w-10 items-center justify-center rounded-xl border border-rose/30 bg-rose/15">
+              {isExporting ? (
+                <ActivityIndicator color={COLORS.rose} size="small" />
+              ) : (
+                <Download color={COLORS.rose} size={18} strokeWidth={1.9} />
+              )}
+            </View>
+            <View className="flex-1">
+              <Text variant="subtitle">{es.settings.exportTitle}</Text>
+              <Text className="mt-0.5" tone="muted" variant="caption">
+                {es.settings.exportDescription}
+              </Text>
+            </View>
+            <ChevronRight color={chevronColor} size={18} strokeWidth={2} />
           </Card>
 
           <Card className="flex-row items-start gap-3.5" variant="glass">

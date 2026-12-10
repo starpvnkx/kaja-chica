@@ -3,15 +3,19 @@ import '../global.css';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow';
+import { BiometricLockGate } from '@/components/security/BiometricLockGate';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
+import { triggerHaptic } from '@/lib/haptics';
 import { COLORS } from '@/lib/theme';
+import { type CompleteOnboardingInput, completeOnboarding } from '@/services/completeOnboarding';
 import { useSettingsStore } from '@/stores/settingsStore';
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
@@ -37,13 +41,30 @@ export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
   const hydrateSettings = useSettingsStore((state) => state.hydrate);
   const hydrated = useSettingsStore((state) => state.hydrated);
+  const onboardingCompleted = useSettingsStore((state) => state.onboardingCompleted);
+  const currencyCode = useSettingsStore((state) => state.currencyCode);
   const { isDark } = useAppTheme();
+  const [isCompletingOnboarding, setIsCompletingOnboarding] = useState(false);
 
   useEffect(() => {
     if (success && !hydrated) {
       hydrateSettings(db);
     }
   }, [success, hydrated, hydrateSettings]);
+
+  const handleCompleteOnboarding = (input: CompleteOnboardingInput) => {
+    if (isCompletingOnboarding) {
+      return;
+    }
+    setIsCompletingOnboarding(true);
+    try {
+      completeOnboarding(db, input);
+      hydrateSettings(db);
+      triggerHaptic('success');
+    } finally {
+      setIsCompletingOnboarding(false);
+    }
+  };
 
   if (error) {
     return (
@@ -61,7 +82,7 @@ export default function RootLayout() {
     );
   }
 
-  if (!success) {
+  if (!success || !hydrated) {
     return (
       <SafeAreaProvider>
         <SafeAreaView className="flex-1 items-center justify-center bg-ink px-6">
@@ -72,27 +93,58 @@ export default function RootLayout() {
     );
   }
 
+  if (!onboardingCompleted) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <OnboardingFlow
+          initialCurrency={currencyCode}
+          isSubmitting={isCompletingOnboarding}
+          onComplete={handleCompleteOnboarding}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <View className="flex-1 bg-white dark:bg-ink">
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: isDark ? COLORS.ink : COLORS.white },
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="pocket/new" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="pocket/[id]" />
-          <Stack.Screen name="expense/new" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="income/new" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="transfer/new" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="rules/index" />
-          <Stack.Screen name="rules/new" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="history/index" />
-        </Stack>
-      </View>
+      <BiometricLockGate>
+        <View className="flex-1 bg-white dark:bg-ink">
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: 'ios_from_right',
+              contentStyle: { backgroundColor: isDark ? COLORS.ink : COLORS.white },
+            }}
+          >
+            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+            <Stack.Screen
+              name="pocket/new"
+              options={{ presentation: 'modal', animation: 'fade_from_bottom' }}
+            />
+            <Stack.Screen name="pocket/[id]" />
+            <Stack.Screen
+              name="expense/new"
+              options={{ presentation: 'modal', animation: 'fade_from_bottom' }}
+            />
+            <Stack.Screen
+              name="income/new"
+              options={{ presentation: 'modal', animation: 'fade_from_bottom' }}
+            />
+            <Stack.Screen
+              name="transfer/new"
+              options={{ presentation: 'modal', animation: 'fade_from_bottom' }}
+            />
+            <Stack.Screen name="rules/index" />
+            <Stack.Screen
+              name="rules/new"
+              options={{ presentation: 'modal', animation: 'fade_from_bottom' }}
+            />
+            <Stack.Screen name="history/index" />
+          </Stack>
+        </View>
+      </BiometricLockGate>
     </SafeAreaProvider>
   );
 }

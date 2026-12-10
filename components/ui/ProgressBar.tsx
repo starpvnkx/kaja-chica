@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, View } from 'react-native';
 
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
@@ -52,6 +53,23 @@ export function ProgressBar({
     : 0;
   const carryPercent = Math.round(safeCarryRatio * 100);
 
+  const [animatedPercent] = useState(() => new Animated.Value(clampedPercent));
+
+  useEffect(() => {
+    Animated.timing(animatedPercent, {
+      toValue: clampedPercent,
+      duration: 360,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [animatedPercent, clampedPercent]);
+
+  const animatedWidth = animatedPercent.interpolate({
+    inputRange: [0, 100],
+    outputRange: ['0%', '100%'],
+    extrapolate: 'clamp',
+  });
+
   const fillColorClass = isExceeded
     ? 'bg-flame'
     : isWarning
@@ -83,10 +101,10 @@ export function ProgressBar({
           testID={testID ? `${testID}-carry-over` : 'progress-bar-carry-over'}
         />
       ) : null}
-      <View
+      <Animated.View
         className={`h-full rounded-full ${fillColorClass}`}
         style={{
-          width: `${clampedPercent}%`,
+          width: animatedWidth,
           shadowColor: glowColor,
           shadowOffset: { width: 0, height: 0 },
           shadowOpacity: 0.4,

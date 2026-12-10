@@ -2,6 +2,7 @@ import { colorScheme } from 'nativewind';
 import { create } from 'zustand';
 
 import type { Db } from '@/db/client';
+import { pocketRepository } from '@/db/repositories/pocketRepository';
 import { settingsRepository } from '@/db/repositories/settingsRepository';
 import { type CurrencyCode, DEFAULT_CURRENCY } from '@/domain/money';
 
@@ -9,6 +10,8 @@ export type ThemePreference = 'dark' | 'light' | 'system';
 
 export const THEME_SETTING_KEY = 'theme';
 export const CURRENCY_SETTING_KEY = 'currency';
+export const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
+export const BIOMETRIC_LOCK_KEY = 'biometric_lock_enabled';
 
 function isThemePreference(value: string | undefined): value is ThemePreference {
   return value === 'dark' || value === 'light' || value === 'system';
@@ -29,15 +32,21 @@ function applyColorScheme(preference: ThemePreference): void {
 export interface SettingsStoreState {
   readonly themePreference: ThemePreference;
   readonly currencyCode: CurrencyCode;
+  readonly onboardingCompleted: boolean;
+  readonly biometricLockEnabled: boolean;
   readonly hydrated: boolean;
   readonly hydrate: (db: Db) => void;
   readonly setThemePreference: (db: Db, preference: ThemePreference) => void;
   readonly setCurrencyCode: (db: Db, currency: CurrencyCode) => void;
+  readonly setOnboardingCompleted: (db: Db, completed: boolean) => void;
+  readonly setBiometricLockEnabled: (db: Db, enabled: boolean) => void;
 }
 
 export const useSettingsStore = create<SettingsStoreState>((set) => ({
   themePreference: 'dark',
   currencyCode: DEFAULT_CURRENCY,
+  onboardingCompleted: false,
+  biometricLockEnabled: false,
   hydrated: false,
 
   hydrate: (db) => {
@@ -46,8 +55,27 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
     const savedCurrency = settingsRepository.get(db, CURRENCY_SETTING_KEY);
     const currency: CurrencyCode = isCurrencyCode(savedCurrency) ? savedCurrency : DEFAULT_CURRENCY;
 
+    const savedOnboarding = settingsRepository.get(db, ONBOARDING_COMPLETED_KEY);
+    let onboardingCompleted = savedOnboarding === 'true';
+    if (savedOnboarding === undefined) {
+      const hasExistingPockets = pocketRepository.findAll(db, { includeArchived: true }).length > 0;
+      if (hasExistingPockets) {
+        onboardingCompleted = true;
+        settingsRepository.set(db, ONBOARDING_COMPLETED_KEY, 'true');
+      }
+    }
+
+    const savedBiometric = settingsRepository.get(db, BIOMETRIC_LOCK_KEY);
+    const biometricLockEnabled = savedBiometric === 'true';
+
     applyColorScheme(preference);
-    set({ themePreference: preference, currencyCode: currency, hydrated: true });
+    set({
+      themePreference: preference,
+      currencyCode: currency,
+      onboardingCompleted,
+      biometricLockEnabled,
+      hydrated: true,
+    });
   },
 
   setThemePreference: (db, preference) => {
@@ -59,5 +87,15 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
   setCurrencyCode: (db, currency) => {
     settingsRepository.set(db, CURRENCY_SETTING_KEY, currency);
     set({ currencyCode: currency });
+  },
+
+  setOnboardingCompleted: (db, completed) => {
+    settingsRepository.set(db, ONBOARDING_COMPLETED_KEY, completed ? 'true' : 'false');
+    set({ onboardingCompleted: completed });
+  },
+
+  setBiometricLockEnabled: (db, enabled) => {
+    settingsRepository.set(db, BIOMETRIC_LOCK_KEY, enabled ? 'true' : 'false');
+    set({ biometricLockEnabled: enabled });
   },
 }));

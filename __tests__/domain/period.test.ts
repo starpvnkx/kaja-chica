@@ -1,6 +1,8 @@
 import {
   getCurrentPeriod,
   getPreviousPeriod,
+  getRecentMonths,
+  getRecentMonthsIsoRange,
   isDateInPeriod,
   periodToIsoRange,
 } from '@/domain/period';
@@ -115,6 +117,37 @@ describe('domain/period', () => {
     it('supports calling getCurrentPeriod with default now argument', () => {
       const range = getCurrentPeriod('monthly');
       expect(isDateInPeriod(new Date(), range)).toBe(true);
+    });
+  });
+
+  describe('getRecentMonths & getRecentMonthsIsoRange', () => {
+    it('returns the last 6 consecutive UTC months crossing a year boundary', () => {
+      const months = getRecentMonths(6, new Date('2026-03-15T12:00:00.000Z'));
+      expect(months.map((m) => m.key)).toEqual([
+        '2025-10',
+        '2025-11',
+        '2025-12',
+        '2026-01',
+        '2026-02',
+        '2026-03',
+      ]);
+
+      expect(getRecentMonthsIsoRange(6, new Date('2026-03-15T12:00:00.000Z'))).toEqual({
+        startIso: '2025-10-01T00:00:00.000Z',
+        endIso: '2026-04-01T00:00:00.000Z',
+      });
+    });
+
+    it('handles non-positive counts and default now argument cleanly', () => {
+      const now = new Date('2026-12-10T10:00:00.000Z');
+      expect(getRecentMonths(0, now)).toEqual([]);
+      expect(getRecentMonths(-3, now)).toEqual([]);
+      expect(getRecentMonthsIsoRange(0, now)).toEqual({
+        startIso: now.toISOString(),
+        endIso: now.toISOString(),
+      });
+      expect(getRecentMonths(6)).toHaveLength(6);
+      expect(getRecentMonthsIsoRange(6).startIso < getRecentMonthsIsoRange(6).endIso).toBe(true);
     });
   });
 });

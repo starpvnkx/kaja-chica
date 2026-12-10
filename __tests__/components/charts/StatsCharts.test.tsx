@@ -3,6 +3,8 @@ import { fireEvent, render } from '@testing-library/react-native';
 import {
   DonutChart,
   type DonutChartItem,
+  MonthlyTrendChart,
+  type MonthlyTrendBarItem,
   PocketSpendingBars,
   type SpendingBarItem,
 } from '@/components/charts';
@@ -97,5 +99,79 @@ describe('components/charts', () => {
     );
 
     expect(getByTestId('stats-selected-amount').props.children).toBe('$32.77');
+  });
+
+  it('renders 6-month trend bars and reveals exact selected month amount on tap', async () => {
+    const trendItems: readonly MonthlyTrendBarItem[] = [
+      {
+        monthKey: '2026-07',
+        year: 2026,
+        monthIndex: 6,
+        spentCents: toCents('0'),
+        isCurrentMonth: false,
+      },
+      {
+        monthKey: '2026-08',
+        year: 2026,
+        monthIndex: 7,
+        spentCents: toCents('500'),
+        isCurrentMonth: false,
+      },
+      {
+        monthKey: '2026-09',
+        year: 2026,
+        monthIndex: 8,
+        spentCents: toCents('1200'),
+        isCurrentMonth: false,
+      },
+      {
+        monthKey: '2026-10',
+        year: 2026,
+        monthIndex: 9,
+        spentCents: toCents('800'),
+        isCurrentMonth: false,
+      },
+      {
+        monthKey: '2026-11',
+        year: 2026,
+        monthIndex: 10,
+        spentCents: toCents('1500'),
+        isCurrentMonth: false,
+      },
+      {
+        monthKey: '2026-12',
+        year: 2026,
+        monthIndex: 11,
+        spentCents: toCents('2000'),
+        isCurrentMonth: true,
+      },
+    ];
+    const onSelectMonth = jest.fn();
+
+    const { getByTestId, rerender } = await render(
+      <MonthlyTrendChart
+        items={trendItems}
+        onSelectMonth={onSelectMonth}
+        selectedMonthKey={null}
+        totalCents={toCents('6000')}
+      />,
+    );
+
+    expect(getByTestId('stats-month-selected-amount').props.children).toBe('C$6,000.00');
+
+    await fireEvent.press(getByTestId('stats-month-bar-2026-09'));
+    expect(onSelectMonth).toHaveBeenCalledWith('2026-09');
+
+    await rerender(
+      <MonthlyTrendChart
+        items={trendItems}
+        onSelectMonth={onSelectMonth}
+        selectedMonthKey="2026-09"
+        totalCents={toCents('6000')}
+      />,
+    );
+
+    expect(getByTestId('stats-month-selected-label').props.children).toBe('Sep 2026');
+    expect(getByTestId('stats-month-selected-amount').props.children).toBe('C$1,200.00');
   });
 });

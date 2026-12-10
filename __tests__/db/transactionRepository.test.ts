@@ -408,4 +408,88 @@ describe('db/repositories/transactionRepository', () => {
       { month: '2026-12', spentCents: 120000 },
     ]);
   });
+
+  it('filters transactions by case-insensitive note search, pocket, date range, and amount range', () => {
+    transactionRepository.insertMany(ctx.db, [
+      {
+        id: 'flt-1',
+        type: 'expense',
+        amountCents: toCents('150'),
+        pocketId: 'p-food',
+        note: 'Uber Eats almuerzo',
+        occurredAt: '2026-12-05T12:00:00.000Z',
+      },
+      {
+        id: 'flt-2',
+        type: 'expense',
+        amountCents: toCents('450'),
+        pocketId: 'p-fun',
+        note: 'UBER al concierto',
+        occurredAt: '2026-12-10T12:00:00.000Z',
+      },
+      {
+        id: 'flt-3',
+        type: 'expense',
+        amountCents: toCents('80'),
+        pocketId: 'p-food',
+        note: 'Café de la tarde',
+        occurredAt: '2026-11-15T12:00:00.000Z',
+      },
+      {
+        id: 'flt-4',
+        type: 'income',
+        amountCents: toCents('9000'),
+        pocketId: null,
+        note: 'Salario quincenal',
+        occurredAt: '2026-12-01T12:00:00.000Z',
+      },
+    ]);
+
+    const uberRows = transactionRepository.findFiltered(ctx.db, { search: 'uber' });
+    expect(uberRows.map((row) => row.id)).toEqual(['flt-2', 'flt-1']);
+    expect(transactionRepository.countFiltered(ctx.db, { search: 'uber' })).toBe(2);
+
+    const combined = transactionRepository.findFiltered(ctx.db, {
+      pocketId: 'p-food',
+      startIso: '2026-12-01T00:00:00.000Z',
+      endIso: '2027-01-01T00:00:00.000Z',
+      minAmountCents: toCents('100'),
+      maxAmountCents: toCents('300'),
+    });
+    expect(combined.map((row) => row.id)).toEqual(['flt-1']);
+
+    const generalOnly = transactionRepository.findFiltered(ctx.db, { pocketId: null });
+    expect(generalOnly.map((row) => row.id)).toEqual(['flt-4']);
+  });
+
+  it('paginates and searches cleanly across 1,050 transactions', () => {
+    const totalRows = 1050;
+    const baseMs = Date.UTC(2026, 0, 1, 0, 0, 0, 0);
+    const bulk = Array.from({ length: totalRows }, (_, index) => ({
+      id: `bulk-${index}`,
+      type: 'expense' as const,
+      amountCents: toCents(String((index % 100) + 1)),
+      pocketId: index % 2 === 0 ? 'p-food' : 'p-fun',
+      note: index % 25 === 0 ? `Viaje Uber #${index}` : `Compra #${index}`,
+      occurredAt: new Date(baseMs + index * 60_000).toISOString(),
+    }));
+
+    transactionRepository.insertMany(ctx.db, bulk);
+
+    expect(transactionRepository.countFiltered(ctx.db, {})).toBe(totalRows);
+
+    const firstPage = transactionRepository.findFiltered(ctx.db, {}, { limit: 50, offset: 0 });
+    const secondPage = transactionRepository.findFiltered(ctx.db, {}, { limit: 50, offset: 50 });
+    const lastPage = transactionRepository.findFiltered(ctx.db, {}, { limit: 50, offset: 1000 });
+
+    expect(firstPage).toHaveLength(50);
+    expect(secondPage).toHaveLength(50);
+    expect(lastPage).toHaveLength(50);
+    expect(firstPage[0]?.id).toBe('bulk-1049');
+    expect(secondPage[0]?.id).toBe('bulk-999');
+    expect(lastPage[49]?.id).toBe('bulk-0');
+
+    const uberMatches = transactionRepository.countFiltered(ctx.db, { search: 'uber' });
+    expect(uberMatches).toBe(42);
+  });
 });

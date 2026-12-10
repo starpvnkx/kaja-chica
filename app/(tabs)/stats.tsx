@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { BarChart3, PiggyBank } from 'lucide-react-native';
+import { BarChart3, History, PiggyBank } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   DonutChart,
   type DonutChartItem,
+  MonthlyTrendChart,
   PocketSpendingBars,
   type SpendingBarItem,
 } from '@/components/charts';
@@ -29,8 +30,16 @@ export default function StatsScreen() {
   const formatMoney = useFormatMoney();
   const [period, setPeriod] = useState<StatsPeriodFilter>('monthly');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
 
-  const { totalSpentCents, items, previousPeriod } = useStats(period);
+  const {
+    totalSpentCents,
+    items,
+    previousPeriod,
+    monthlyTrend,
+    sixMonthTotalCents,
+    hasMonthlyTrendData,
+  } = useStats(period);
 
   const handleSelectPeriod = (next: StatsPeriodFilter) => {
     setPeriod(next);
@@ -65,9 +74,22 @@ export default function StatsScreen() {
           contentContainerClassName="gap-5 px-5 pb-32 pt-3"
           showsVerticalScrollIndicator={false}
         >
-          <Text accessibilityRole="header" variant="title">
-            {es.stats.title}
-          </Text>
+          <View className="flex-row items-center justify-between gap-3">
+            <Text accessibilityRole="header" variant="title">
+              {es.stats.title}
+            </Text>
+            <SpringPressable
+              accessibilityRole="button"
+              className="min-h-[38px] flex-row items-center gap-1.5 rounded-full border border-ink/15 bg-white/90 px-3.5 py-2 dark:border-white/15 dark:bg-surface/80"
+              haptic="selection"
+              onPress={() => router.push('/history')}
+              scaleTo={0.95}
+              testID="stats-history-button"
+            >
+              <History color={isDark ? COLORS.white : COLORS.ink} size={15} strokeWidth={2} />
+              <Text variant="caption">{es.stats.viewHistoryAction}</Text>
+            </SpringPressable>
+          </View>
 
           <View className="flex-row rounded-full border border-ink/10 bg-ink/10 p-1 dark:border-white/15 dark:bg-surface/80">
             {PERIOD_OPTIONS.map((option) => {
@@ -192,6 +214,27 @@ export default function StatsScreen() {
               </View>
             </>
           )}
+
+          {hasMonthlyTrendData ? (
+            <View className="gap-3">
+              <View>
+                <Text tone="muted" variant="label">
+                  {es.stats.monthlyTrendTitle}
+                </Text>
+                <Text className="mt-0.5" tone="muted" variant="caption">
+                  {es.stats.monthlyTrendSubtitle}
+                </Text>
+              </View>
+              <Card variant="glass">
+                <MonthlyTrendChart
+                  items={monthlyTrend}
+                  onSelectMonth={setSelectedMonthKey}
+                  selectedMonthKey={selectedMonthKey}
+                  totalCents={sixMonthTotalCents}
+                />
+              </Card>
+            </View>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </View>

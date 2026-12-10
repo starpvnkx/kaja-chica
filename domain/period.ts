@@ -127,3 +127,54 @@ export function periodToIsoRange(period: PeriodRange): PeriodIsoRange {
     endIso: period.end.toISOString(),
   };
 }
+
+export interface MonthBucket {
+  readonly key: string;
+  readonly year: number;
+  readonly monthIndex: number;
+  readonly start: Date;
+  readonly end: Date;
+}
+
+export function getRecentMonths(count: number, now: Date = new Date()): readonly MonthBucket[] {
+  if (count <= 0) {
+    return [];
+  }
+
+  const currentYear = now.getUTCFullYear();
+  const currentMonth = now.getUTCMonth();
+  const buckets: MonthBucket[] = [];
+
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const start = new Date(Date.UTC(currentYear, currentMonth - offset, 1, 0, 0, 0, 0));
+    const end = new Date(Date.UTC(currentYear, currentMonth - offset + 1, 1, 0, 0, 0, 0));
+    const year = start.getUTCFullYear();
+    const monthIndex = start.getUTCMonth();
+    const monthStr = String(monthIndex + 1).padStart(2, '0');
+
+    buckets.push({
+      key: `${year}-${monthStr}`,
+      year,
+      monthIndex,
+      start,
+      end,
+    });
+  }
+
+  return buckets;
+}
+
+export function getRecentMonthsIsoRange(count: number, now: Date = new Date()): PeriodIsoRange {
+  const months = getRecentMonths(count, now);
+  const first = months[0];
+  const last = months[months.length - 1];
+  if (!first || !last) {
+    const iso = now.toISOString();
+    return { startIso: iso, endIso: iso };
+  }
+
+  return {
+    startIso: first.start.toISOString(),
+    endIso: last.end.toISOString(),
+  };
+}

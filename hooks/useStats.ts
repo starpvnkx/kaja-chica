@@ -4,10 +4,18 @@ import { useMemo } from 'react';
 import { db } from '@/db/client';
 import { transactionRepository } from '@/db/repositories/transactionRepository';
 import { type Cents, ZERO_CENTS, cents, sum } from '@/domain/money';
-import { getCurrentPeriod, getPreviousPeriod, periodToIsoRange } from '@/domain/period';
+import {
+  getCurrentPeriod,
+  getPreviousPeriod,
+  getRecentMonths,
+  getRecentMonthsIsoRange,
+  periodToIsoRange,
+} from '@/domain/period';
 import { usePocketSummaries } from '@/hooks/usePockets';
 
 export type StatsPeriodFilter = 'monthly' | 'weekly';
+
+const TREND_MONTHS_COUNT = 6;
 
 export interface PocketSpendingItem {
   readonly id: string;
@@ -26,11 +34,22 @@ export interface PreviousPeriodStats {
   readonly savedCents: Cents;
 }
 
+export interface MonthlyTrendPoint {
+  readonly monthKey: string;
+  readonly year: number;
+  readonly monthIndex: number;
+  readonly spentCents: Cents;
+  readonly isCurrentMonth: boolean;
+}
+
 export interface StatsOverview {
   readonly period: StatsPeriodFilter;
   readonly totalSpentCents: Cents;
   readonly items: readonly PocketSpendingItem[];
   readonly previousPeriod: PreviousPeriodStats;
+  readonly monthlyTrend: readonly MonthlyTrendPoint[];
+  readonly sixMonthTotalCents: Cents;
+  readonly hasMonthlyTrendData: boolean;
 }
 
 export function useStats(period: StatsPeriodFilter): StatsOverview {
@@ -38,9 +57,13 @@ export function useStats(period: StatsPeriodFilter): StatsOverview {
     const now = new Date();
     const current = getCurrentPeriod(period, now);
     const previous = getPreviousPeriod(period, current);
+    const recentMonths = getRecentMonths(TREND_MONTHS_COUNT, now);
+    const sixMonthsRange = getRecentMonthsIsoRange(TREND_MONTHS_COUNT, now);
     return {
       current: periodToIsoRange(current),
       previous: periodToIsoRange(previous),
+      recentMonths,
+      sixMonthsRange,
     };
   }, [period]);
 
@@ -60,6 +83,15 @@ export function useStats(period: StatsPeriodFilter): StatsOverview {
       ranges.previous.endIso,
     ),
     [ranges.previous.startIso, ranges.previous.endIso],
+  );
+
+  const { data: monthlySeriesRows = [] } = useLiveQuery(
+    transactionRepository.findMonthlySpendingSeriesQuery(
+      db,
+      ranges.sixMonthsRange.startIso,
+      ranges.sixMonthsRange.endIso,
+    ),
+    [ranges.sixMonthsRange.startIso, ranges.sixMonthsRange.endIso],
   );
 
   const { summaries, totalSavedFromPreviousCents } = usePocketSummaries();
@@ -100,6 +132,23 @@ export function useStats(period: StatsPeriodFilter): StatsOverview {
           ? totalSavedFromPreviousCents
           : ZERO_CENTS;
 
+    const seriesMap = new Map<string, Cents>();
+    for (const row of monthlySeriesRows) {
+      seriesMap.set(row.month, cents(Number(row.spentCents)));
+    }
+
+    const lastIndex = ranges.recentMonths.length - 1;
+    const monthlyTrend: MonthlyTrendPoint[] = ranges.recentMonths.map((bucket, index) => ({
+      monthKey: bucket.key,
+      year: bucket.year,
+      monthIndex: bucket.monthIndex,
+      spentCents: seriesMap.get(bucket.key) ?? ZERO_CENTS,
+      isCurrentMonth: index === lastIndex,
+    }));
+
+    const sixMonthTotalCents = sum(monthlyTrend.map((point) => point.spentCents));
+    const hasMonthlyTrendData = sixMonthTotalCents > ZERO_CENTS;
+
     return {
       period,
       totalSpentCents,
@@ -109,6 +158,17 @@ export function useStats(period: StatsPeriodFilter): StatsOverview {
         spentCents: previousSpentCents,
         savedCents: previousSavedCents,
       },
+      monthlyTrend,
+      sixMonthTotalCents,
+      hasMonthlyTrendData,
     };
-  }, [period, previousTotalsRows, spendingRows, summaries, totalSavedFromPreviousCents]);
+  }, [
+    monthlySeriesRows,
+    period,
+    previousTotalsRows,
+    ranges.recentMonths,
+    spendingRows,
+    summaries,
+    totalSavedFromPreviousCents,
+  ]);
 }

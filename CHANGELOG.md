@@ -8,6 +8,12 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### Added
 
+- **M4 — Pulido (en curso · pasos 1, 2, 3, 4 y 5)**
+  - **Onboarding de 3 pantallas (`OnboardingFlow`, `completeOnboarding`)**: bienvenida editorial Neon Luxe, selección de moneda (`NIO` / `USD` con `1 USD = C$36.62`) y selección de bolsillos sugeridos en un toque persistida en SQLite (`onboarding_completed`), con auto-detección para bases existentes.
+  - **Animaciones en barras de progreso y transiciones de pantalla**: `ProgressBar` animado suavemente con `Animated.timing` (360ms `Easing.out(Easing.cubic)`) y transiciones fluidas `ios_from_right` / `fade_from_bottom` en `app/_layout.tsx`.
+  - **Bloqueo biométrico (`expo-local-authentication`, `BiometricLockGate`)**: opción activable en `Ajustes` (oculta automáticamente si el teléfono no cuenta con biometría configurada) que solicita huella o Face ID al abrir la app y al regresar tras 1 minuto en segundo plano.
+  - **Retroalimentación háptica completa**: confirmación táctil en gastos, ingresos, transferencias, bolsillos, reglas, onboarding, bloqueo biométrico y reinicio de datos.
+  - **Restablecer datos locales en `Ajustes` (`services/resetLocalData.ts`)**: opción con confirmación destructiva para borrar bolsillos, movimientos y reglas locales y volver al onboarding inicial desde el teléfono.
 - **M3 — Estadísticas y gráficas (completado · pasos 1–7)**
   - **Gráfica de evolución de los últimos 6 meses (`MonthlyTrendChart`)**: helpers `getRecentMonths` y `getRecentMonthsIsoRange` en `domain/period.ts`, integración reactiva en `useStats` y gráfica interactiva Neon Luxe en `Estadísticas` que muestra el monto exacto del mes al tocar cada barra.
   - **Historial completo con búsqueda, filtros y `FlashList` paginado (`app/history/index.tsx` y `app/pocket/[id].tsx`)**: búsqueda insensible a mayúsculas por nota, filtros combinables por rango de fechas, bolsillo y monto mínimo/máximo (adaptado a `NIO`/`USD`), paginación incremental sobre `@shopify/flash-list` y prueba automatizada con 1,050 movimientos.

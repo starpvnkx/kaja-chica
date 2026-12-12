@@ -5,6 +5,7 @@ import { toCents } from '@/domain/money';
 import {
   BIOMETRIC_LOCK_KEY,
   CURRENCY_SETTING_KEY,
+  LAST_BACKUP_AT_KEY,
   ONBOARDING_COMPLETED_KEY,
   REMINDER_ENABLED_KEY,
   REMINDER_TIME_KEY,
@@ -129,5 +130,18 @@ describe('stores/settingsStore & settingsRepository', () => {
 
     useSettingsStore.getState().setReminderTime(ctx.db, 'invalid');
     expect(useSettingsStore.getState().reminderTime).toBe('21:00');
+  });
+
+  it('persists lastBackupAt timestamp across hydrations', () => {
+    useSettingsStore.getState().hydrate(ctx.db);
+    expect(useSettingsStore.getState().lastBackupAt).toBeNull();
+
+    const iso = '2026-12-12T10:00:00.000Z';
+    useSettingsStore.getState().setLastBackupAt(ctx.db, iso);
+    expect(settingsRepository.get(ctx.db, LAST_BACKUP_AT_KEY)).toBe(iso);
+
+    useSettingsStore.setState({ lastBackupAt: null, hydrated: false });
+    useSettingsStore.getState().hydrate(ctx.db);
+    expect(useSettingsStore.getState().lastBackupAt).toBe(iso);
   });
 });

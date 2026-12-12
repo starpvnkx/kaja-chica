@@ -8,6 +8,12 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### Added
 
+- **M5 — Respaldo y sincronización (completado · Versión 1.0)**
+  - **Formato de respaldo JSON versionado y migraciones (`domain/backup.ts`)**: esquema `kaja-chica` v3 validado con Zod (bolsillos, movimientos, reglas de reparto, ítems de reglas y ajustes), validación de integridad referencial y migración automática desde versiones anteriores (v1/v2 → v3) con errores tipados (`INVALID_BACKUP_FORMAT`, `UNSUPPORTED_BACKUP_VERSION`).
+  - **Exportar e importar respaldo completo (`services/backupService.ts`, `services/shareBackupFile.ts`, `hooks/useBackup.ts`)**: exportación a archivo JSON compartible vía `expo-file-system` (`File`/`Paths`) + `expo-sharing`, selección e importación con pre-validación segura (archivos dañados nunca alteran la base actual) y confirmación destructiva antes de reemplazar los datos.
+  - **Recordatorio de respaldo > 30 días en `Ajustes` (`stores/settingsStore.ts`, `app/(tabs)/settings.tsx`)**: guarda `last_backup_at` en SQLite y muestra un aviso en ámbar cuando pasan más de 30 días desde el último respaldo.
+  - **Puerto de sincronización `SyncPort` y PoC `SupabaseSyncAdapter` (`domain/sync.ts`, `lib/sync/supabaseSyncAdapter.ts`)**: interfaz desacoplada con `NoopSyncAdapter` por defecto (100% offline) y prueba de concepto `SupabaseSyncAdapter` basada en `fetch`/PostgREST documentada en `docs/architecture.md` (ADR-013).
+  - **Pruebas M5 (28 suites, 171 tests, 100% cobertura en `domain/`)**: pruebas unitarias de respaldo/migraciones/recordatorio de 30 días, round-trip completo entre dos bases SQLite independientes (simulando dos teléfonos), protección ante archivos corruptos y pruebas de `SyncPort`/`SupabaseSyncAdapter`.
 - **M4 — Pulido (completado · pasos 1–9)**
   - **Cortes de periodo en medianoche local (`domain/period.ts`, `transactionRepository`)**: semanal (lunes 00:00 local), quincenal (1–15 y 16–fin 00:00 local) y mensual (día 1 00:00 local), más agrupación mensual SQLite en `'localtime'`.
   - **Recordatorio diario opcional (`expo-notifications`, `lib/notifications.ts`, `hooks/useDailyReminder.ts`)**: interruptor y selector de hora configurable en `Ajustes` (9:00 p. m. por defecto, pasos de ±30 min y accesos rápidos `8:00 / 9:00 / 10:00 p. m.`).

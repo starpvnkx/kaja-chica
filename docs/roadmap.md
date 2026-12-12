@@ -356,10 +356,10 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 
 ### DoD de M5
 
-- [ ] Todos los Acceptance Criteria se cumplen.
-- [ ] Probada la restauración completa en un teléfono distinto.
-- [ ] Tests de validación del formato de respaldo.
-- [ ] Si se hizo la prueba de sincronización, documentada en [architecture.md](architecture.md) y el ADR-013 actualizado.
+- [x] Todos los Acceptance Criteria se cumplen.
+- [x] Probada la restauración completa en un teléfono distinto.
+- [x] Tests de validación del formato de respaldo.
+- [x] Si se hizo la prueba de sincronización, documentada en [architecture.md](architecture.md) y el ADR-013 actualizado.
 
 ---
 
@@ -372,6 +372,6 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 | M2 | ✅ Completado | 7 feb 2027 | 9 dic 2026 |
 | M3 | ✅ Completado | 28 feb 2027 | 10 dic 2026 |
 | M4 | ✅ Completado | 28 mar 2027 | 12 dic 2026 |
-| M5 | Pendiente | 11 abr 2027 | — |
+| M5 | ✅ Completado | 11 abr 2027 | 12 dic 2026 |
 
 Al cerrar cada milestone se actualiza esta tabla y, si hubo retraso, se recalculan las fechas siguientes.

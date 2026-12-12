@@ -233,17 +233,19 @@ return <PocketList pockets={pockets} onPress={(id) => router.push(`/pocket/${id}
 
 ### 3.9 Adapter / Port (sincronización futura)
 
-La sincronización con la nube (Milestone 5, opcional) se define como una **interfaz** que la app usa sin saber quién la implementa:
+La sincronización con la nube (Milestone 5, opcional) se define como una **interfaz** en `domain/sync.ts` que la app usa sin saber quién la implementa:
 
 ```ts
 // domain/sync.ts
 export interface SyncPort {
-  push(changes: Change[]): Promise<void>;
-  pull(since: string): Promise<Change[]>;
+  readonly name: string;
+  push(changes: readonly SyncChange[]): Promise<void>;
+  pull(sinceIso: string | null): Promise<readonly SyncChange[]>;
 }
 ```
 
-Hoy no hay implementación. Mañana puede existir `SupabaseSyncAdapter` sin tocar el resto de la app.
+- Por defecto la app usa `NoopSyncAdapter` (100% local-first sin red).
+- Se incluye la prueba de concepto `SupabaseSyncAdapter` en `lib/sync/supabaseSyncAdapter.ts` usando `fetch` sobre Supabase PostgREST (`sync_changes`) sin agregar SDKs pesados ni comprometer la privacidad local.
 
 ---
 
@@ -496,4 +498,4 @@ Resumen de las decisiones técnicas tomadas. Si una cambia, se marca como reempl
 | ADR-010 | Reparto de ingreso como varias filas con un `group_id` común. | Aceptada |
 | ADR-011 | Esquemas Zod compartidos entre formularios y servicios. | Aceptada |
 | ADR-012 | Código en inglés, interfaz y documentación en español. | Aceptada |
-| ADR-013 | Sincronización detrás de una interfaz `SyncPort` (Supabase como candidato). | Propuesta |
+| ADR-013 | Sincronización detrás de una interfaz `SyncPort` (`NoopSyncAdapter` por defecto y PoC `SupabaseSyncAdapter` en `lib/sync/`). | Aceptada (PoC) |

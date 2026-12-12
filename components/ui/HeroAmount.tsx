@@ -78,7 +78,10 @@ export function HeroAmount({
     >
       <RNText
         accessibilityLabel={raw}
+        adjustsFontSizeToFit
         className={`text-[38px] font-bold tracking-tight ${wholeClass}`}
+        maxFontSizeMultiplier={1.3}
+        numberOfLines={1}
         style={{ fontVariant: ['tabular-nums'] }}
         testID={testID}
       >

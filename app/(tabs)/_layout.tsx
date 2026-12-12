@@ -84,6 +84,7 @@ function FloatingTabBar({
           <TabGlyph color={iconColor} routeName={route.name} />
           <Text
             className="mt-0.5 text-[10px] font-semibold"
+            maxFontSizeMultiplier={1.2}
             numberOfLines={1}
             tone={isFocused ? (isDark ? 'onAccent' : 'onPrimary') : 'muted'}
             variant="caption"

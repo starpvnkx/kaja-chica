@@ -33,12 +33,23 @@ const TONE_CLASSES: Record<TextTone, string> = {
   onAccent: 'text-ink',
 };
 
+const MAX_FONT_SCALE_BY_VARIANT: Record<TextVariant, number> = {
+  hero: 1.3,
+  title: 1.35,
+  subtitle: 1.5,
+  body: 1.6,
+  caption: 1.5,
+  label: 1.35,
+  amount: 1.35,
+};
+
 export function Text({
   variant = 'body',
   tone = 'default',
   tabular,
   className = '',
   style,
+  maxFontSizeMultiplier,
   ...rest
 }: TextProps) {
   const useTabular = tabular ?? (variant === 'hero' || variant === 'amount');
@@ -47,6 +58,7 @@ export function Text({
   return (
     <RNText
       className={composedClassName}
+      maxFontSizeMultiplier={maxFontSizeMultiplier ?? MAX_FONT_SCALE_BY_VARIANT[variant]}
       style={[useTabular ? { fontVariant: ['tabular-nums'] } : undefined, style]}
       {...rest}
     />

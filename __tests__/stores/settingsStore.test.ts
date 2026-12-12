@@ -6,6 +6,8 @@ import {
   BIOMETRIC_LOCK_KEY,
   CURRENCY_SETTING_KEY,
   ONBOARDING_COMPLETED_KEY,
+  REMINDER_ENABLED_KEY,
+  REMINDER_TIME_KEY,
   THEME_SETTING_KEY,
   useSettingsStore,
 } from '@/stores/settingsStore';
@@ -20,6 +22,8 @@ describe('stores/settingsStore & settingsRepository', () => {
       currencyCode: 'NIO',
       onboardingCompleted: false,
       biometricLockEnabled: false,
+      reminderEnabled: false,
+      reminderTime: '21:00',
       hydrated: false,
     });
   });
@@ -106,5 +110,24 @@ describe('stores/settingsStore & settingsRepository', () => {
     } finally {
       existingUserCtx.close();
     }
+  });
+
+  it('persists daily reminder enabled flag and configured time with safe fallback', () => {
+    useSettingsStore.getState().hydrate(ctx.db);
+    expect(useSettingsStore.getState().reminderEnabled).toBe(false);
+    expect(useSettingsStore.getState().reminderTime).toBe('21:00');
+
+    useSettingsStore.getState().setReminderEnabled(ctx.db, true);
+    useSettingsStore.getState().setReminderTime(ctx.db, '20:30');
+    expect(settingsRepository.get(ctx.db, REMINDER_ENABLED_KEY)).toBe('true');
+    expect(settingsRepository.get(ctx.db, REMINDER_TIME_KEY)).toBe('20:30');
+
+    useSettingsStore.setState({ reminderEnabled: false, reminderTime: '21:00', hydrated: false });
+    useSettingsStore.getState().hydrate(ctx.db);
+    expect(useSettingsStore.getState().reminderEnabled).toBe(true);
+    expect(useSettingsStore.getState().reminderTime).toBe('20:30');
+
+    useSettingsStore.getState().setReminderTime(ctx.db, 'invalid');
+    expect(useSettingsStore.getState().reminderTime).toBe('21:00');
   });
 });

@@ -14,9 +14,12 @@ import migrations from '@/db/migrations/migrations';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
 import { triggerHaptic } from '@/lib/haptics';
+import { configureNotificationHandler } from '@/lib/notifications';
 import { COLORS } from '@/lib/theme';
 import { type CompleteOnboardingInput, completeOnboarding } from '@/services/completeOnboarding';
 import { useSettingsStore } from '@/stores/settingsStore';
+
+configureNotificationHandler();
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (

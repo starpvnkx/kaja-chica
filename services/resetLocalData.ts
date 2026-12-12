@@ -1,7 +1,11 @@
 import type { Db } from '@/db/client';
 import { settingsRepository } from '@/db/repositories/settingsRepository';
 import { distributionRuleItems, distributionRules, pockets, transactions } from '@/db/schema';
-import { BIOMETRIC_LOCK_KEY, ONBOARDING_COMPLETED_KEY } from '@/stores/settingsStore';
+import {
+  BIOMETRIC_LOCK_KEY,
+  ONBOARDING_COMPLETED_KEY,
+  REMINDER_ENABLED_KEY,
+} from '@/stores/settingsStore';
 
 export interface ResetLocalDataOptions {
   readonly resetOnboarding?: boolean;
@@ -18,6 +22,7 @@ export function resetLocalData(db: Db, options: ResetLocalDataOptions = {}): voi
     txDb.delete(pockets).run();
 
     settingsRepository.set(txDb, BIOMETRIC_LOCK_KEY, 'false');
+    settingsRepository.set(txDb, REMINDER_ENABLED_KEY, 'false');
     if (shouldResetOnboarding) {
       settingsRepository.set(txDb, ONBOARDING_COMPLETED_KEY, 'false');
     }

@@ -5,6 +5,7 @@ import type { Db } from '@/db/client';
 import { pocketRepository } from '@/db/repositories/pocketRepository';
 import { settingsRepository } from '@/db/repositories/settingsRepository';
 import { type CurrencyCode, DEFAULT_CURRENCY } from '@/domain/money';
+import { DEFAULT_REMINDER_TIME, isValidReminderTime } from '@/lib/notifications';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -12,6 +13,8 @@ export const THEME_SETTING_KEY = 'theme';
 export const CURRENCY_SETTING_KEY = 'currency';
 export const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
 export const BIOMETRIC_LOCK_KEY = 'biometric_lock_enabled';
+export const REMINDER_ENABLED_KEY = 'daily_reminder_enabled';
+export const REMINDER_TIME_KEY = 'daily_reminder_time';
 
 function isThemePreference(value: string | undefined): value is ThemePreference {
   return value === 'dark' || value === 'light' || value === 'system';
@@ -34,12 +37,16 @@ export interface SettingsStoreState {
   readonly currencyCode: CurrencyCode;
   readonly onboardingCompleted: boolean;
   readonly biometricLockEnabled: boolean;
+  readonly reminderEnabled: boolean;
+  readonly reminderTime: string;
   readonly hydrated: boolean;
   readonly hydrate: (db: Db) => void;
   readonly setThemePreference: (db: Db, preference: ThemePreference) => void;
   readonly setCurrencyCode: (db: Db, currency: CurrencyCode) => void;
   readonly setOnboardingCompleted: (db: Db, completed: boolean) => void;
   readonly setBiometricLockEnabled: (db: Db, enabled: boolean) => void;
+  readonly setReminderEnabled: (db: Db, enabled: boolean) => void;
+  readonly setReminderTime: (db: Db, time: string) => void;
 }
 
 export const useSettingsStore = create<SettingsStoreState>((set) => ({
@@ -47,6 +54,8 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
   currencyCode: DEFAULT_CURRENCY,
   onboardingCompleted: false,
   biometricLockEnabled: false,
+  reminderEnabled: false,
+  reminderTime: DEFAULT_REMINDER_TIME,
   hydrated: false,
 
   hydrate: (db) => {
@@ -68,12 +77,22 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
     const savedBiometric = settingsRepository.get(db, BIOMETRIC_LOCK_KEY);
     const biometricLockEnabled = savedBiometric === 'true';
 
+    const savedReminderEnabled = settingsRepository.get(db, REMINDER_ENABLED_KEY);
+    const reminderEnabled = savedReminderEnabled === 'true';
+
+    const savedReminderTime = settingsRepository.get(db, REMINDER_TIME_KEY);
+    const reminderTime = isValidReminderTime(savedReminderTime)
+      ? savedReminderTime
+      : DEFAULT_REMINDER_TIME;
+
     applyColorScheme(preference);
     set({
       themePreference: preference,
       currencyCode: currency,
       onboardingCompleted,
       biometricLockEnabled,
+      reminderEnabled,
+      reminderTime,
       hydrated: true,
     });
   },
@@ -97,5 +116,16 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
   setBiometricLockEnabled: (db, enabled) => {
     settingsRepository.set(db, BIOMETRIC_LOCK_KEY, enabled ? 'true' : 'false');
     set({ biometricLockEnabled: enabled });
+  },
+
+  setReminderEnabled: (db, enabled) => {
+    settingsRepository.set(db, REMINDER_ENABLED_KEY, enabled ? 'true' : 'false');
+    set({ reminderEnabled: enabled });
+  },
+
+  setReminderTime: (db, time) => {
+    const safeTime = isValidReminderTime(time) ? time : DEFAULT_REMINDER_TIME;
+    settingsRepository.set(db, REMINDER_TIME_KEY, safeTime);
+    set({ reminderTime: safeTime });
   },
 }));

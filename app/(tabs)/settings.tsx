@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
 import {
+  Bell,
+  ChevronLeft,
   ChevronRight,
   Coins,
   Download,
@@ -11,7 +13,7 @@ import {
   Sun,
   Trash2,
 } from 'lucide-react-native';
-import { ActivityIndicator, Alert, ScrollView, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AmbientBackground, Card, SpringPressable, Text } from '@/components/ui';
@@ -21,10 +23,16 @@ import { useAppTheme } from '@/hooks/useAppTheme';
 import { useBiometricAvailability, useBiometricLockPreference } from '@/hooks/useBiometrics';
 import { useCurrencyCode } from '@/hooks/useCurrency';
 import { useSetCurrencyCode } from '@/hooks/useCurrencyPreference';
+import { useDailyReminder } from '@/hooks/useDailyReminder';
 import { useExportCsv } from '@/hooks/useExportCsv';
 import { useSetThemePreference } from '@/hooks/useThemePreference';
 import { es } from '@/i18n/es';
 import { triggerHaptic } from '@/lib/haptics';
+import {
+  cancelDailyReminder,
+  formatReminderTimeDisplay,
+  shiftReminderTime,
+} from '@/lib/notifications';
 import { COLORS } from '@/lib/theme';
 import { resetLocalData } from '@/services/resetLocalData';
 import { type ThemePreference, useSettingsStore } from '@/stores/settingsStore';
@@ -49,6 +57,8 @@ const CURRENCY_OPTIONS: readonly CurrencyOption[] = [
   { id: 'NIO', label: es.settings.currencyNio },
   { id: 'USD', label: es.settings.currencyUsd },
 ];
+
+const REMINDER_PRESETS: readonly string[] = ['20:00', '21:00', '22:00'];
 
 function ThemeOptionIcon({ id, color }: { readonly id: ThemePreference; readonly color: string }) {
   switch (id) {
@@ -75,6 +85,13 @@ export default function SettingsScreen() {
     isUpdating: isUpdatingBiometric,
     toggleBiometricLock,
   } = useBiometricLockPreference();
+  const {
+    reminderEnabled,
+    reminderTime,
+    isUpdating: isUpdatingReminder,
+    toggleReminder,
+    updateReminderTime,
+  } = useDailyReminder();
   const hydrateSettings = useSettingsStore((state) => state.hydrate);
   const chevronColor = isDark ? `${COLORS.white}66` : `${COLORS.ink}55`;
 
@@ -85,6 +102,7 @@ export default function SettingsScreen() {
         text: es.settings.resetDataConfirmAction,
         style: 'destructive',
         onPress: () => {
+          void cancelDailyReminder();
           resetLocalData(db, { resetOnboarding: true });
           hydrateSettings(db);
           triggerHaptic('success');
@@ -232,6 +250,110 @@ export default function SettingsScreen() {
               </Text>
             </View>
             <ChevronRight color={chevronColor} size={18} strokeWidth={2} />
+          </Card>
+
+          <Card className="gap-3.5" testID="settings-reminder-card" variant="glass">
+            <View className="flex-row items-center justify-between gap-3.5">
+              <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-volt/30 dark:bg-volt/15">
+                <Bell color={COLORS.volt} size={18} strokeWidth={1.9} />
+              </View>
+              <View className="flex-1">
+                <Text variant="subtitle">{es.settings.reminderTitle}</Text>
+                <Text className="mt-0.5" tone="muted" variant="caption">
+                  {es.settings.reminderDescription}
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel={es.settings.reminderTitle}
+                disabled={isUpdatingReminder}
+                onValueChange={(value) => void toggleReminder(value)}
+                testID="settings-reminder-switch"
+                thumbColor={reminderEnabled ? COLORS.white : isDark ? COLORS.white : COLORS.ink}
+                trackColor={{
+                  false: isDark ? `${COLORS.white}26` : `${COLORS.ink}22`,
+                  true: isDark ? COLORS.rose : COLORS.ink,
+                }}
+                value={reminderEnabled}
+              />
+            </View>
+
+            {reminderEnabled ? (
+              <View className="gap-3 border-t border-ink/10 pt-3 dark:border-white/10">
+                <View className="flex-row items-center justify-between">
+                  <Text tone="muted" variant="caption">
+                    {es.settings.reminderTimeLabel}
+                  </Text>
+                  <View className="flex-row items-center gap-1 rounded-full border border-ink/10 bg-white/90 px-1.5 py-1 dark:border-white/15 dark:bg-ink/80">
+                    <Pressable
+                      accessibilityLabel={es.settings.reminderEarlierA11y}
+                      accessibilityRole="button"
+                      className="h-8 w-8 items-center justify-center rounded-full active:bg-ink/10 dark:active:bg-white/10"
+                      disabled={isUpdatingReminder}
+                      onPress={() => void updateReminderTime(shiftReminderTime(reminderTime, -30))}
+                      testID="settings-reminder-minus"
+                    >
+                      <ChevronLeft
+                        color={isDark ? COLORS.white : COLORS.ink}
+                        size={16}
+                        strokeWidth={2}
+                      />
+                    </Pressable>
+                    <Text
+                      className="px-2 font-semibold"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                      testID="settings-reminder-time"
+                      variant="caption"
+                    >
+                      {formatReminderTimeDisplay(reminderTime)}
+                    </Text>
+                    <Pressable
+                      accessibilityLabel={es.settings.reminderLaterA11y}
+                      accessibilityRole="button"
+                      className="h-8 w-8 items-center justify-center rounded-full active:bg-ink/10 dark:active:bg-white/10"
+                      disabled={isUpdatingReminder}
+                      onPress={() => void updateReminderTime(shiftReminderTime(reminderTime, 30))}
+                      testID="settings-reminder-plus"
+                    >
+                      <ChevronRight
+                        color={isDark ? COLORS.white : COLORS.ink}
+                        size={16}
+                        strokeWidth={2}
+                      />
+                    </Pressable>
+                  </View>
+                </View>
+
+                <View className="flex-row gap-2">
+                  {REMINDER_PRESETS.map((preset) => {
+                    const isSelected = reminderTime === preset;
+                    return (
+                      <View className="flex-1" key={preset}>
+                        <SpringPressable
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: isSelected }}
+                          className={`min-h-[34px] items-center justify-center rounded-full border px-2 ${
+                            isSelected
+                              ? 'border-ink bg-ink dark:border-rose dark:bg-rose'
+                              : 'border-ink/10 bg-white/80 dark:border-white/15 dark:bg-ink/60'
+                          }`}
+                          haptic="selection"
+                          onPress={() => void updateReminderTime(preset)}
+                          scaleTo={0.95}
+                          testID={`settings-reminder-preset-${preset}`}
+                        >
+                          <Text
+                            tone={isSelected ? (isDark ? 'onAccent' : 'onPrimary') : 'muted'}
+                            variant="caption"
+                          >
+                            {formatReminderTimeDisplay(preset)}
+                          </Text>
+                        </SpringPressable>
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
           </Card>
 
           {isBiometricAvailable ? (

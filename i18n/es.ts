@@ -321,6 +321,16 @@ export const es = {
     biometricPrompt: 'Desbloquea Kaja Chica',
     biometricCancel: 'Cancelar',
     biometricEnablePrompt: 'Confirma tu identidad para activar el bloqueo',
+    reminderTitle: 'Recordatorio diario',
+    reminderDescription: 'Recibe un aviso diario para anotar los gastos del día.',
+    reminderTimeLabel: 'Hora del recordatorio',
+    reminderEarlierA11y: 'Restar 30 minutos a la hora del recordatorio',
+    reminderLaterA11y: 'Sumar 30 minutos a la hora del recordatorio',
+    reminderNotificationTitle: '¿Anotaste tus gastos de hoy?',
+    reminderNotificationBody: 'Toma 5 segundos actualizar tus bolsillos en Kaja Chica.',
+    reminderPermissionDeniedTitle: 'Permiso de notificaciones desactivado',
+    reminderPermissionDeniedMessage:
+      'Activa las notificaciones para Kaja Chica en los ajustes de tu teléfono.',
     resetDataTitle: 'Restablecer datos locales',
     resetDataDescription:
       'Borra todos los bolsillos, movimientos y reglas para empezar desde cero.',

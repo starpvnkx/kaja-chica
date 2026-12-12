@@ -8,12 +8,16 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### Added
 
-- **M4 — Pulido (en curso · pasos 1, 2, 3, 4 y 5)**
+- **M4 — Pulido (completado · pasos 1–9)**
+  - **Cortes de periodo en medianoche local (`domain/period.ts`, `transactionRepository`)**: semanal (lunes 00:00 local), quincenal (1–15 y 16–fin 00:00 local) y mensual (día 1 00:00 local), más agrupación mensual SQLite en `'localtime'`.
+  - **Recordatorio diario opcional (`expo-notifications`, `lib/notifications.ts`, `hooks/useDailyReminder.ts`)**: interruptor y selector de hora configurable en `Ajustes` (9:00 p. m. por defecto, pasos de ±30 min y accesos rápidos `8:00 / 9:00 / 10:00 p. m.`).
+  - **Logo "El recibo" (Concepto 05), 3 variantes e ícono/splash (`assets/images/`, `BrandMark`)**: ícono principal `icon.png` / `icon-ink.png` (`ink` + moneda `volt`), variante `icon-rose.png` (`rose` + moneda `white`), variante `icon-light.png` (`white` + recibo `ink` + moneda `rose`), Android Adaptive Icon (`foreground`, `background`, `monochrome`), splash `#0D0303`, favicon y componente vectorial `<BrandMark />` en `Inicio`, onboarding y bloqueo biométrico.
+  - **Auditoría de accesibilidad y escalado de fuente**: límites seguros de `maxFontSizeMultiplier` en `Text`, `HeroAmount` (`adjustsFontSizeToFit`) y etiquetas del dock inferior para evitar desbordes al agrandar la fuente del sistema.
   - **Onboarding de 3 pantallas (`OnboardingFlow`, `completeOnboarding`)**: bienvenida editorial Neon Luxe, selección de moneda (`NIO` / `USD` con `1 USD = C$36.62`) y selección de bolsillos sugeridos en un toque persistida en SQLite (`onboarding_completed`), con auto-detección para bases existentes.
   - **Animaciones en barras de progreso y transiciones de pantalla**: `ProgressBar` animado suavemente con `Animated.timing` (360ms `Easing.out(Easing.cubic)`) y transiciones fluidas `ios_from_right` / `fade_from_bottom` en `app/_layout.tsx`.
   - **Bloqueo biométrico (`expo-local-authentication`, `BiometricLockGate`)**: opción activable en `Ajustes` (oculta automáticamente si el teléfono no cuenta con biometría configurada) que solicita huella o Face ID al abrir la app y al regresar tras 1 minuto en segundo plano.
   - **Retroalimentación háptica completa**: confirmación táctil en gastos, ingresos, transferencias, bolsillos, reglas, onboarding, bloqueo biométrico y reinicio de datos.
-  - **Restablecer datos locales en `Ajustes` (`services/resetLocalData.ts`)**: opción con confirmación destructiva para borrar bolsillos, movimientos y reglas locales y volver al onboarding inicial desde el teléfono.
+  - **Restablecer datos locales en `Ajustes` (`services/resetLocalData.ts`)**: opción con confirmación destructiva para borrar bolsillos, movimientos y reglas locales, cancelar recordatorios y volver al onboarding inicial desde el teléfono.
 - **M3 — Estadísticas y gráficas (completado · pasos 1–7)**
   - **Gráfica de evolución de los últimos 6 meses (`MonthlyTrendChart`)**: helpers `getRecentMonths` y `getRecentMonthsIsoRange` en `domain/period.ts`, integración reactiva en `useStats` y gráfica interactiva Neon Luxe en `Estadísticas` que muestra el monto exacto del mes al tocar cada barra.
   - **Historial completo con búsqueda, filtros y `FlashList` paginado (`app/history/index.tsx` y `app/pocket/[id].tsx`)**: búsqueda insensible a mayúsculas por nota, filtros combinables por rango de fechas, bolsillo y monto mínimo/máximo (adaptado a `NIO`/`USD`), paginación incremental sobre `@shopify/flash-list` y prueba automatizada con 1,050 movimientos.

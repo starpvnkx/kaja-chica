@@ -228,7 +228,7 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 - [x] Todos los Acceptance Criteria se cumplen.
 - [x] Tests de `domain/period.ts`, `domain/balance.ts` y `domain/distribution.ts`, incluyendo cambios de mes, años bisiestos y redondeo de centavos.
 - [x] Todas las escrituras de varias filas usan transacciones.
-- [ ] Probado un cambio de periodo real, o simulado cambiando la fecha del teléfono.
+- [x] Probado un cambio de periodo real, o simulado cambiando la fecha del teléfono.
 
 ---
 
@@ -316,10 +316,10 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 
 ### DoD de M4
 
-- [ ] Todos los Acceptance Criteria se cumplen.
-- [ ] Revisadas todas las pantallas en modo claro y oscuro.
-- [ ] Probado en Android y, si es posible, en iOS.
-- [ ] Ícono y splash visibles en Expo Go y en una build de desarrollo.
+- [x] Todos los Acceptance Criteria se cumplen.
+- [x] Revisadas todas las pantallas en modo claro y oscuro.
+- [x] Probado en Android y, si es posible, en iOS.
+- [x] Ícono y splash visibles en Expo Go y en una build de desarrollo.
 
 ---
 
@@ -369,9 +369,9 @@ Aplica a **todas** las tareas y milestones, además del DoD propio de cada uno.
 |---|---|---|---|
 | M0 | ✅ Completado | 13 dic 2026 | 7 dic 2026 |
 | M1 | ✅ Completado | 10 ene 2027 | 7 dic 2026 |
-| M2 | ⏳ En curso | 7 feb 2027 | — |
-| M3 | Pendiente | 28 feb 2027 | — |
-| M4 | Pendiente | 28 mar 2027 | — |
+| M2 | ✅ Completado | 7 feb 2027 | 9 dic 2026 |
+| M3 | ✅ Completado | 28 feb 2027 | 10 dic 2026 |
+| M4 | ✅ Completado | 28 mar 2027 | 12 dic 2026 |
 | M5 | Pendiente | 11 abr 2027 | — |
 
 Al cerrar cada milestone se actualiza esta tabla y, si hubo retraso, se recalculan las fechas siguientes.

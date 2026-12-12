@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   AmbientBackground,
+  BrandMark,
   Card,
   HeroAmount,
   ProgressBar,
@@ -102,12 +103,15 @@ export default function HomeScreen() {
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="flex-1 gap-3.5 px-5 pt-3">
           <View className="flex-row items-center justify-between">
-            <Text accessibilityRole="header" variant="title">
-              {es.app.brandName}
-              <Text className="text-rose" variant="title">
-                {es.app.brandDot}
+            <View className="flex-row items-center gap-2">
+              <BrandMark size={28} testID="home-brand-mark" />
+              <Text accessibilityRole="header" variant="title">
+                {es.app.brandName}
+                <Text className="text-rose" variant="title">
+                  {es.app.brandDot}
+                </Text>
               </Text>
-            </Text>
+            </View>
           </View>
 
           <Card variant="hero">

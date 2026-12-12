@@ -4,7 +4,7 @@ import { Animated, Easing, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PocketIconGlyph } from '@/components/pockets/PocketIcon';
-import { AmbientBackground, Button, Card, SpringPressable, Text } from '@/components/ui';
+import { AmbientBackground, BrandMark, Button, Card, SpringPressable, Text } from '@/components/ui';
 import { type CurrencyCode, formatBaseMoney, toCents } from '@/domain/money';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { es } from '@/i18n/es';
@@ -131,13 +131,16 @@ export function OnboardingFlow({
       <AmbientBackground />
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between px-5 pb-2 pt-3">
-          <View className="flex-row items-baseline">
-            <Text className="text-xl font-bold tracking-tight" variant="title">
-              {es.app.brandName}
-            </Text>
-            <Text className="text-xl font-bold" tone="accent" variant="title">
-              {es.app.brandDot}
-            </Text>
+          <View className="flex-row items-center gap-2">
+            <BrandMark size={26} />
+            <View className="flex-row items-baseline">
+              <Text className="text-xl font-bold tracking-tight" variant="title">
+                {es.app.brandName}
+              </Text>
+              <Text className="text-xl font-bold" tone="accent" variant="title">
+                {es.app.brandDot}
+              </Text>
+            </View>
           </View>
 
           <View className="flex-row items-center gap-1.5" testID="onboarding-step-dots">

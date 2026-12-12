@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, type AppStateStatus, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AmbientBackground, Button, Text } from '@/components/ui';
+import { AmbientBackground, BrandMark, Button, Text } from '@/components/ui';
 import { es } from '@/i18n/es';
 import { authenticateWithBiometrics, shouldRequireBiometricReauth } from '@/lib/biometrics';
 import { triggerHaptic } from '@/lib/haptics';
@@ -111,13 +111,16 @@ export function BiometricLockGate({ children }: BiometricLockGateProps) {
     <View className="flex-1 bg-white dark:bg-ink" testID="biometric-lock-screen">
       <AmbientBackground />
       <SafeAreaView className="flex-1 items-center justify-between px-6 py-10">
-        <View className="flex-row items-baseline">
-          <Text className="text-2xl font-bold tracking-tight" variant="title">
-            {es.app.brandName}
-          </Text>
-          <Text className="text-2xl font-bold" tone="accent" variant="title">
-            {es.app.brandDot}
-          </Text>
+        <View className="flex-row items-center gap-2.5">
+          <BrandMark size={30} />
+          <View className="flex-row items-baseline">
+            <Text className="text-2xl font-bold tracking-tight" variant="title">
+              {es.app.brandName}
+            </Text>
+            <Text className="text-2xl font-bold" tone="accent" variant="title">
+              {es.app.brandDot}
+            </Text>
+          </View>
         </View>
 
         <View className="items-center gap-4">

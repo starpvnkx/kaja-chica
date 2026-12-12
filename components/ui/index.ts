@@ -1,4 +1,5 @@
 export { AmbientBackground } from './AmbientBackground';
+export { BrandMark, type BrandMarkProps, type BrandMarkVariant } from './BrandMark';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Card, type CardProps, type CardVariant } from './Card';
 export { GlassBackdrop, type GlassBackdropProps } from './GlassBackdrop';

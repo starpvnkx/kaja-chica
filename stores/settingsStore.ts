@@ -15,6 +15,7 @@ export const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
 export const BIOMETRIC_LOCK_KEY = 'biometric_lock_enabled';
 export const REMINDER_ENABLED_KEY = 'daily_reminder_enabled';
 export const REMINDER_TIME_KEY = 'daily_reminder_time';
+export const LAST_BACKUP_AT_KEY = 'last_backup_at';
 
 function isThemePreference(value: string | undefined): value is ThemePreference {
   return value === 'dark' || value === 'light' || value === 'system';
@@ -39,6 +40,7 @@ export interface SettingsStoreState {
   readonly biometricLockEnabled: boolean;
   readonly reminderEnabled: boolean;
   readonly reminderTime: string;
+  readonly lastBackupAt: string | null;
   readonly hydrated: boolean;
   readonly hydrate: (db: Db) => void;
   readonly setThemePreference: (db: Db, preference: ThemePreference) => void;
@@ -47,6 +49,7 @@ export interface SettingsStoreState {
   readonly setBiometricLockEnabled: (db: Db, enabled: boolean) => void;
   readonly setReminderEnabled: (db: Db, enabled: boolean) => void;
   readonly setReminderTime: (db: Db, time: string) => void;
+  readonly setLastBackupAt: (db: Db, iso: string) => void;
 }
 
 export const useSettingsStore = create<SettingsStoreState>((set) => ({
@@ -56,6 +59,7 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
   biometricLockEnabled: false,
   reminderEnabled: false,
   reminderTime: DEFAULT_REMINDER_TIME,
+  lastBackupAt: null,
   hydrated: false,
 
   hydrate: (db) => {
@@ -85,6 +89,10 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
       ? savedReminderTime
       : DEFAULT_REMINDER_TIME;
 
+    const savedLastBackupAt = settingsRepository.get(db, LAST_BACKUP_AT_KEY);
+    const lastBackupAt =
+      savedLastBackupAt && !Number.isNaN(Date.parse(savedLastBackupAt)) ? savedLastBackupAt : null;
+
     applyColorScheme(preference);
     set({
       themePreference: preference,
@@ -93,6 +101,7 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
       biometricLockEnabled,
       reminderEnabled,
       reminderTime,
+      lastBackupAt,
       hydrated: true,
     });
   },
@@ -127,5 +136,10 @@ export const useSettingsStore = create<SettingsStoreState>((set) => ({
     const safeTime = isValidReminderTime(time) ? time : DEFAULT_REMINDER_TIME;
     settingsRepository.set(db, REMINDER_TIME_KEY, safeTime);
     set({ reminderTime: safeTime });
+  },
+
+  setLastBackupAt: (db, iso) => {
+    settingsRepository.set(db, LAST_BACKUP_AT_KEY, iso);
+    set({ lastBackupAt: iso });
   },
 }));

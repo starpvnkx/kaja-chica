@@ -1,25 +1,30 @@
 import { useRouter } from 'expo-router';
 import {
+  AlertTriangle,
   Bell,
   ChevronLeft,
   ChevronRight,
   Coins,
   Download,
   Fingerprint,
+  HardDriveDownload,
   Moon,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sun,
   Trash2,
+  Upload,
 } from 'lucide-react-native';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AmbientBackground, Card, SpringPressable, Text } from '@/components/ui';
+import { AmbientBackground, Button, Card, SpringPressable, Text } from '@/components/ui';
 import { db } from '@/db/client';
+import { getDaysSinceLastBackup, isBackupOverdue } from '@/domain/backup';
 import type { CurrencyCode } from '@/domain/money';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useBackup } from '@/hooks/useBackup';
 import { useBiometricAvailability, useBiometricLockPreference } from '@/hooks/useBiometrics';
 import { useCurrencyCode } from '@/hooks/useCurrency';
 import { useSetCurrencyCode } from '@/hooks/useCurrencyPreference';
@@ -27,6 +32,7 @@ import { useDailyReminder } from '@/hooks/useDailyReminder';
 import { useExportCsv } from '@/hooks/useExportCsv';
 import { useSetThemePreference } from '@/hooks/useThemePreference';
 import { es } from '@/i18n/es';
+import { formatShortDay } from '@/lib/date';
 import { triggerHaptic } from '@/lib/haptics';
 import {
   cancelDailyReminder,
@@ -79,6 +85,15 @@ export default function SettingsScreen() {
   const currencyCode = useCurrencyCode();
   const setCurrencyCode = useSetCurrencyCode();
   const { exportCsv, isExporting } = useExportCsv();
+  const {
+    lastBackupAt,
+    isExporting: isExportingBackup,
+    isImporting: isImportingBackup,
+    exportBackup,
+    importBackup,
+  } = useBackup();
+  const backupOverdue = isBackupOverdue(lastBackupAt);
+  const daysSinceBackup = getDaysSinceLastBackup(lastBackupAt);
   const { isAvailable: isBiometricAvailable } = useBiometricAvailability();
   const {
     biometricLockEnabled,
@@ -223,6 +238,70 @@ export default function SettingsScreen() {
                   </View>
                 );
               })}
+            </View>
+          </Card>
+
+          <Card className="gap-3.5" testID="settings-backup-card" variant="glass">
+            <View className="flex-row items-start gap-3.5">
+              <View className="h-10 w-10 items-center justify-center rounded-xl border border-ink bg-ink dark:border-volt/30 dark:bg-volt/15">
+                <HardDriveDownload color={COLORS.volt} size={18} strokeWidth={1.9} />
+              </View>
+              <View className="flex-1">
+                <Text variant="subtitle">{es.settings.backupTitle}</Text>
+                <Text className="mt-0.5" tone="muted" variant="caption">
+                  {es.settings.backupDescription}
+                </Text>
+                <Text className="mt-1" tone="muted" variant="caption">
+                  {lastBackupAt
+                    ? es.settings.backupLastLabel(formatShortDay(lastBackupAt, es.dates))
+                    : es.settings.backupNeverLabel}
+                </Text>
+              </View>
+            </View>
+
+            {backupOverdue && daysSinceBackup !== null ? (
+              <View
+                className="flex-row items-center gap-2.5 rounded-2xl border border-amber/35 bg-amber/15 px-3.5 py-2.5"
+                testID="settings-backup-overdue-banner"
+              >
+                <AlertTriangle color={COLORS.amber} size={16} strokeWidth={2} />
+                <Text className="flex-1" tone="warning" variant="caption">
+                  {es.settings.backupOverdueBanner(daysSinceBackup)}
+                </Text>
+              </View>
+            ) : null}
+
+            <View className="flex-row gap-2.5">
+              <View className="flex-1">
+                <Button
+                  fullWidth
+                  label={es.settings.backupExportAction}
+                  leftIcon={
+                    <Download
+                      color={isDark ? COLORS.ink : COLORS.white}
+                      size={16}
+                      strokeWidth={2}
+                    />
+                  }
+                  loading={isExportingBackup}
+                  onPress={() => void exportBackup()}
+                  testID="settings-backup-export-button"
+                  variant="primary"
+                />
+              </View>
+              <View className="flex-1">
+                <Button
+                  fullWidth
+                  label={es.settings.backupImportAction}
+                  leftIcon={
+                    <Upload color={isDark ? COLORS.white : COLORS.ink} size={16} strokeWidth={2} />
+                  }
+                  loading={isImportingBackup}
+                  onPress={() => void importBackup()}
+                  testID="settings-backup-import-button"
+                  variant="secondary"
+                />
+              </View>
             </View>
           </Card>
 

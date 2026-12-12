@@ -8,9 +8,11 @@
     "scheme": "kajachica",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.kajachica.app"
     },
     "android": {
+      "package": "com.kajachica.app",
       "adaptiveIcon": {
         "backgroundColor": "#0D0303",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

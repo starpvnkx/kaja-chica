@@ -368,7 +368,7 @@ export const transactionRepository = {
   },
 
   findMonthlySpendingSeriesQuery: (db: Db, startIso: string, endIso: string) => {
-    const monthExpr = sql<string>`strftime('%Y-%m', ${transactions.occurredAt})`;
+    const monthExpr = sql<string>`strftime('%Y-%m', ${transactions.occurredAt}, 'localtime')`;
     const spentExpr = sql<number>`COALESCE(SUM(${transactions.amountCents}), 0)`;
 
     return db

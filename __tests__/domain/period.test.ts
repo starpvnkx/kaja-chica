@@ -7,111 +7,99 @@ import {
   periodToIsoRange,
 } from '@/domain/period';
 
-describe('domain/period', () => {
-  describe('monthly strategy', () => {
-    it('computes start and exclusive end of a standard month and previous month', () => {
-      const current = getCurrentPeriod('monthly', new Date('2026-12-15T14:30:00.000Z'));
-      expect(periodToIsoRange(current)).toEqual({
-        startIso: '2026-12-01T00:00:00.000Z',
-        endIso: '2027-01-01T00:00:00.000Z',
-      });
+function localDate(year: number, monthIndex: number, day: number, hour = 0, minute = 0): Date {
+  return new Date(year, monthIndex, day, hour, minute, 0, 0);
+}
 
-      const previous = getPreviousPeriod('monthly', current);
-      expect(periodToIsoRange(previous)).toEqual({
-        startIso: '2026-11-01T00:00:00.000Z',
-        endIso: '2026-12-01T00:00:00.000Z',
-      });
+describe('domain/period (local midnight boundaries)', () => {
+  describe('weekly strategy (Monday 00:00 -> next Monday 00:00 local time)', () => {
+    it('computes Monday-to-Sunday window for a mid-week local date', () => {
+      // Wednesday, Dec 9, 2026 at 14:30 local
+      const wed = localDate(2026, 11, 9, 14, 30);
+      const current = getCurrentPeriod('weekly', wed);
+
+      expect(current.start).toEqual(localDate(2026, 11, 7, 0, 0)); // Monday Dec 7 00:00 local
+      expect(current.end).toEqual(localDate(2026, 11, 14, 0, 0)); // Monday Dec 14 00:00 local
+      expect(current.start.getDay()).toBe(1);
+      expect(current.end.getDay()).toBe(1);
     });
 
-    it('handles year rollover on January previous period and leap years (Feb 29)', () => {
-      const jan = getCurrentPeriod('monthly', new Date('2027-01-01T00:00:00.000Z'));
-      const decPrev = getPreviousPeriod('monthly', jan);
-      expect(periodToIsoRange(decPrev)).toEqual({
-        startIso: '2026-12-01T00:00:00.000Z',
-        endIso: '2027-01-01T00:00:00.000Z',
-      });
+    it('keeps late Sunday evening (23:59 local) inside the current week', () => {
+      const sunNight = new Date(2026, 11, 13, 23, 59, 59, 999);
+      const current = getCurrentPeriod('weekly', sunNight);
 
-      const leapFeb = getCurrentPeriod('monthly', new Date('2028-02-29T23:59:59.000Z'));
-      expect(periodToIsoRange(leapFeb)).toEqual({
-        startIso: '2028-02-01T00:00:00.000Z',
-        endIso: '2028-03-01T00:00:00.000Z',
-      });
-
-      const march = getCurrentPeriod('monthly', new Date('2024-03-05T10:00:00.000Z'));
-      expect(periodToIsoRange(getPreviousPeriod('monthly', march))).toEqual({
-        startIso: '2024-02-01T00:00:00.000Z',
-        endIso: '2024-03-01T00:00:00.000Z',
-      });
-    });
-  });
-
-  describe('weekly strategy (Monday to Sunday)', () => {
-    it('aligns Monday through Sunday including Sunday edge case', () => {
-      // 2026-12-07 is Monday; 2026-12-13 is Sunday
-      const onMonday = getCurrentPeriod('weekly', new Date('2026-12-07T08:00:00.000Z'));
-      const onSunday = getCurrentPeriod('weekly', new Date('2026-12-13T23:59:59.000Z'));
-      const expected = {
-        startIso: '2026-12-07T00:00:00.000Z',
-        endIso: '2026-12-14T00:00:00.000Z',
-      };
-
-      expect(periodToIsoRange(onMonday)).toEqual(expected);
-      expect(periodToIsoRange(onSunday)).toEqual(expected);
-
-      const prevWeek = getPreviousPeriod('weekly', onMonday);
-      expect(periodToIsoRange(prevWeek)).toEqual({
-        startIso: '2026-11-30T00:00:00.000Z',
-        endIso: '2026-12-07T00:00:00.000Z',
-      });
+      expect(current.start).toEqual(localDate(2026, 11, 7, 0, 0));
+      expect(current.end).toEqual(localDate(2026, 11, 14, 0, 0));
+      expect(isDateInPeriod(sunNight, current)).toBe(true);
     });
 
-    it('handles year boundary weeks cleanly', () => {
-      // 2026-12-31 is Thursday -> week runs Mon Dec 28, 2026 to Mon Jan 4, 2027
-      const range = getCurrentPeriod('weekly', new Date('2026-12-31T12:00:00.000Z'));
-      expect(periodToIsoRange(range)).toEqual({
-        startIso: '2026-12-28T00:00:00.000Z',
-        endIso: '2027-01-04T00:00:00.000Z',
-      });
+    it('resets at Monday 00:00 local time and handles year rollover on previous week', () => {
+      const monNewYear = localDate(2027, 0, 4, 0, 0); // Monday Jan 4, 2027
+      const current = getCurrentPeriod('weekly', monNewYear);
+      expect(current.start).toEqual(localDate(2027, 0, 4, 0, 0));
+      expect(current.end).toEqual(localDate(2027, 0, 11, 0, 0));
+
+      const previous = getPreviousPeriod('weekly', current);
+      expect(previous.start).toEqual(localDate(2026, 11, 28, 0, 0));
+      expect(previous.end).toEqual(localDate(2027, 0, 4, 0, 0));
     });
   });
 
-  describe('biweekly strategy (1-15 and 16-end of month)', () => {
-    it('handles first half (days 1-15) and previous second half across month/year', () => {
-      const firstHalf = getCurrentPeriod('biweekly', new Date('2027-01-10T12:00:00.000Z'));
-      expect(periodToIsoRange(firstHalf)).toEqual({
-        startIso: '2027-01-01T00:00:00.000Z',
-        endIso: '2027-01-16T00:00:00.000Z',
-      });
+  describe('monthly strategy (1st 00:00 local time)', () => {
+    it('computes month boundaries and rolls over cleanly across December -> January', () => {
+      const jan = getCurrentPeriod('monthly', localDate(2027, 0, 15, 22, 0));
+      expect(jan.start).toEqual(localDate(2027, 0, 1, 0, 0));
+      expect(jan.end).toEqual(localDate(2027, 1, 1, 0, 0));
+
+      const dec = getPreviousPeriod('monthly', jan);
+      expect(dec.start).toEqual(localDate(2026, 11, 1, 0, 0));
+      expect(dec.end).toEqual(localDate(2027, 0, 1, 0, 0));
+    });
+
+    it('handles leap year February (2028) and non-leap year February (2027)', () => {
+      const leapFeb = getCurrentPeriod('monthly', localDate(2028, 1, 29, 23, 0));
+      expect(leapFeb.start).toEqual(localDate(2028, 1, 1, 0, 0));
+      expect(leapFeb.end).toEqual(localDate(2028, 2, 1, 0, 0));
+
+      const normalFeb = getCurrentPeriod('monthly', localDate(2027, 1, 28, 23, 0));
+      expect(normalFeb.start).toEqual(localDate(2027, 1, 1, 0, 0));
+      expect(normalFeb.end).toEqual(localDate(2027, 2, 1, 0, 0));
+    });
+  });
+
+  describe('biweekly strategy (1-15 and 16-end local midnight)', () => {
+    it('handles first half (days 1-15) and rolls back to previous month second half', () => {
+      const firstHalf = getCurrentPeriod('biweekly', localDate(2027, 0, 10, 18, 0));
+      expect(firstHalf.start).toEqual(localDate(2027, 0, 1, 0, 0));
+      expect(firstHalf.end).toEqual(localDate(2027, 0, 16, 0, 0));
 
       const prevHalf = getPreviousPeriod('biweekly', firstHalf);
-      expect(periodToIsoRange(prevHalf)).toEqual({
-        startIso: '2026-12-16T00:00:00.000Z',
-        endIso: '2027-01-01T00:00:00.000Z',
-      });
+      expect(prevHalf.start).toEqual(localDate(2026, 11, 16, 0, 0));
+      expect(prevHalf.end).toEqual(localDate(2027, 0, 1, 0, 0));
     });
 
     it('handles second half (days 16-end) including leap-year February', () => {
-      const secondHalf = getCurrentPeriod('biweekly', new Date('2028-02-29T20:00:00.000Z'));
-      expect(periodToIsoRange(secondHalf)).toEqual({
-        startIso: '2028-02-16T00:00:00.000Z',
-        endIso: '2028-03-01T00:00:00.000Z',
-      });
+      const secondHalf = getCurrentPeriod('biweekly', localDate(2028, 1, 29, 20, 0));
+      expect(secondHalf.start).toEqual(localDate(2028, 1, 16, 0, 0));
+      expect(secondHalf.end).toEqual(localDate(2028, 2, 1, 0, 0));
 
       const prevHalf = getPreviousPeriod('biweekly', secondHalf);
-      expect(periodToIsoRange(prevHalf)).toEqual({
-        startIso: '2028-02-01T00:00:00.000Z',
-        endIso: '2028-02-16T00:00:00.000Z',
-      });
+      expect(prevHalf.start).toEqual(localDate(2028, 1, 1, 0, 0));
+      expect(prevHalf.end).toEqual(localDate(2028, 1, 16, 0, 0));
     });
   });
 
-  describe('isDateInPeriod & default now', () => {
+  describe('isDateInPeriod, periodToIsoRange & default now', () => {
     it('treats start as inclusive and end as exclusive', () => {
-      const range = getCurrentPeriod('monthly', new Date('2026-12-10T00:00:00.000Z'));
-      expect(isDateInPeriod(new Date('2026-12-01T00:00:00.000Z'), range)).toBe(true);
-      expect(isDateInPeriod(new Date('2026-12-31T23:59:59.999Z'), range)).toBe(true);
-      expect(isDateInPeriod(new Date('2027-01-01T00:00:00.000Z'), range)).toBe(false);
-      expect(isDateInPeriod(new Date('2026-11-30T23:59:59.999Z'), range)).toBe(false);
+      const range = getCurrentPeriod('monthly', localDate(2026, 11, 10));
+      expect(isDateInPeriod(localDate(2026, 11, 1, 0, 0), range)).toBe(true);
+      expect(isDateInPeriod(new Date(2026, 11, 31, 23, 59, 59, 999), range)).toBe(true);
+      expect(isDateInPeriod(localDate(2027, 0, 1, 0, 0), range)).toBe(false);
+      expect(isDateInPeriod(new Date(2026, 10, 30, 23, 59, 59, 999), range)).toBe(false);
+      expect(periodToIsoRange(range)).toEqual({
+        startIso: range.start.toISOString(),
+        endIso: range.end.toISOString(),
+      });
     });
 
     it('supports calling getCurrentPeriod with default now argument', () => {
@@ -121,8 +109,9 @@ describe('domain/period', () => {
   });
 
   describe('getRecentMonths & getRecentMonthsIsoRange', () => {
-    it('returns the last 6 consecutive UTC months crossing a year boundary', () => {
-      const months = getRecentMonths(6, new Date('2026-03-15T12:00:00.000Z'));
+    it('returns the last 6 consecutive local months crossing a year boundary', () => {
+      const refDate = localDate(2026, 2, 15, 12, 0);
+      const months = getRecentMonths(6, refDate);
       expect(months.map((m) => m.key)).toEqual([
         '2025-10',
         '2025-11',
@@ -132,14 +121,14 @@ describe('domain/period', () => {
         '2026-03',
       ]);
 
-      expect(getRecentMonthsIsoRange(6, new Date('2026-03-15T12:00:00.000Z'))).toEqual({
-        startIso: '2025-10-01T00:00:00.000Z',
-        endIso: '2026-04-01T00:00:00.000Z',
+      expect(getRecentMonthsIsoRange(6, refDate)).toEqual({
+        startIso: localDate(2025, 9, 1, 0, 0).toISOString(),
+        endIso: localDate(2026, 3, 1, 0, 0).toISOString(),
       });
     });
 
     it('handles non-positive counts and default now argument cleanly', () => {
-      const now = new Date('2026-12-10T10:00:00.000Z');
+      const now = localDate(2026, 11, 10, 10, 0);
       expect(getRecentMonths(0, now)).toEqual([]);
       expect(getRecentMonths(-3, now)).toEqual([]);
       expect(getRecentMonthsIsoRange(0, now)).toEqual({

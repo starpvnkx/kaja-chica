@@ -15,30 +15,54 @@ export interface PeriodStrategy {
   previous(period: PeriodRange): PeriodRange;
 }
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const DAYS_PER_WEEK = 7;
 
 const weeklyStrategy: PeriodStrategy = {
   current(now: Date): PeriodRange {
-    const utcDay = now.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-    const daysSinceMonday = (utcDay + 6) % 7;
-    const startOfTodayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    const startMs = startOfTodayUtc - daysSinceMonday * MS_PER_DAY;
-    const endMs = startMs + DAYS_PER_WEEK * MS_PER_DAY;
+    const localDay = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+    const daysSinceMonday = (localDay + 6) % 7;
+    const start = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - daysSinceMonday,
+      0,
+      0,
+      0,
+      0,
+    );
+    const end = new Date(
+      start.getFullYear(),
+      start.getMonth(),
+      start.getDate() + DAYS_PER_WEEK,
+      0,
+      0,
+      0,
+      0,
+    );
 
-    return {
-      start: new Date(startMs),
-      end: new Date(endMs),
-    };
+    return { start, end };
   },
 
   previous(period: PeriodRange): PeriodRange {
-    const endMs = period.start.getTime();
-    const startMs = endMs - DAYS_PER_WEEK * MS_PER_DAY;
-    return {
-      start: new Date(startMs),
-      end: new Date(endMs),
-    };
+    const end = new Date(
+      period.start.getFullYear(),
+      period.start.getMonth(),
+      period.start.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+    const start = new Date(
+      end.getFullYear(),
+      end.getMonth(),
+      end.getDate() - DAYS_PER_WEEK,
+      0,
+      0,
+      0,
+      0,
+    );
+    return { start, end };
   },
 };
 
@@ -46,58 +70,58 @@ const BIWEEKLY_SPLIT_DAY = 16;
 
 const biweeklyStrategy: PeriodStrategy = {
   current(now: Date): PeriodRange {
-    const year = now.getUTCFullYear();
-    const month = now.getUTCMonth();
-    const day = now.getUTCDate();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const day = now.getDate();
 
     if (day < BIWEEKLY_SPLIT_DAY) {
       return {
-        start: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
-        end: new Date(Date.UTC(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
+        start: new Date(year, month, 1, 0, 0, 0, 0),
+        end: new Date(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0),
       };
     }
 
     return {
-      start: new Date(Date.UTC(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
-      end: new Date(Date.UTC(year, month + 1, 1, 0, 0, 0, 0)),
+      start: new Date(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0),
+      end: new Date(year, month + 1, 1, 0, 0, 0, 0),
     };
   },
 
   previous(period: PeriodRange): PeriodRange {
-    const year = period.start.getUTCFullYear();
-    const month = period.start.getUTCMonth();
-    const startDay = period.start.getUTCDate();
+    const year = period.start.getFullYear();
+    const month = period.start.getMonth();
+    const startDay = period.start.getDate();
 
     if (startDay < BIWEEKLY_SPLIT_DAY) {
       return {
-        start: new Date(Date.UTC(year, month - 1, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
-        end: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
+        start: new Date(year, month - 1, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0),
+        end: new Date(year, month, 1, 0, 0, 0, 0),
       };
     }
 
     return {
-      start: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
-      end: new Date(Date.UTC(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0)),
+      start: new Date(year, month, 1, 0, 0, 0, 0),
+      end: new Date(year, month, BIWEEKLY_SPLIT_DAY, 0, 0, 0, 0),
     };
   },
 };
 
 const monthlyStrategy: PeriodStrategy = {
   current(now: Date): PeriodRange {
-    const year = now.getUTCFullYear();
-    const month = now.getUTCMonth();
+    const year = now.getFullYear();
+    const month = now.getMonth();
     return {
-      start: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
-      end: new Date(Date.UTC(year, month + 1, 1, 0, 0, 0, 0)),
+      start: new Date(year, month, 1, 0, 0, 0, 0),
+      end: new Date(year, month + 1, 1, 0, 0, 0, 0),
     };
   },
 
   previous(period: PeriodRange): PeriodRange {
-    const year = period.start.getUTCFullYear();
-    const month = period.start.getUTCMonth();
+    const year = period.start.getFullYear();
+    const month = period.start.getMonth();
     return {
-      start: new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0)),
-      end: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
+      start: new Date(year, month - 1, 1, 0, 0, 0, 0),
+      end: new Date(year, month, 1, 0, 0, 0, 0),
     };
   },
 };
@@ -141,15 +165,15 @@ export function getRecentMonths(count: number, now: Date = new Date()): readonly
     return [];
   }
 
-  const currentYear = now.getUTCFullYear();
-  const currentMonth = now.getUTCMonth();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
   const buckets: MonthBucket[] = [];
 
   for (let offset = count - 1; offset >= 0; offset -= 1) {
-    const start = new Date(Date.UTC(currentYear, currentMonth - offset, 1, 0, 0, 0, 0));
-    const end = new Date(Date.UTC(currentYear, currentMonth - offset + 1, 1, 0, 0, 0, 0));
-    const year = start.getUTCFullYear();
-    const monthIndex = start.getUTCMonth();
+    const start = new Date(currentYear, currentMonth - offset, 1, 0, 0, 0, 0);
+    const end = new Date(currentYear, currentMonth - offset + 1, 1, 0, 0, 0, 0);
+    const year = start.getFullYear();
+    const monthIndex = start.getMonth();
     const monthStr = String(monthIndex + 1).padStart(2, '0');
 
     buckets.push({

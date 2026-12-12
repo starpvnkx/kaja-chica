@@ -15,6 +15,8 @@ const domainErrors: Record<DomainErrorCode, string> = {
   INVALID_RULE_PERCENTS: 'Los porcentajes de la regla deben sumar exactamente 100%.',
   RULE_NOT_FOUND: 'No encontramos esa regla de reparto.',
   SAME_POCKET_TRANSFER: 'El bolsillo de origen y destino deben ser distintos.',
+  INVALID_BACKUP_FORMAT: 'El archivo seleccionado no es un respaldo válido de Kaja Chica.',
+  UNSUPPORTED_BACKUP_VERSION: 'Este respaldo fue creado con una versión más nueva de Kaja Chica.',
 };
 
 const pocketIcons: Record<PocketIconId, string> = {
@@ -316,6 +318,24 @@ export const es = {
       'Cambia cómo se muestran tus montos (1 USD = C$36.62). Tus registros se guardan en córdobas con precisión exacta en centavos.',
     exportTitle: 'Exportar movimientos (CSV)',
     exportDescription: 'Descarga y comparte tu historial en formato compatible con Excel y Sheets.',
+    backupTitle: 'Respaldo y restauración',
+    backupDescription:
+      'Guarda una copia JSON de todos tus bolsillos, movimientos, reglas y ajustes.',
+    backupNeverLabel: 'Aún no has creado un respaldo.',
+    backupLastLabel: (dateLabel: string) => `Último respaldo: ${dateLabel}`,
+    backupOverdueBanner: (days: number) =>
+      `Han pasado ${days} días desde tu último respaldo. Guarda una copia para proteger tus datos.`,
+    backupExportAction: 'Exportar JSON',
+    backupImportAction: 'Importar JSON',
+    backupImportConfirmTitle: '¿Reemplazar tus datos actuales?',
+    backupImportConfirmMessage: (pocketsCount: number, transactionsCount: number) =>
+      `Esta acción reemplazará todos los datos en este teléfono con el respaldo (${pocketsCount} bolsillos y ${transactionsCount} movimientos).`,
+    backupImportConfirmAction: 'Sí, restaurar',
+    backupImportSuccessTitle: 'Respaldo restaurado',
+    backupImportSuccessMessage: (pocketsCount: number, transactionsCount: number) =>
+      `Se restauraron ${pocketsCount} bolsillos y ${transactionsCount} movimientos correctamente.`,
+    backupErrorTitle: 'No pudimos completar el respaldo',
+    backupShareUnavailable: 'No se pudo abrir la hoja de compartir en este dispositivo.',
     biometricTitle: 'Bloqueo biométrico',
     biometricDescription: 'Pide huella o Face ID al abrir la app o tras 1 minuto en segundo plano.',
     biometricPrompt: 'Desbloquea Kaja Chica',

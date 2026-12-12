@@ -11,7 +11,9 @@ export type DomainErrorCode =
   | 'INVALID_RULE_NAME'
   | 'INVALID_RULE_PERCENTS'
   | 'RULE_NOT_FOUND'
-  | 'SAME_POCKET_TRANSFER';
+  | 'SAME_POCKET_TRANSFER'
+  | 'INVALID_BACKUP_FORMAT'
+  | 'UNSUPPORTED_BACKUP_VERSION';
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;
